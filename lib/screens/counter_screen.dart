@@ -4,37 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/app_badge.dart';
 import '../models/dhikr.dart';
+import '../models/quest_theme.dart';
 import '../state/profile_providers.dart';
 import '../state/providers.dart';
 import '../widgets/progress_ring.dart';
-import '../widgets/video_background.dart';
+import '../widgets/quest/quest_scene.dart';
 
-/// Her zikir videosu henüz eklenmemişken (veya oynatma başarısız olursa)
-/// gösterilecek, zikrin temasına uygun gradient renkler.
-List<Color> _fallbackGradientFor(String dhikrId) {
-  switch (dhikrId) {
-    case 'estagfirullah':
-      return const [Color(0xFF0D1B2A), Color(0xFF1B263B)]; // gece
-    case 'subhanallah':
-      return const [Color(0xFF2C5F8A), Color(0xFF8ECAE6)]; // gökyüzü
-    case 'elhamdulillah':
-      return const [Color(0xFFB85C00), Color(0xFFFFB703)]; // gündoğumu
-    case 'allahuekber':
-      return const [Color(0xFF1B3A2F), Color(0xFF3E5C50)]; // dağlar
-    case 'salavat':
-      return const [Color(0xFF0B3D2E), Color(0xFF145C45)]; // cami yeşili
-    case 'lailaheillallah':
-      return const [Color(0xFF012A36), Color(0xFF01586E)]; // derin deniz
-    default:
-      return const [Color(0xFF1B6B4F), Color(0xFF14532D)];
-  }
-}
-
-/// Sayaç ekranı: v1 — dokunma, hedef seçimi, basit tamamlanma geri bildirimi.
-///
-/// NOT: Gerçek Lottie animasyonu / özel sesler Faz (Task) 6'da eklenecek.
-/// Şimdilik Flutter'ın yerleşik HapticFeedback + basit bir ölçek animasyonu
-/// kullanılıyor, böylece ekran ek asset dosyası olmadan da çalışır.
+/// Sayaç ekranı: dokunuşla ilerleyen "quest" sahnesi (zıplayan karakter),
+/// hedef seçimi, basit tamamlanma geri bildirimi.
 class CounterScreen extends ConsumerStatefulWidget {
   final Dhikr dhikr;
   const CounterScreen({super.key, required this.dhikr});
@@ -46,6 +23,7 @@ class CounterScreen extends ConsumerStatefulWidget {
 class _CounterScreenState extends ConsumerState<CounterScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _bumpController;
+  int _jumpTrigger = 0;
 
   @override
   void initState() {
@@ -69,6 +47,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
     if (state.isComplete) return;
     HapticFeedback.lightImpact();
     _bumpController.reverse().then((_) => _bumpController.forward());
+    setState(() => _jumpTrigger++);
     await notifier.tap();
     final newBadges = await checkAndAwardBadges(ref);
     if (newBadges.isNotEmpty && mounted) {
@@ -165,9 +144,10 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
           ),
         ],
       ),
-      body: VideoBackground(
-        assetPath: dhikr.videoAsset,
-        fallbackGradient: _fallbackGradientFor(dhikr.id),
+      body: QuestScene(
+        questType: questTypeFor(dhikr.id),
+        progress: state.progress,
+        jumpTrigger: _jumpTrigger,
         child: SafeArea(
           child: Column(
             children: [
