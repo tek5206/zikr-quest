@@ -103,7 +103,7 @@ class ProfileScreen extends ConsumerWidget {
               crossAxisCount: 3,
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
-              childAspectRatio: 0.85,
+              childAspectRatio: 0.72,
             ),
             itemBuilder: (context, i) {
               final badge = allBadges[i];
@@ -240,22 +240,30 @@ class _BadgeTile extends StatelessWidget {
             ? Theme.of(context).colorScheme.primaryContainer
             : null,
         child: Padding(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(badge.emoji, style: const TextStyle(fontSize: 32)),
-              const SizedBox(height: 6),
+              Text(badge.emoji, style: const TextStyle(fontSize: 26)),
+              const SizedBox(height: 4),
               Text(
                 badge.title,
                 textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelMedium,
               ),
               const SizedBox(height: 2),
               Text(
                 badge.description,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.labelSmall,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context)
+                    .textTheme
+                    .labelSmall
+                    ?.copyWith(fontSize: 9),
               ),
             ],
           ),
