@@ -195,6 +195,22 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                   textAlign: TextAlign.center,
                 ),
               ),
+              if (dhikr.description != null) ...[
+                const SizedBox(height: 10),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  child: Text(
+                    dhikr.description!,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Colors.white.withAlpha(190),
+                          shadows: const [
+                            Shadow(blurRadius: 6, color: Colors.black45),
+                          ],
+                        ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
               const Spacer(),
               Expanded(
                 flex: 6,

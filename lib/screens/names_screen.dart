@@ -5,10 +5,11 @@ import '../models/divine_name.dart';
 import 'counter_screen.dart';
 
 /// Shows the 99 Names of Allah (Al-Asma al-Husna) with their Arabic script,
-/// transliteration, meaning, a short explanation, and their classical
-/// Abjad (ebced) value. The speaker icon next to a name reads its meaning
+/// transliteration, meaning, and their classical Abjad (ebced) value. The
+/// speaker icon next to a name reads its meaning and short explanation
 /// aloud; tapping the rest of the card opens the counter so the user can
-/// recite that name as many times as its Abjad value.
+/// recite that name as many times as its Abjad value — the counter screen
+/// shows the fuller explanation below the meaning.
 class NamesScreen extends StatefulWidget {
   const NamesScreen({super.key});
 
@@ -202,13 +203,6 @@ class _NameCard extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                             color: scheme.primary,
                           ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      name.description,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 6),
                     Row(

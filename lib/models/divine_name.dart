@@ -30,6 +30,7 @@ class DivineName {
         arabic: arabic,
         transliteration: transliteration,
         meaning: meaning,
+        description: description,
         targetPresets: [abjadValue],
         defaultTarget: abjadValue,
       );

@@ -12,6 +12,10 @@ class Dhikr {
   final List<int> targetPresets;
   final int defaultTarget;
 
+  /// Optional 1-2 sentence explanation, shown below the meaning on the
+  /// counter screen (used by the 99 Names, not the built-in dhikrs).
+  final String? description;
+
   const Dhikr({
     required this.id,
     required this.arabic,
@@ -19,6 +23,7 @@ class Dhikr {
     required this.meaning,
     required this.targetPresets,
     required this.defaultTarget,
+    this.description,
   });
 }
 
