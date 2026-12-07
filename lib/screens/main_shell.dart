@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
+import 'duas_screen.dart';
 import 'home_screen.dart';
 import 'names_screen.dart';
 import 'profile_screen.dart';
 
 /// The app's root screen once signed in: a bottom navigation bar switching
-/// between the dhikr list (Home), the 99 Names of Allah, and the user's
-/// Profile tab.
+/// between the dhikr list (Home), the 99 Names of Allah, Duas, and the
+/// user's Profile tab.
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
 
@@ -20,6 +21,7 @@ class _MainShellState extends State<MainShell> {
   static const _tabs = [
     HomeScreen(),
     NamesScreen(),
+    DuasScreen(),
     ProfileScreen(),
   ];
 
@@ -40,6 +42,11 @@ class _MainShellState extends State<MainShell> {
             icon: Icon(Icons.menu_book_outlined),
             selectedIcon: Icon(Icons.menu_book),
             label: '99 Names',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.volunteer_activism_outlined),
+            selectedIcon: Icon(Icons.volunteer_activism),
+            label: 'Duas',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),
