@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 
 import '../models/divine_name.dart';
 import 'counter_screen.dart';
 
 /// Shows the 99 Names of Allah (Al-Asma al-Husna) with their Arabic script,
 /// transliteration, meaning, a short explanation, and their classical
-/// Abjad (ebced) value. Tapping a name opens the counter screen so the
-/// user can recite that name as many times as its Abjad value.
+/// Abjad (ebced) value. The speaker icon next to a name reads its meaning
+/// aloud; tapping the rest of the card opens the counter so the user can
+/// recite that name as many times as its Abjad value.
 class NamesScreen extends StatefulWidget {
   const NamesScreen({super.key});
 
@@ -18,10 +20,36 @@ class _NamesScreenState extends State<NamesScreen> {
   final _searchCtrl = TextEditingController();
   String _query = '';
 
+  late final FlutterTts _tts;
+  int? _speakingNumber;
+
+  @override
+  void initState() {
+    super.initState();
+    _tts = FlutterTts();
+    _tts.setLanguage('en-US');
+    _tts.setSpeechRate(0.46);
+    _tts.setCompletionHandler(() {
+      if (mounted) setState(() => _speakingNumber = null);
+    });
+  }
+
   @override
   void dispose() {
     _searchCtrl.dispose();
+    _tts.stop();
     super.dispose();
+  }
+
+  Future<void> _speak(DivineName name) async {
+    if (_speakingNumber == name.number) {
+      await _tts.stop();
+      setState(() => _speakingNumber = null);
+      return;
+    }
+    await _tts.stop();
+    setState(() => _speakingNumber = name.number);
+    await _tts.speak('${name.transliteration}. ${name.meaning}. ${name.description}');
   }
 
   List<DivineName> get _filtered {
@@ -73,7 +101,14 @@ class _NamesScreenState extends State<NamesScreen> {
                     padding: const EdgeInsets.all(16),
                     itemCount: results.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 10),
-                    itemBuilder: (context, index) => _NameCard(name: results[index]),
+                    itemBuilder: (context, index) {
+                      final name = results[index];
+                      return _NameCard(
+                        name: name,
+                        isSpeaking: _speakingNumber == name.number,
+                        onSpeak: () => _speak(name),
+                      );
+                    },
                   ),
           ),
         ],
@@ -84,7 +119,14 @@ class _NamesScreenState extends State<NamesScreen> {
 
 class _NameCard extends StatelessWidget {
   final DivineName name;
-  const _NameCard({required this.name});
+  final bool isSpeaking;
+  final VoidCallback onSpeak;
+
+  const _NameCard({
+    required this.name,
+    required this.isSpeaking,
+    required this.onSpeak,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -121,6 +163,23 @@ class _NameCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
+                        Material(
+                          color: isSpeaking ? scheme.primaryContainer : Colors.transparent,
+                          shape: const CircleBorder(),
+                          child: IconButton(
+                            tooltip: 'Read meaning aloud',
+                            visualDensity: VisualDensity.compact,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                            icon: Icon(
+                              isSpeaking ? Icons.volume_up : Icons.volume_up_outlined,
+                              size: 18,
+                              color: isSpeaking ? scheme.primary : scheme.onSurfaceVariant,
+                            ),
+                            onPressed: onSpeak,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             name.transliteration,
