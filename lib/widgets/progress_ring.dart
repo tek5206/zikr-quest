@@ -9,17 +9,28 @@ class ProgressRing extends StatelessWidget {
   final int target;
   final double size;
 
+  /// Video arka plan üzerinde kullanılırken tema renkleri yerine
+  /// (beyaz/camsı) özel renkler vermek için — null bırakılırsa tema rengi
+  /// kullanılır.
+  final Color? trackColorOverride;
+  final Color? progressColorOverride;
+  final Color? textColorOverride;
+
   const ProgressRing({
     super.key,
     required this.progress,
     required this.count,
     required this.target,
     this.size = 260,
+    this.trackColorOverride,
+    this.progressColorOverride,
+    this.textColorOverride,
   });
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final textColor = textColorOverride;
     return SizedBox(
       width: size,
       height: size,
@@ -30,8 +41,8 @@ class ProgressRing extends StatelessWidget {
             size: Size(size, size),
             painter: _RingPainter(
               progress: progress,
-              trackColor: scheme.surfaceContainerHighest,
-              progressColor: scheme.primary,
+              trackColor: trackColorOverride ?? scheme.surfaceContainerHighest,
+              progressColor: progressColorOverride ?? scheme.primary,
             ),
           ),
           Column(
@@ -42,12 +53,17 @@ class ProgressRing extends StatelessWidget {
                 style: Theme.of(context)
                     .textTheme
                     .displayMedium
-                    ?.copyWith(fontWeight: FontWeight.bold),
+                    ?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: textColor,
+                    ),
               ),
               Text(
                 '/ $target',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
+                      color: textColor != null
+                          ? textColor.withAlpha(191)
+                          : scheme.onSurfaceVariant,
                     ),
               ),
             ],

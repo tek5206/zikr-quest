@@ -7,6 +7,28 @@ import '../models/dhikr.dart';
 import '../state/profile_providers.dart';
 import '../state/providers.dart';
 import '../widgets/progress_ring.dart';
+import '../widgets/video_background.dart';
+
+/// Her zikir videosu henüz eklenmemişken (veya oynatma başarısız olursa)
+/// gösterilecek, zikrin temasına uygun gradient renkler.
+List<Color> _fallbackGradientFor(String dhikrId) {
+  switch (dhikrId) {
+    case 'estagfirullah':
+      return const [Color(0xFF0D1B2A), Color(0xFF1B263B)]; // gece
+    case 'subhanallah':
+      return const [Color(0xFF2C5F8A), Color(0xFF8ECAE6)]; // gökyüzü
+    case 'elhamdulillah':
+      return const [Color(0xFFB85C00), Color(0xFFFFB703)]; // gündoğumu
+    case 'allahuekber':
+      return const [Color(0xFF1B3A2F), Color(0xFF3E5C50)]; // dağlar
+    case 'salavat':
+      return const [Color(0xFF0B3D2E), Color(0xFF145C45)]; // cami yeşili
+    case 'lailaheillallah':
+      return const [Color(0xFF012A36), Color(0xFF01586E)]; // derin deniz
+    default:
+      return const [Color(0xFF1B6B4F), Color(0xFF14532D)];
+  }
+}
 
 /// Sayaç ekranı: v1 — dokunma, hedef seçimi, basit tamamlanma geri bildirimi.
 ///
@@ -123,8 +145,15 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
     });
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: Text(dhikr.transliteration),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.white),
+        title: Text(
+          dhikr.transliteration,
+          style: const TextStyle(color: Colors.white),
+        ),
         actions: [
           PopupMenuButton<int>(
             tooltip: 'Hedef seç',
@@ -132,50 +161,74 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
             itemBuilder: (_) => dhikr.targetPresets
                 .map((t) => PopupMenuItem(value: t, child: Text('$t tekrar')))
                 .toList(),
-            icon: const Icon(Icons.flag_outlined),
+            icon: const Icon(Icons.flag_outlined, color: Colors.white),
           ),
         ],
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            const SizedBox(height: 24),
-            Text(
-              dhikr.arabic,
-              style: Theme.of(context).textTheme.headlineMedium,
-              textDirection: TextDirection.rtl,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              dhikr.meaningTr,
-              style: Theme.of(context).textTheme.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-            const Spacer(),
-            Expanded(
-              flex: 6,
-              child: Center(
-                child: GestureDetector(
-                  onTap: () => _onTap(notifier, state),
-                  child: ScaleTransition(
-                    scale: _bumpController,
-                    child: ProgressRing(
-                      progress: state.progress,
-                      count: state.count,
-                      target: state.target,
+      body: VideoBackground(
+        assetPath: dhikr.videoAsset,
+        fallbackGradient: _fallbackGradientFor(dhikr.id),
+        child: SafeArea(
+          child: Column(
+            children: [
+              const SizedBox(height: 56),
+              Text(
+                dhikr.arabic,
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      color: Colors.white,
+                      shadows: const [
+                        Shadow(blurRadius: 12, color: Colors.black54),
+                      ],
+                    ),
+                textDirection: TextDirection.rtl,
+              ),
+              const SizedBox(height: 6),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 32),
+                child: Text(
+                  dhikr.meaningTr,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Colors.white.withAlpha(230),
+                        shadows: const [
+                          Shadow(blurRadius: 8, color: Colors.black45),
+                        ],
+                      ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              const Spacer(),
+              Expanded(
+                flex: 6,
+                child: Center(
+                  child: GestureDetector(
+                    onTap: () => _onTap(notifier, state),
+                    child: ScaleTransition(
+                      scale: _bumpController,
+                      child: ProgressRing(
+                        progress: state.progress,
+                        count: state.count,
+                        target: state.target,
+                        trackColorOverride: Colors.white.withAlpha(60),
+                        progressColorOverride: Colors.white,
+                        textColorOverride: Colors.white,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 32, top: 8),
-              child: Text(
-                state.isComplete ? 'Hedefe ulaştın' : 'Devam etmek için dokun',
-                style: Theme.of(context).textTheme.bodyMedium,
+              Padding(
+                padding: const EdgeInsets.only(bottom: 32, top: 8),
+                child: Text(
+                  state.isComplete
+                      ? 'Hedefe ulaştın'
+                      : 'Devam etmek için dokun',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Colors.white.withAlpha(220),
+                      ),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

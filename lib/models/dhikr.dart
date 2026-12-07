@@ -12,6 +12,11 @@ class Dhikr {
   final List<int> targetPresets;
   final int defaultTarget;
 
+  /// assets/videos/ altındaki döngülenecek arka plan videosunun dosya adı
+  /// (örn. "estagfirullah.mp4"). Dosya henüz eklenmediyse CounterScreen
+  /// otomatik olarak düz renkli bir arka plana düşer (crash olmaz).
+  final String videoAsset;
+
   const Dhikr({
     required this.id,
     required this.arabic,
@@ -19,6 +24,7 @@ class Dhikr {
     required this.meaningTr,
     required this.targetPresets,
     required this.defaultTarget,
+    required this.videoAsset,
   });
 }
 
@@ -32,6 +38,7 @@ const List<Dhikr> builtInDhikrs = [
     meaningTr: 'Allah\'tan bağışlanma dilerim',
     targetPresets: [33, 100, 1000],
     defaultTarget: 100,
+    videoAsset: 'estagfirullah.mp4',
   ),
   Dhikr(
     id: 'subhanallah',
@@ -40,6 +47,7 @@ const List<Dhikr> builtInDhikrs = [
     meaningTr: 'Allah her türlü eksiklikten münezzehtir',
     targetPresets: [33, 99, 100],
     defaultTarget: 33,
+    videoAsset: 'subhanallah.mp4',
   ),
   Dhikr(
     id: 'elhamdulillah',
@@ -48,6 +56,7 @@ const List<Dhikr> builtInDhikrs = [
     meaningTr: 'Hamd (övgü) Allah\'a mahsustur',
     targetPresets: [33, 99, 100],
     defaultTarget: 33,
+    videoAsset: 'elhamdulillah.mp4',
   ),
   Dhikr(
     id: 'allahuekber',
@@ -56,6 +65,7 @@ const List<Dhikr> builtInDhikrs = [
     meaningTr: 'Allah en büyüktür',
     targetPresets: [34, 99, 100],
     defaultTarget: 34,
+    videoAsset: 'allahuekber.mp4',
   ),
   Dhikr(
     id: 'salavat',
@@ -64,6 +74,7 @@ const List<Dhikr> builtInDhikrs = [
     meaningTr: 'Peygamberimize salat ve selam',
     targetPresets: [100, 300, 1000],
     defaultTarget: 100,
+    videoAsset: 'salavat.mp4',
   ),
   Dhikr(
     id: 'lailaheillallah',
@@ -72,6 +83,7 @@ const List<Dhikr> builtInDhikrs = [
     meaningTr: 'Allah\'tan başka ilah yoktur',
     targetPresets: [100, 300, 1000],
     defaultTarget: 100,
+    videoAsset: 'lailaheillallah.mp4',
   ),
 ];
 
