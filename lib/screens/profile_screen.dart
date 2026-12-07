@@ -6,8 +6,8 @@ import '../models/goal_targets.dart';
 import '../state/auth_providers.dart';
 import '../state/profile_providers.dart';
 
-/// Profil sekmesi: seri, günlük/haftalık/aylık hedef ilerlemesi (düzenlenebilir)
-/// ve rozet koleksiyonu (kazanılanlar renkli, kilitli olanlar soluk).
+/// Profile tab: streak, editable daily/weekly/monthly target progress,
+/// and the badge collection (earned ones in color, locked ones dimmed).
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -19,7 +19,7 @@ class ProfileScreen extends ConsumerWidget {
     final user = ref.watch(authStateChangesProvider).asData?.value;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profil')),
+      appBar: AppBar(title: const Text('Profile')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -41,11 +41,11 @@ class ProfileScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          user?.displayName ?? user?.email ?? 'Misafir',
+                          user?.displayName ?? user?.email ?? 'Guest',
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 4),
-                        Text('🔥 ${stats.currentStreak} günlük seri'),
+                        Text('🔥 ${stats.currentStreak}-day streak'),
                       ],
                     ),
                   ),
@@ -54,46 +54,46 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 16),
-          Text('Hedeflerim', style: Theme.of(context).textTheme.titleMedium),
+          Text('My Goals', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           _GoalProgressTile(
-            label: 'Günlük',
+            label: 'Daily',
             current: stats.todayTotal,
             target: stats.dailyTarget,
             onEdit: () => _editTarget(
               context,
               ref,
-              label: 'Günlük hedef',
+              label: 'Daily target',
               initial: stats.dailyTarget,
               onSave: (v) => _saveTargets(ref, daily: v),
             ),
           ),
           _GoalProgressTile(
-            label: 'Haftalık',
+            label: 'Weekly',
             current: stats.weekTotal,
             target: stats.weeklyTarget,
             onEdit: () => _editTarget(
               context,
               ref,
-              label: 'Haftalık hedef',
+              label: 'Weekly target',
               initial: stats.weeklyTarget,
               onSave: (v) => _saveTargets(ref, weekly: v),
             ),
           ),
           _GoalProgressTile(
-            label: 'Aylık',
+            label: 'Monthly',
             current: stats.monthTotal,
             target: stats.monthlyTarget,
             onEdit: () => _editTarget(
               context,
               ref,
-              label: 'Aylık hedef',
+              label: 'Monthly target',
               initial: stats.monthlyTarget,
               onSave: (v) => _saveTargets(ref, monthly: v),
             ),
           ),
           const SizedBox(height: 24),
-          Text('Rozetler', style: Theme.of(context).textTheme.titleMedium),
+          Text('Badges', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           GridView.builder(
             shrinkWrap: true,
@@ -146,19 +146,19 @@ class ProfileScreen extends ConsumerWidget {
           controller: controller,
           keyboardType: TextInputType.number,
           autofocus: true,
-          decoration: const InputDecoration(suffixText: 'zikir'),
+          decoration: const InputDecoration(suffixText: 'dhikr'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('İptal'),
+            child: const Text('Cancel'),
           ),
           FilledButton(
             onPressed: () {
               final v = int.tryParse(controller.text);
               Navigator.of(ctx).pop(v);
             },
-            child: const Text('Kaydet'),
+            child: const Text('Save'),
           ),
         ],
       ),

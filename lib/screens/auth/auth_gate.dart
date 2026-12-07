@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../state/auth_providers.dart';
 import '../../state/profile_providers.dart';
-import '../home_screen.dart';
+import '../main_shell.dart';
 import 'login_screen.dart';
 
-/// Uygulamanın giriş noktası: giriş yapılmışsa HomeScreen, yapılmamışsa
-/// LoginScreen gösterir. authStateChangesProvider her değiştiğinde (giriş,
-/// çıkış) otomatik olarak doğru ekrana geçer.
+/// The app's entry point: shows MainShell when signed in, LoginScreen
+/// otherwise. Switches automatically whenever authStateChangesProvider
+/// changes (sign-in, sign-out).
 class AuthGate extends ConsumerWidget {
   const AuthGate({super.key});
 
@@ -19,19 +19,19 @@ class AuthGate extends ConsumerWidget {
     return authState.when(
       data: (user) {
         if (user == null) return const LoginScreen();
-        // Kullanıcı girişinde Firestore profil dokümanı yoksa oluştur.
+        // Create the Firestore profile document on sign-in if missing.
         ref.read(firestoreRepositoryProvider).ensureUserProfile(
               uid: user.uid,
               email: user.email,
               displayName: user.displayName,
             );
-        return const HomeScreen();
+        return const MainShell();
       },
       loading: () => const Scaffold(
         body: Center(child: CircularProgressIndicator()),
       ),
       error: (error, stack) => Scaffold(
-        body: Center(child: Text('Bir hata oluştu: $error')),
+        body: Center(child: Text('Something went wrong: $error')),
       ),
     );
   }

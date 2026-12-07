@@ -67,7 +67,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
             Text(badge.emoji, style: const TextStyle(fontSize: 22)),
             const SizedBox(width: 12),
             Expanded(
-              child: Text('Yeni rozet: ${badge.title}! ${badge.description}'),
+              child: Text('New badge: ${badge.title}! ${badge.description}'),
             ),
           ],
         ),
@@ -91,18 +91,18 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
             const Icon(Icons.auto_awesome, size: 56, color: Colors.amber),
             const SizedBox(height: 12),
             Text(
-              'Tamamlandı! 🎉',
+              'Completed! 🎉',
               style: Theme.of(ctx).textTheme.headlineSmall,
             ),
             const SizedBox(height: 8),
             Text(
-              '${state.dhikr.transliteration} — ${state.target} kere çekildi.',
+              '${state.dhikr.transliteration} — recited ${state.target} times.',
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
             FilledButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Devam et'),
+              child: const Text('Continue'),
             ),
           ],
         ),
@@ -135,10 +135,10 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
         ),
         actions: [
           PopupMenuButton<int>(
-            tooltip: 'Hedef seç',
+            tooltip: 'Choose target',
             onSelected: notifier.changeTarget,
             itemBuilder: (_) => dhikr.targetPresets
-                .map((t) => PopupMenuItem(value: t, child: Text('$t tekrar')))
+                .map((t) => PopupMenuItem(value: t, child: Text('$t reps')))
                 .toList(),
             icon: const Icon(Icons.flag_outlined, color: Colors.white),
           ),
@@ -166,7 +166,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 32),
                 child: Text(
-                  dhikr.meaningTr,
+                  dhikr.meaning,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Colors.white.withAlpha(230),
                         shadows: const [
@@ -200,8 +200,8 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                 padding: const EdgeInsets.only(bottom: 32, top: 8),
                 child: Text(
                   state.isComplete
-                      ? 'Hedefe ulaştın'
-                      : 'Devam etmek için dokun',
+                      ? "You've reached your goal"
+                      : 'Tap to continue',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Colors.white.withAlpha(220),
                       ),

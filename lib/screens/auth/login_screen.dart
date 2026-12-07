@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../state/auth_providers.dart';
 
-/// Giriş / Kayıt ekranı — v1: işlevsel, sade. Görsel polish sonraki fazda.
+/// Login / sign-up screen — v1: functional, plain. Visual polish later.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -83,37 +83,37 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   TextFormField(
                     controller: _emailCtrl,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(labelText: 'E-posta'),
+                    decoration: const InputDecoration(labelText: 'Email'),
                     validator: (v) =>
-                        (v == null || !v.contains('@')) ? 'Geçerli bir e-posta gir' : null,
+                        (v == null || !v.contains('@')) ? 'Enter a valid email' : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _passwordCtrl,
                     obscureText: true,
-                    decoration: const InputDecoration(labelText: 'Şifre'),
+                    decoration: const InputDecoration(labelText: 'Password'),
                     validator: (v) =>
-                        (v == null || v.length < 6) ? 'En az 6 karakter' : null,
+                        (v == null || v.length < 6) ? 'At least 6 characters' : null,
                   ),
                   const SizedBox(height: 20),
                   FilledButton(
                     onPressed: _loading ? null : _submitEmailForm,
-                    child: Text(_isSignUp ? 'Hesap oluştur' : 'Giriş yap'),
+                    child: Text(_isSignUp ? 'Create account' : 'Log in'),
                   ),
                   TextButton(
                     onPressed: _loading
                         ? null
                         : () => setState(() => _isSignUp = !_isSignUp),
                     child: Text(_isSignUp
-                        ? 'Zaten hesabın var mı? Giriş yap'
-                        : 'Hesabın yok mu? Oluştur'),
+                        ? 'Already have an account? Log in'
+                        : "Don't have an account? Sign up"),
                   ),
                   const SizedBox(height: 16),
                   const Row(children: [
                     Expanded(child: Divider()),
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 12),
-                      child: Text('veya'),
+                      child: Text('or'),
                     ),
                     Expanded(child: Divider()),
                   ]),
@@ -121,14 +121,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   OutlinedButton.icon(
                     onPressed: _loading ? null : () => _run(repo.signInWithGoogle),
                     icon: const Icon(Icons.g_mobiledata, size: 28),
-                    label: const Text('Google ile devam et'),
+                    label: const Text('Continue with Google'),
                   ),
                   if (Platform.isIOS || Platform.isMacOS) ...[
                     const SizedBox(height: 12),
                     OutlinedButton.icon(
                       onPressed: _loading ? null : () => _run(repo.signInWithApple),
                       icon: const Icon(Icons.apple),
-                      label: const Text('Apple ile devam et'),
+                      label: const Text('Continue with Apple'),
                     ),
                   ],
                   if (_loading) ...[

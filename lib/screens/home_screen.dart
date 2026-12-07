@@ -6,10 +6,9 @@ import '../models/dhikr.dart';
 import '../state/auth_providers.dart';
 import '../state/providers.dart';
 import 'counter_screen.dart';
-import 'profile_screen.dart';
 
-/// Zikir seçim ekranı: kullanıcı bir zikre dokunup sayaca geçer.
-/// v1: basit liste. UI polish aşamasında kart/ızgara tasarımına geçilecek.
+/// Dhikr selection screen: the user taps a dhikr to move to its counter.
+/// v1: simple list. Will move to a card/grid layout during UI polish.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -36,16 +35,7 @@ class HomeScreen extends ConsumerWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Profil',
-            icon: const Icon(Icons.person_outline),
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const ProfileScreen()),
-              );
-            },
-          ),
-          IconButton(
-            tooltip: 'Çıkış yap',
+            tooltip: 'Log out',
             icon: const Icon(Icons.logout),
             onPressed: () => ref.read(authRepositoryProvider).signOut(),
           ),
@@ -87,14 +77,14 @@ class _DhikrCard extends StatelessWidget {
           dhikr.transliteration,
           style: Theme.of(context).textTheme.titleMedium,
         ),
-        subtitle: Text(dhikr.meaningTr),
+        subtitle: Text(dhikr.meaning),
         trailing: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text('Bugün: $today'),
+            Text('Today: $today'),
             Text(
-              'Toplam: $total',
+              'Total: $total',
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
