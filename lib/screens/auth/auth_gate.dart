@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../state/auth_providers.dart';
+import '../../state/profile_providers.dart';
 import '../home_screen.dart';
 import 'login_screen.dart';
 
@@ -16,7 +17,16 @@ class AuthGate extends ConsumerWidget {
     final authState = ref.watch(authStateChangesProvider);
 
     return authState.when(
-      data: (user) => user == null ? const LoginScreen() : const HomeScreen(),
+      data: (user) {
+        if (user == null) return const LoginScreen();
+        // Kullanıcı girişinde Firestore profil dokümanı yoksa oluştur.
+        ref.read(firestoreRepositoryProvider).ensureUserProfile(
+              uid: user.uid,
+              email: user.email,
+              displayName: user.displayName,
+            );
+        return const HomeScreen();
+      },
       loading: () => const Scaffold(
         body: Center(child: CircularProgressIndicator()),
       ),

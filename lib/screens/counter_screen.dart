@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../models/app_badge.dart';
 import '../models/dhikr.dart';
+import '../state/profile_providers.dart';
 import '../state/providers.dart';
 import '../widgets/progress_ring.dart';
 
@@ -46,6 +48,30 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
     HapticFeedback.lightImpact();
     _bumpController.reverse().then((_) => _bumpController.forward());
     await notifier.tap();
+    final newBadges = await checkAndAwardBadges(ref);
+    if (newBadges.isNotEmpty && mounted) {
+      for (final badge in newBadges) {
+        _showBadgeEarnedSnack(badge);
+      }
+    }
+  }
+
+  void _showBadgeEarnedSnack(AppBadge badge) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 3),
+        content: Row(
+          children: [
+            Text(badge.emoji, style: const TextStyle(fontSize: 22)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text('Yeni rozet: ${badge.title}! ${badge.description}'),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void _showCompletionSheet(BuildContext context, CounterState state) {

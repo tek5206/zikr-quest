@@ -1,6 +1,8 @@
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/intl.dart';
 
+import '../models/dhikr.dart';
+
 /// Tüm kalıcı veriyi tek bir yerden yöneten basit depo.
 ///
 /// Hive kullanılıyor çünkü: tamamen offline, kurulumu kolay, build_runner
@@ -47,6 +49,49 @@ class DhikrRepository {
 
   Future<void> resetToday(String dhikrId) async {
     await dailyBox.put(_todayKey(dhikrId), 0);
+  }
+
+  // ---- Toplu istatistikler (tüm zikirler birleşik, hedef/rozet takibi için) ----
+
+  /// Şimdiye kadar çekilen TÜM zikirlerin toplamı (tüm zikir türleri dahil).
+  int get totalAllTime {
+    var sum = 0;
+    for (final d in builtInDhikrs) {
+      sum += totalFor(d.id);
+    }
+    return sum;
+  }
+
+  /// Verilen [date] gününde (tüm zikir türleri birleşik) çekilen toplam.
+  int totalForAllOn(DateTime date) {
+    final key = _dayFormat.format(date);
+    var sum = 0;
+    for (final d in builtInDhikrs) {
+      sum += dailyBox.get('${d.id}_$key', defaultValue: 0)!;
+    }
+    return sum;
+  }
+
+  int get todayTotalAll => totalForAllOn(DateTime.now());
+
+  /// Son 7 gün (bugün dahil) toplamı.
+  int get weekTotalAll {
+    final now = DateTime.now();
+    var sum = 0;
+    for (var i = 0; i < 7; i++) {
+      sum += totalForAllOn(now.subtract(Duration(days: i)));
+    }
+    return sum;
+  }
+
+  /// İçinde bulunulan takvim ayının bugüne kadarki toplamı.
+  int get monthTotalAll {
+    final now = DateTime.now();
+    var sum = 0;
+    for (var day = 1; day <= now.day; day++) {
+      sum += totalForAllOn(DateTime(now.year, now.month, day));
+    }
+    return sum;
   }
 
   // ---- Seri (streak) ----

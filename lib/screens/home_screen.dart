@@ -6,6 +6,7 @@ import '../models/dhikr.dart';
 import '../state/auth_providers.dart';
 import '../state/providers.dart';
 import 'counter_screen.dart';
+import 'profile_screen.dart';
 
 /// Zikir seçim ekranı: kullanıcı bir zikre dokunup sayaca geçer.
 /// v1: basit liste. UI polish aşamasında kart/ızgara tasarımına geçilecek.
@@ -33,6 +34,15 @@ class HomeScreen extends ConsumerWidget {
                 ],
               ),
             ),
+          ),
+          IconButton(
+            tooltip: 'Profil',
+            icon: const Icon(Icons.person_outline),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ProfileScreen()),
+              );
+            },
           ),
           IconButton(
             tooltip: 'Çıkış yap',

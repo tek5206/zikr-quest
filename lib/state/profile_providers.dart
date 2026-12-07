@@ -1,0 +1,78 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/firestore_repository.dart';
+import '../models/app_badge.dart';
+import '../models/goal_targets.dart';
+import 'auth_providers.dart';
+import 'providers.dart';
+
+/// Tek bir FirestoreRepository örneği.
+final firestoreRepositoryProvider = Provider<FirestoreRepository>((ref) {
+  return FirestoreRepository();
+});
+
+/// Giriş yapmış kullanıcının uid'si (yoksa null).
+final currentUidProvider = Provider<String?>((ref) {
+  final authState = ref.watch(authStateChangesProvider);
+  return authState.asData?.value?.uid;
+});
+
+/// Kullanıcının bulut üzerindeki hedefleri (giriş yoksa varsayılan hedefler).
+final targetsProvider = StreamProvider<GoalTargets>((ref) {
+  final uid = ref.watch(currentUidProvider);
+  if (uid == null) {
+    return Stream.value(const GoalTargets());
+  }
+  return ref.watch(firestoreRepositoryProvider).targetsStream(uid);
+});
+
+/// Kullanıcının bulutta kazanılmış olarak işaretli rozet id'leri.
+final earnedBadgesProvider = StreamProvider<Set<String>>((ref) {
+  final uid = ref.watch(currentUidProvider);
+  if (uid == null) {
+    return Stream.value(<String>{});
+  }
+  return ref.watch(firestoreRepositoryProvider).earnedBadgeIdsStream(uid);
+});
+
+/// Anlık (yerel Hive verisinden hesaplanan) istatistikler; her tap sonrası
+/// yeniden okunması için `ref.refresh` ile tetiklenir.
+final badgeStatsProvider = Provider<BadgeStats>((ref) {
+  final repo = ref.watch(dhikrRepositoryProvider);
+  final targets = ref.watch(targetsProvider).asData?.value ?? const GoalTargets();
+  return BadgeStats(
+    totalAllTime: repo.totalAllTime,
+    todayTotal: repo.todayTotalAll,
+    weekTotal: repo.weekTotalAll,
+    monthTotal: repo.monthTotalAll,
+    currentStreak: repo.currentStreak,
+    dailyTarget: targets.dailyTarget,
+    weeklyTarget: targets.weeklyTarget,
+    monthlyTarget: targets.monthlyTarget,
+  );
+});
+
+/// Her zikir tıklamasından sonra çağrılır: güncel istatistiklere göre
+/// kriterleri karşılanan ama bulutta henüz işaretlenmemiş rozetleri bulur,
+/// Firestore'a yazar ve kullanıcıya göstermek üzere geri döner.
+Future<List<AppBadge>> checkAndAwardBadges(WidgetRef ref) async {
+  final uid = ref.read(currentUidProvider);
+  if (uid == null) return const [];
+
+  // ignore: unused_result
+  ref.invalidate(badgeStatsProvider);
+  final stats = ref.read(badgeStatsProvider);
+  final qualifies = evaluateEarnedBadges(stats);
+
+  final alreadyEarned = ref.read(earnedBadgesProvider).asData?.value ?? <String>{};
+  final newlyEarnedIds = qualifies.difference(alreadyEarned);
+  if (newlyEarnedIds.isEmpty) return const [];
+
+  final repo = ref.read(firestoreRepositoryProvider);
+  final newBadges = <AppBadge>[];
+  for (final id in newlyEarnedIds) {
+    await repo.awardBadge(uid, id);
+    newBadges.add(allBadges.firstWhere((b) => b.id == id));
+  }
+  return newBadges;
+}
