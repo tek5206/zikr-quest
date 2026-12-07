@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/dhikr_repository.dart';
 import '../models/dhikr.dart';
+import '../state/auth_providers.dart';
 import '../state/providers.dart';
 import 'counter_screen.dart';
 
@@ -32,6 +33,11 @@ class HomeScreen extends ConsumerWidget {
                 ],
               ),
             ),
+          ),
+          IconButton(
+            tooltip: 'Çıkış yap',
+            icon: const Icon(Icons.logout),
+            onPressed: () => ref.read(authRepositoryProvider).signOut(),
           ),
         ],
       ),

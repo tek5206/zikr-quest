@@ -1,0 +1,146 @@
+import 'dart:io' show Platform;
+
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../state/auth_providers.dart';
+
+/// Giriş / Kayıt ekranı — v1: işlevsel, sade. Görsel polish sonraki fazda.
+class LoginScreen extends ConsumerStatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _emailCtrl = TextEditingController();
+  final _passwordCtrl = TextEditingController();
+
+  bool _isSignUp = false;
+  bool _loading = false;
+
+  @override
+  void dispose() {
+    _emailCtrl.dispose();
+    _passwordCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _run(Future<void> Function() action) async {
+    if (_loading) return;
+    setState(() => _loading = true);
+    try {
+      await action();
+    } on FirebaseAuthException catch (e) {
+      _showError(e.message ?? e.code);
+    } catch (e) {
+      _showError('$e');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _submitEmailForm() async {
+    if (!_formKey.currentState!.validate()) return;
+    final repo = ref.read(authRepositoryProvider);
+    await _run(() => _isSignUp
+        ? repo.signUpWithEmail(email: _emailCtrl.text.trim(), password: _passwordCtrl.text)
+        : repo.signInWithEmail(email: _emailCtrl.text.trim(), password: _passwordCtrl.text));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final repo = ref.read(authRepositoryProvider);
+
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Icon(Icons.auto_awesome, size: 56),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Zikr Quest',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 32),
+                  TextFormField(
+                    controller: _emailCtrl,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: const InputDecoration(labelText: 'E-posta'),
+                    validator: (v) =>
+                        (v == null || !v.contains('@')) ? 'Geçerli bir e-posta gir' : null,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _passwordCtrl,
+                    obscureText: true,
+                    decoration: const InputDecoration(labelText: 'Şifre'),
+                    validator: (v) =>
+                        (v == null || v.length < 6) ? 'En az 6 karakter' : null,
+                  ),
+                  const SizedBox(height: 20),
+                  FilledButton(
+                    onPressed: _loading ? null : _submitEmailForm,
+                    child: Text(_isSignUp ? 'Hesap oluştur' : 'Giriş yap'),
+                  ),
+                  TextButton(
+                    onPressed: _loading
+                        ? null
+                        : () => setState(() => _isSignUp = !_isSignUp),
+                    child: Text(_isSignUp
+                        ? 'Zaten hesabın var mı? Giriş yap'
+                        : 'Hesabın yok mu? Oluştur'),
+                  ),
+                  const SizedBox(height: 16),
+                  const Row(children: [
+                    Expanded(child: Divider()),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12),
+                      child: Text('veya'),
+                    ),
+                    Expanded(child: Divider()),
+                  ]),
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: _loading ? null : () => _run(repo.signInWithGoogle),
+                    icon: const Icon(Icons.g_mobiledata, size: 28),
+                    label: const Text('Google ile devam et'),
+                  ),
+                  if (Platform.isIOS || Platform.isMacOS) ...[
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: _loading ? null : () => _run(repo.signInWithApple),
+                      icon: const Icon(Icons.apple),
+                      label: const Text('Apple ile devam et'),
+                    ),
+                  ],
+                  if (_loading) ...[
+                    const SizedBox(height: 20),
+                    const Center(child: CircularProgressIndicator()),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
