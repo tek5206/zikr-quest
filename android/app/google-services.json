@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "371188059697",
+    "project_id": "zikrapp-801c0",
+    "storage_bucket": "zikrapp-801c0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:371188059697:android:832c60202687af46218f10",
+        "android_client_info": {
+          "package_name": "com.enes.zikrquest.zikr_quest"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCX3ZMzfE_sfwSfHq_BQFOjTEyi824kzpA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

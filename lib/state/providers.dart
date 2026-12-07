@@ -1,0 +1,84 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/dhikr_repository.dart';
+import '../models/dhikr.dart';
+
+/// Tek bir repository örneği — main.dart içinde init() edildikten sonra
+/// override edilir (bkz. main.dart).
+final dhikrRepositoryProvider = Provider<DhikrRepository>((ref) {
+  throw UnimplementedError('main.dart içinde override edilmeli');
+});
+
+/// Katalogdaki sabit zikir listesi.
+final dhikrListProvider = Provider<List<Dhikr>>((ref) => builtInDhikrs);
+
+/// Güncel seri bilgisini okumak için (ekran her tamamlanmada invalidate edilir).
+final streakProvider = Provider<({int current, int longest})>((ref) {
+  final repo = ref.watch(dhikrRepositoryProvider);
+  return (current: repo.currentStreak, longest: repo.longestStreak);
+});
+
+/// Sayaç ekranının o anki durumu: hangi zikir, hedef kaç, şu an kaça gelindi.
+class CounterState {
+  final Dhikr dhikr;
+  final int target;
+  final int count;
+  final bool justCompleted;
+
+  const CounterState({
+    required this.dhikr,
+    required this.target,
+    required this.count,
+    this.justCompleted = false,
+  });
+
+  bool get isComplete => count >= target;
+  double get progress => target == 0 ? 0 : (count / target).clamp(0, 1);
+
+  CounterState copyWith({int? count, int? target, bool? justCompleted}) =>
+      CounterState(
+        dhikr: dhikr,
+        target: target ?? this.target,
+        count: count ?? this.count,
+        justCompleted: justCompleted ?? false,
+      );
+}
+
+class CounterNotifier extends StateNotifier<CounterState> {
+  final DhikrRepository _repo;
+
+  CounterNotifier(this._repo, Dhikr dhikr, int target)
+      : super(CounterState(dhikr: dhikr, target: target, count: 0));
+
+  /// Kullanıcı ekrana her dokunduğunda çağrılır.
+  Future<void> tap() async {
+    if (state.isComplete) return; // tamamlandıktan sonra tıklama sayılmaz
+    final newCount = state.count + 1;
+    await _repo.increment(state.dhikr.id);
+    final completedNow = newCount >= state.target;
+    state = state.copyWith(count: newCount, justCompleted: completedNow);
+  }
+
+  void changeTarget(int newTarget) {
+    state = CounterState(dhikr: state.dhikr, target: newTarget, count: state.count);
+  }
+
+  void reset() {
+    state = CounterState(dhikr: state.dhikr, target: state.target, count: 0);
+  }
+
+  /// justCompleted bayrağını tüketir (animasyon bir kere tetiklensin diye).
+  void acknowledgeCompletion() {
+    if (state.justCompleted) {
+      state = state.copyWith(justCompleted: false);
+    }
+  }
+}
+
+final counterProvider =
+    StateNotifierProvider.autoDispose.family<CounterNotifier, CounterState, Dhikr>(
+  (ref, dhikr) {
+    final repo = ref.watch(dhikrRepositoryProvider);
+    return CounterNotifier(repo, dhikr, dhikr.defaultTarget);
+  },
+);
