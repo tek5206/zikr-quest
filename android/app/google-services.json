@@ -12,7 +12,20 @@
           "package_name": "com.enes.zikrquest.zikr_quest"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "371188059697-6jaejg8kfbq0pfm53sgt6ccp23uqscsn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.enes.zikrquest.zikr_quest",
+            "certificate_hash": "55d5b03e89298d8b4f98ec24ed2900fae678a8ff"
+          }
+        },
+        {
+          "client_id": "371188059697-de39pf4tvfn1p6raftkofafn85cr2fer.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCX3ZMzfE_sfwSfHq_BQFOjTEyi824kzpA"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "371188059697-de39pf4tvfn1p6raftkofafn85cr2fer.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "371188059697-acnojq36g2u0vn4u3j7th4ai7nntjb8s.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.enes.zikrquest.zikrQuest"
+              }
+            }
+          ]
         }
       }
     }
