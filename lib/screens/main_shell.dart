@@ -25,6 +25,22 @@ class _MainShellState extends State<MainShell> {
     ProfileScreen(),
   ];
 
+  /// Tints a line-art PNG icon like a Material [Icon] would — unselected
+  /// tabs get the muted outline color, the selected tab gets the theme's
+  /// primary color.
+  static Widget _navIcon(BuildContext context, String asset, {required bool selected}) {
+    final color = selected
+        ? Theme.of(context).colorScheme.primary
+        : Theme.of(context).colorScheme.onSurfaceVariant;
+    return Image.asset(
+      asset,
+      width: 24,
+      height: 24,
+      color: color,
+      colorBlendMode: BlendMode.srcIn,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -32,23 +48,23 @@ class _MainShellState extends State<MainShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.auto_awesome_outlined),
-            selectedIcon: Icon(Icons.auto_awesome),
+            icon: _navIcon(context, 'assets/icons/tasbih.png', selected: false),
+            selectedIcon: _navIcon(context, 'assets/icons/tasbih.png', selected: true),
             label: 'Dhikrs',
           ),
           NavigationDestination(
-            icon: Icon(Icons.menu_book_outlined),
-            selectedIcon: Icon(Icons.menu_book),
+            icon: _navIcon(context, 'assets/icons/allah.png', selected: false),
+            selectedIcon: _navIcon(context, 'assets/icons/allah.png', selected: true),
             label: '99 Names',
           ),
           NavigationDestination(
-            icon: Icon(Icons.volunteer_activism_outlined),
-            selectedIcon: Icon(Icons.volunteer_activism),
+            icon: _navIcon(context, 'assets/icons/dua_hands.png', selected: false),
+            selectedIcon: _navIcon(context, 'assets/icons/dua_hands.png', selected: true),
             label: 'Duas',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.person_outline),
             selectedIcon: Icon(Icons.person),
             label: 'Profile',
