@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
+import '../l10n/app_language.dart';
+import '../l10n/badge_translations.dart';
 import '../l10n/content_translations.dart';
 import '../l10n/strings.dart';
 import '../models/app_badge.dart';
@@ -11,6 +13,7 @@ import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
 import '../state/providers.dart';
 import '../theme/app_theme.dart';
+import '../widgets/language_menu_button.dart';
 import '../widgets/progress_ring.dart';
 
 /// Background gradient shown behind the counter — the same brand navy
@@ -21,19 +24,33 @@ List<Color> _backgroundGradientFor(String dhikrId) {
 
 /// Irregular 99-Names transliterations whose vocative ("Ya ...") form isn't
 /// just stripping a leading article — written out by hand for these few.
-const Map<String, String> _vocativeOverrides = {
+const Map<String, String> _vocativeOverridesEn = {
   'Allah': 'Ya Allah',
-  'Al-Wahid/Al-Ahad': 'Ya Wahid, Ya Ahad',
   'Malik-ul-Mulk': 'Ya Malikal-Mulk',
   'Dhu-l-Jalali wa-l-Ikram': 'Ya Dhal-Jalali wal-Ikram',
 };
 
+/// Same irregular overrides, for the Turkish ("Esmâ-i Hüsnâ") spelling.
+const Map<String, String> _vocativeOverridesTr = {
+  'Allah': 'Yâ Allah',
+  "Mâlikü'l-Mülk": 'Yâ Mâlikel-Mülk',
+  "Zü'l-Celâli ve'l-İkrâm": 'Yâ Zelcelâli vel İkrâm',
+};
+
 /// Strips a leading Arabic definite-article transliteration (Al-, Ar-,
-/// As-, Ash-, An-, Az-, ...) and prepends "Ya " — turning e.g. "Al-Malik"
-/// into "Ya Malik", the traditional vocative form used while reciting a
-/// Name of Allah.
-String _vocativeFor(String transliteration) {
-  final override = _vocativeOverrides[transliteration];
+/// As-, Ash-, An-, Az-, ... in English/Spanish/Bengali/Hindi romanization,
+/// El-, Er-, Eş-, Ez-, Es-, Ed-, En- in Turkish) and prepends "Ya "/"Yâ " —
+/// turning e.g. "Al-Malik" into "Ya Malik", the traditional vocative form
+/// used while reciting a Name of Allah.
+String _vocativeFor(String transliteration, AppLanguage lang) {
+  if (lang == AppLanguage.tr) {
+    final override = _vocativeOverridesTr[transliteration];
+    if (override != null) return override;
+    final match = RegExp(r'^(Eş|Ez|Es|Ed|En|El|Er)-').firstMatch(transliteration);
+    if (match != null) return 'Yâ ${transliteration.substring(match.end)}';
+    return 'Yâ $transliteration';
+  }
+  final override = _vocativeOverridesEn[transliteration];
   if (override != null) return override;
   final match = RegExp(r'^(Ash|Adh|Ath|Adz|Al|Ar|As|An|Az)-').firstMatch(transliteration);
   if (match != null) {
@@ -44,10 +61,14 @@ String _vocativeFor(String transliteration) {
 
 /// The large call-out shown right above the counter ring — the actual
 /// words to say on each tap: the vocative ("Ya Malik") for a Name of
-/// Allah, or the dhikr's own transliteration for everything else.
-String _tapLabelFor(Dhikr dhikr) {
-  if (dhikr.id.startsWith('esma_')) return _vocativeFor(dhikr.transliteration);
-  return dhikr.transliteration;
+/// Allah, or the dhikr's own transliteration for everything else. Empty
+/// for Arabic, since the Arabic script shown elsewhere already serves
+/// this purpose there.
+String _tapLabelFor(Dhikr dhikr, AppLanguage lang) {
+  final translit = ContentTranslations.dhikrTransliteration(dhikr, lang);
+  if (translit.isEmpty) return '';
+  if (dhikr.id.startsWith('esma_')) return _vocativeFor(translit, lang);
+  return translit;
 }
 
 /// Counter screen: tap, choose a target, simple completion feedback.
@@ -132,8 +153,8 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
             const SizedBox(width: 12),
             Expanded(
               child: Text(S.t(lang, 'newBadgeEarned', {
-                'title': badge.title,
-                'description': badge.description,
+                'title': BadgeTranslations.title(badge, lang),
+                'description': BadgeTranslations.description(badge, lang),
               })),
             ),
           ],
@@ -205,7 +226,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
             const SizedBox(height: 8),
             Text(
               S.t(lang, 'recitedTimes', {
-                'name': state.dhikr.transliteration,
+                'name': ContentTranslations.dhikrTransliteration(state.dhikr, lang),
                 'target': '${state.target}',
               }),
               textAlign: TextAlign.center,
@@ -242,10 +263,13 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
         title: Text(
-          dhikr.transliteration,
+          ContentTranslations.dhikrTransliteration(dhikr, lang).isEmpty
+              ? dhikr.arabic
+              : ContentTranslations.dhikrTransliteration(dhikr, lang),
           style: const TextStyle(color: Colors.white),
         ),
         actions: [
+          const LanguageMenuButton(iconColor: Colors.white),
           IconButton(
             tooltip: S.t(lang, 'editCount'),
             onPressed: () => _showEditCountDialog(context, notifier, state),
@@ -362,7 +386,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Text(
-                  _tapLabelFor(dhikr),
+                  _tapLabelFor(dhikr, lang),
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         color: AppTheme.gold,
                         fontWeight: FontWeight.w700,

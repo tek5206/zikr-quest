@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_language.dart';
+import '../l10n/badge_translations.dart';
 import '../l10n/strings.dart';
 import '../models/app_badge.dart';
 import '../models/goal_targets.dart';
@@ -9,6 +10,7 @@ import '../state/auth_providers.dart';
 import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
 import '../theme/app_theme.dart';
+import '../widgets/language_menu_button.dart';
 
 /// Profile tab: streak, editable daily/weekly/monthly target progress,
 /// and the badge collection (earned ones in color, locked ones dimmed).
@@ -24,7 +26,10 @@ class ProfileScreen extends ConsumerWidget {
     final lang = ref.watch(languageProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(S.t(lang, 'profileTitle'))),
+      appBar: AppBar(
+        title: Text(S.t(lang, 'profileTitle')),
+        actions: const [LanguageMenuButton()],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -138,7 +143,7 @@ class ProfileScreen extends ConsumerWidget {
             itemBuilder: (context, i) {
               final badge = allBadges[i];
               final isEarned = earned.contains(badge.id);
-              return _BadgeTile(badge: badge, earned: isEarned);
+              return _BadgeTile(badge: badge, earned: isEarned, lang: lang);
             },
           ),
           const SizedBox(height: 24),
@@ -259,8 +264,9 @@ class _GoalProgressTile extends StatelessWidget {
 class _BadgeTile extends StatelessWidget {
   final AppBadge badge;
   final bool earned;
+  final AppLanguage lang;
 
-  const _BadgeTile({required this.badge, required this.earned});
+  const _BadgeTile({required this.badge, required this.earned, required this.lang});
 
   @override
   Widget build(BuildContext context) {
@@ -289,7 +295,7 @@ class _BadgeTile extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                badge.title,
+                BadgeTranslations.title(badge, lang),
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -299,7 +305,7 @@ class _BadgeTile extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                badge.description,
+                BadgeTranslations.description(badge, lang),
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,

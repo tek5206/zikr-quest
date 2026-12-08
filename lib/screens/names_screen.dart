@@ -8,6 +8,7 @@ import '../l10n/strings.dart';
 import '../models/divine_name.dart';
 import '../state/locale_provider.dart';
 import '../theme/app_theme.dart';
+import '../widgets/language_menu_button.dart';
 import 'counter_screen.dart';
 
 /// Shows the 99 Names of Allah (Al-Asma al-Husna) with their Arabic script,
@@ -52,7 +53,28 @@ class _NamesScreenState extends ConsumerState<NamesScreen> {
     super.dispose();
   }
 
+  /// The locale code the on-device TTS engine should speak in for each
+  /// app language (best-effort — falls back to the device's own default
+  /// if that locale/voice isn't installed).
+  static String _ttsLocaleFor(AppLanguage lang) {
+    switch (lang) {
+      case AppLanguage.tr:
+        return 'tr-TR';
+      case AppLanguage.ar:
+        return 'ar-SA';
+      case AppLanguage.es:
+        return 'es-ES';
+      case AppLanguage.bn:
+        return 'bn-BD';
+      case AppLanguage.hi:
+        return 'hi-IN';
+      case AppLanguage.en:
+        return 'en-US';
+    }
+  }
+
   Future<void> _speak(DivineName name) async {
+    final lang = ref.read(languageProvider);
     if (_speakingNumber == name.number) {
       await _tts.stop();
       setState(() => _speakingNumber = null);
@@ -60,17 +82,30 @@ class _NamesScreenState extends ConsumerState<NamesScreen> {
     }
     await _tts.stop();
     setState(() => _speakingNumber = name.number);
-    await _tts.speak(
-      '${name.transliteration}. ${name.meaning}. ${name.description}. Intention: ${name.intention}',
-    );
+    await _tts.setLanguage(_ttsLocaleFor(lang));
+    final translit = ContentTranslations.nameTransliteration(name, lang);
+    final meaning = ContentTranslations.nameMeaning(name, lang);
+    final description = ContentTranslations.nameDescription(name, lang);
+    final intention =
+        S.t(lang, 'intentionLabel', {'text': ContentTranslations.nameIntention(name, lang)});
+    final spoken = [
+      if (translit.isNotEmpty) translit,
+      meaning,
+      description,
+      intention,
+    ].join('. ');
+    await _tts.speak(spoken);
   }
 
   List<DivineName> get _filtered {
+    final lang = ref.read(languageProvider);
     final q = _query.trim().toLowerCase();
     if (q.isEmpty) return divineNames;
     return divineNames.where((n) {
       return n.transliteration.toLowerCase().contains(q) ||
+          ContentTranslations.nameTransliteration(n, lang).toLowerCase().contains(q) ||
           n.meaning.toLowerCase().contains(q) ||
+          ContentTranslations.nameMeaning(n, lang).toLowerCase().contains(q) ||
           n.description.toLowerCase().contains(q) ||
           n.intention.toLowerCase().contains(q) ||
           '${n.number}' == q;
@@ -82,7 +117,10 @@ class _NamesScreenState extends ConsumerState<NamesScreen> {
     final results = _filtered;
     final lang = ref.watch(languageProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(S.t(lang, 'namesOfAllahTitle'))),
+      appBar: AppBar(
+        title: Text(S.t(lang, 'namesOfAllahTitle')),
+        actions: const [LanguageMenuButton()],
+      ),
       body: Column(
         children: [
           Padding(
@@ -244,7 +282,7 @@ class _NameCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            name.transliteration,
+                            ContentTranslations.nameTransliteration(name, lang),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.titleMedium?.copyWith(

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/strings.dart';
 import '../models/dua.dart';
 import '../state/locale_provider.dart';
+import '../widgets/language_menu_button.dart';
 import 'dua_category_screen.dart';
 
 /// Shows the dua (supplication) categories. Tapping one opens the list of
@@ -16,7 +17,10 @@ class DuasScreen extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final lang = ref.watch(languageProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(S.t(lang, 'duasTitle'))),
+      appBar: AppBar(
+        title: Text(S.t(lang, 'duasTitle')),
+        actions: const [LanguageMenuButton()],
+      ),
       body: ListView.separated(
         padding: const EdgeInsets.all(16),
         itemCount: DuaCategory.values.length,

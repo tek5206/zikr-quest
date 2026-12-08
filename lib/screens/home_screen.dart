@@ -9,6 +9,7 @@ import '../models/dhikr.dart';
 import '../state/auth_providers.dart';
 import '../state/locale_provider.dart';
 import '../state/providers.dart';
+import '../widgets/language_menu_button.dart';
 import 'counter_screen.dart';
 
 /// Dhikr selection screen: the user taps a dhikr to move to its counter.
@@ -27,6 +28,7 @@ class HomeScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(S.t(lang, 'appTitle')),
         actions: [
+          const LanguageMenuButton(),
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: Center(
@@ -75,8 +77,14 @@ class _DhikrCard extends StatelessWidget {
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         title: Text(
-          dhikr.transliteration,
+          ContentTranslations.dhikrTransliteration(dhikr, lang).isEmpty
+              ? dhikr.arabic
+              : ContentTranslations.dhikrTransliteration(dhikr, lang),
           style: Theme.of(context).textTheme.titleMedium,
+          textDirection:
+              ContentTranslations.dhikrTransliteration(dhikr, lang).isEmpty
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
         ),
         subtitle: Text(ContentTranslations.dhikrMeaning(dhikr, lang)),
         trailing: Column(

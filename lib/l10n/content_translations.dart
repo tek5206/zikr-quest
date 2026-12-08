@@ -101,6 +101,175 @@ class ContentTranslations {
     }
   }
 
+  /// The Latin-script rendering of [dhikr.transliteration], localized.
+  ///
+  /// Turkish has its own long-established orthography for these phrases
+  /// (the classical "Esmâ-i Hüsnâ" / ilmihal spelling, with â/î/û and
+  /// dotted/dotless I), so it gets its own text. Arabic speakers read the
+  /// Arabic script itself (always shown alongside, unchanged), so a second
+  /// Latin line would be redundant — this returns an empty string for
+  /// Arabic, and callers should skip rendering the line when it is empty.
+  /// English, Spanish, Bengali and Hindi all share the same international
+  /// scholarly romanization, which is already what [dhikr.transliteration]
+  /// holds.
+  static String dhikrTransliteration(Dhikr dhikr, AppLanguage lang) {
+    final name = _nameFor(dhikr);
+    if (name != null) return nameTransliteration(name, lang);
+    switch (lang) {
+      case AppLanguage.ar:
+        return '';
+      case AppLanguage.tr:
+        return _dhikrTransliterationTr[dhikr.id] ?? dhikr.transliteration;
+      case AppLanguage.en:
+      case AppLanguage.es:
+      case AppLanguage.bn:
+      case AppLanguage.hi:
+        return dhikr.transliteration;
+    }
+  }
+
+  /// The Latin-script rendering of [name.transliteration], localized. See
+  /// [dhikrTransliteration] for the reasoning behind each language.
+  static String nameTransliteration(DivineName name, AppLanguage lang) {
+    switch (lang) {
+      case AppLanguage.ar:
+        return '';
+      case AppLanguage.tr:
+        return _nameTransliterationTr[name.number] ?? name.transliteration;
+      case AppLanguage.en:
+      case AppLanguage.es:
+      case AppLanguage.bn:
+      case AppLanguage.hi:
+        return name.transliteration;
+    }
+  }
+
+  static const Map<String, String> _dhikrTransliterationTr = {
+    'estagfirullah': 'Estağfirullah',
+    'subhanallah': 'Sübhanallah',
+    'elhamdulillah': 'Elhamdülillah',
+    'allahuekber': 'Allahu Ekber',
+    'salavat': 'Allahümme salli alâ Muhammedin ve âli Muhammed',
+    'lailaheillallah': 'Lâ ilâhe illallah',
+    'lahavlevelakuvvete': 'Lâ havle velâ kuvvete illâ billâh',
+    'subhanallahivebihamdihi': 'Sübhânallahi ve bihamdihî',
+    'ayatalkarima': 'Lâ ilâhe illâ ente sübhâneke innî küntü minez-zâlimîn',
+    'yabakientelbaki': 'Yâ Bâkî entel Bâkî',
+    'innalillahi': 'İnnâ lillâhi ve innâ ileyhi râciûn',
+    'rabbiinnilima': 'Rabbi innî limâ enzelte ileyye min hayrin fakîr',
+    'innafetahna': 'İnnâ fetahnâ leke fethan mübînâ',
+    'yazelcelalivelikramselamun':
+        'Yâ Zelcelâli vel İkrâm, Selâmün kavlen mir Rabbir Rahîm',
+    'yarahmanirrahim': 'Yâ Rahmânir Rahîm, Yâ Zelcelâli vel İkrâm, Yâ Latîf, Yâ Allah',
+    'estagfirullahvalideyn':
+        "Estağfirullah, Allahümmağfir lî ve li vâlideyye ve lil mü'minîne vel mü'minât",
+    'selamunkavlen': 'Selâmün kavlen min Rabbin Rahîm',
+  };
+
+  /// The classical Turkish ("Esmâ-i Hüsnâ") spelling of each of the 99
+  /// Names, keyed by [DivineName.number].
+  static const Map<int, String> _nameTransliterationTr = {
+    1: 'Allah',
+    2: 'Er-Rahmân',
+    3: 'Er-Rahîm',
+    4: 'El-Melik',
+    5: 'El-Kuddüs',
+    6: 'Es-Selâm',
+    7: "El-Mü'min",
+    8: 'El-Müheymin',
+    9: 'El-Azîz',
+    10: 'El-Cebbâr',
+    11: 'El-Mütekebbir',
+    12: 'El-Hâlık',
+    13: "El-Bâri'",
+    14: 'El-Musavvir',
+    15: 'El-Gaffâr',
+    16: 'El-Kahhâr',
+    17: 'El-Vehhâb',
+    18: 'Er-Rezzâk',
+    19: 'El-Fettâh',
+    20: 'El-Alîm',
+    21: 'El-Kâbıd',
+    22: 'El-Bâsıt',
+    23: 'El-Hâfıd',
+    24: "Er-Râfi'",
+    25: 'El-Muiz',
+    26: 'El-Müzil',
+    27: "Es-Semî'",
+    28: 'El-Basîr',
+    29: 'El-Hakem',
+    30: 'El-Adl',
+    31: 'El-Latîf',
+    32: 'El-Habîr',
+    33: 'El-Halîm',
+    34: 'El-Azîm',
+    35: 'El-Gafûr',
+    36: 'Eş-Şekûr',
+    37: 'El-Aliyy',
+    38: 'El-Kebîr',
+    39: 'El-Hafîz',
+    40: 'El-Mukît',
+    41: 'El-Hasîb',
+    42: 'El-Celîl',
+    43: 'El-Kerîm',
+    44: 'Er-Rakîb',
+    45: 'El-Mücîb',
+    46: "El-Vâsi'",
+    47: 'El-Hakîm',
+    48: 'El-Vedûd',
+    49: 'El-Mecîd',
+    50: "El-Bâis",
+    51: 'Eş-Şehîd',
+    52: 'El-Hakk',
+    53: 'El-Vekîl',
+    54: 'El-Kavî',
+    55: 'El-Metîn',
+    56: 'El-Veliyy',
+    57: 'El-Hamîd',
+    58: 'El-Muhsî',
+    59: "El-Mübdi'",
+    60: "El-Muîd",
+    61: 'El-Muhyî',
+    62: 'El-Mümît',
+    63: 'El-Hayy',
+    64: 'El-Kayyûm',
+    65: 'El-Vâcid',
+    66: 'El-Mâcid',
+    67: 'El-Vâhid',
+    68: 'Es-Samed',
+    69: 'El-Kâdir',
+    70: 'El-Muktedir',
+    71: 'El-Mukaddim',
+    72: 'El-Muahhir',
+    73: 'El-Evvel',
+    74: 'El-Âhir',
+    75: 'Ez-Zâhir',
+    76: 'El-Bâtın',
+    77: 'El-Vâlî',
+    78: 'El-Müteâlî',
+    79: 'El-Berr',
+    80: 'Et-Tevvâb',
+    81: 'El-Müntakim',
+    82: "El-Afüvv",
+    83: 'Er-Raûf',
+    84: "Mâlikü'l-Mülk",
+    85: "Zü'l-Celâli ve'l-İkrâm",
+    86: 'El-Muksit',
+    87: "El-Câmi'",
+    88: 'El-Ganiyy',
+    89: 'El-Muğnî',
+    90: "El-Mâni'",
+    91: 'Ed-Dârr',
+    92: "En-Nâfi'",
+    93: 'En-Nûr',
+    94: 'El-Hâdî',
+    95: "El-Bedî'",
+    96: 'El-Bâkî',
+    97: 'El-Vâris',
+    98: 'Er-Reşîd',
+    99: 'Es-Sabûr',
+  };
+
   static const Map<String, Map<String, String>> _dhikrMeaning = {
     'estagfirullah': {
       'tr': "Allah'tan bağışlanma dilerim",

@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 import '../l10n/app_language.dart';
+import '../l10n/dua_translations.dart';
 import '../l10n/strings.dart';
 import '../models/dua.dart';
 import '../state/locale_provider.dart';
+import '../widgets/language_menu_button.dart';
 
 /// Lists the duas in one category, with their Arabic text, transliteration,
 /// meaning, and source (which verse, hadith collection, or prophet it comes
@@ -39,6 +41,23 @@ class _DuaCategoryScreenState extends ConsumerState<DuaCategoryScreen> {
     super.dispose();
   }
 
+  static String _ttsLocaleFor(AppLanguage lang) {
+    switch (lang) {
+      case AppLanguage.tr:
+        return 'tr-TR';
+      case AppLanguage.ar:
+        return 'ar-SA';
+      case AppLanguage.es:
+        return 'es-ES';
+      case AppLanguage.bn:
+        return 'bn-BD';
+      case AppLanguage.hi:
+        return 'hi-IN';
+      case AppLanguage.en:
+        return 'en-US';
+    }
+  }
+
   Future<void> _speak(Dua dua) async {
     if (_speakingId == dua.id) {
       await _tts.stop();
@@ -48,11 +67,13 @@ class _DuaCategoryScreenState extends ConsumerState<DuaCategoryScreen> {
     await _tts.stop();
     setState(() => _speakingId = dua.id);
     final lang = ref.read(languageProvider);
+    await _tts.setLanguage(_ttsLocaleFor(lang));
+    final note = DuaTranslations.note(dua, lang);
     final parts = [
       dua.transliteration,
-      dua.meaning,
-      S.t(lang, 'sourceLabel', {'source': dua.source}),
-      if (dua.note != null) dua.note!,
+      DuaTranslations.meaning(dua, lang),
+      S.t(lang, 'sourceLabel', {'source': DuaTranslations.source(dua, lang)}),
+      if (note != null) note,
     ];
     await _tts.speak(parts.join('. '));
   }
@@ -62,7 +83,10 @@ class _DuaCategoryScreenState extends ConsumerState<DuaCategoryScreen> {
     final items = duasFor(widget.category);
     final lang = ref.watch(languageProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(widget.category.localizedLabel(lang))),
+      appBar: AppBar(
+        title: Text(widget.category.localizedLabel(lang)),
+        actions: const [LanguageMenuButton()],
+      ),
       body: ListView.separated(
         padding: const EdgeInsets.all(16),
         itemCount: items.length,
@@ -142,7 +166,7 @@ class _DuaCard extends StatelessWidget {
                   ),
             ),
             const SizedBox(height: 6),
-            Text(dua.meaning, style: Theme.of(context).textTheme.bodyMedium),
+            Text(DuaTranslations.meaning(dua, lang), style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: 8),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,7 +175,7 @@ class _DuaCard extends StatelessWidget {
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
-                    dua.source,
+                    DuaTranslations.source(dua, lang),
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                           color: scheme.primary,
                           fontWeight: FontWeight.w600,
@@ -160,10 +184,10 @@ class _DuaCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (dua.note != null) ...[
+            if (DuaTranslations.note(dua, lang) != null) ...[
               const SizedBox(height: 4),
               Text(
-                dua.note!,
+                DuaTranslations.note(dua, lang)!,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
