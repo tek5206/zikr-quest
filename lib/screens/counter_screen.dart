@@ -7,26 +7,13 @@ import '../models/app_badge.dart';
 import '../models/dhikr.dart';
 import '../state/profile_providers.dart';
 import '../state/providers.dart';
+import '../theme/app_theme.dart';
 import '../widgets/progress_ring.dart';
 
-/// Background gradient shown behind the counter, themed per dhikr.
+/// Background gradient shown behind the counter — the same brand navy
+/// gradient for every dhikr, for a single, consistent, professional look.
 List<Color> _backgroundGradientFor(String dhikrId) {
-  switch (dhikrId) {
-    case 'estagfirullah':
-      return const [Color(0xFF0D1B2A), Color(0xFF1B263B)]; // night
-    case 'subhanallah':
-      return const [Color(0xFF2C5F8A), Color(0xFF8ECAE6)]; // sky
-    case 'elhamdulillah':
-      return const [Color(0xFFB85C00), Color(0xFFFFB703)]; // sunrise
-    case 'allahuekber':
-      return const [Color(0xFF1B3A2F), Color(0xFF3E5C50)]; // mountains
-    case 'salavat':
-      return const [Color(0xFF0B3D2E), Color(0xFF145C45)]; // mosque green
-    case 'lailaheillallah':
-      return const [Color(0xFF012A36), Color(0xFF01586E)]; // deep sea
-    default:
-      return const [Color(0xFF1B6B4F), Color(0xFF14532D)];
-  }
+  return const [AppTheme.navy, AppTheme.charcoalNavy];
 }
 
 /// Counter screen: tap, choose a target, simple completion feedback.
@@ -163,7 +150,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.auto_awesome, size: 56, color: Colors.amber),
+            const Icon(Icons.auto_awesome, size: 56, color: AppTheme.gold),
             const SizedBox(height: 12),
             Text(
               'Completed! 🎉',
@@ -328,8 +315,8 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                         progress: state.progress,
                         count: state.count,
                         target: state.target,
-                        trackColorOverride: Colors.white.withAlpha(60),
-                        progressColorOverride: Colors.white,
+                        trackColorOverride: Colors.white.withAlpha(40),
+                        progressColorOverride: AppTheme.gold,
                         textColorOverride: Colors.white,
                       ),
                     ),
