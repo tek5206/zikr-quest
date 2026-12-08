@@ -325,12 +325,12 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                   textAlign: TextAlign.center,
                 ),
               ),
-              if (dhikr.description != null) ...[
+              if (ContentTranslations.dhikrDescription(dhikr, lang) != null) ...[
                 const SizedBox(height: 10),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 32),
                   child: Text(
-                    dhikr.description!,
+                    ContentTranslations.dhikrDescription(dhikr, lang)!,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Colors.white.withAlpha(190),
                           shadows: const [
@@ -341,12 +341,12 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                   ),
                 ),
               ],
-              if (dhikr.intention != null) ...[
+              if (ContentTranslations.dhikrIntention(dhikr, lang) != null) ...[
                 const SizedBox(height: 10),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 32),
                   child: Text(
-                    S.t(lang, 'intentionLabel', {'text': dhikr.intention!}),
+                    S.t(lang, 'intentionLabel', {'text': ContentTranslations.dhikrIntention(dhikr, lang)!}),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Colors.white.withAlpha(190),
                           fontStyle: FontStyle.italic,
