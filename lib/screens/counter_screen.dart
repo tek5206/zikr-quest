@@ -3,8 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
+import '../l10n/content_translations.dart';
+import '../l10n/strings.dart';
 import '../models/app_badge.dart';
 import '../models/dhikr.dart';
+import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
 import '../state/providers.dart';
 import '../theme/app_theme.dart';
@@ -112,6 +115,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
   }
 
   void _showBadgeEarnedSnack(AppBadge badge) {
+    final lang = ref.read(languageProvider);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
@@ -127,7 +131,10 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text('New badge: ${badge.title}! ${badge.description}'),
+              child: Text(S.t(lang, 'newBadgeEarned', {
+                'title': badge.title,
+                'description': badge.description,
+              })),
             ),
           ],
         ),
@@ -140,31 +147,32 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
     CounterNotifier notifier,
     CounterState state,
   ) async {
+    final lang = ref.read(languageProvider);
     final controller = TextEditingController(text: '${state.count}');
     final newValue = await showDialog<int>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Edit count'),
+        title: Text(S.t(lang, 'editCount')),
         content: TextField(
           controller: controller,
           autofocus: true,
           keyboardType: TextInputType.number,
-          decoration: const InputDecoration(
-            labelText: 'Current count',
-            helperText: 'Fix it if you tapped too many (or too few) times.',
+          decoration: InputDecoration(
+            labelText: S.t(lang, 'currentCount'),
+            helperText: S.t(lang, 'editCountHelper'),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
+            child: Text(S.t(lang, 'cancel')),
           ),
           FilledButton(
             onPressed: () {
               final parsed = int.tryParse(controller.text.trim());
               Navigator.of(ctx).pop(parsed);
             },
-            child: const Text('Save'),
+            child: Text(S.t(lang, 'save')),
           ),
         ],
       ),
@@ -176,6 +184,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
 
   void _showCompletionSheet(BuildContext context, CounterState state) {
     HapticFeedback.heavyImpact();
+    final lang = ref.read(languageProvider);
     showModalBottomSheet(
       context: context,
       isDismissible: true,
@@ -190,18 +199,21 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
             const Icon(Icons.auto_awesome, size: 56, color: AppTheme.gold),
             const SizedBox(height: 12),
             Text(
-              'Completed! 🎉',
+              S.t(lang, 'completed'),
               style: Theme.of(ctx).textTheme.headlineSmall,
             ),
             const SizedBox(height: 8),
             Text(
-              '${state.dhikr.transliteration} — recited ${state.target} times.',
+              S.t(lang, 'recitedTimes', {
+                'name': state.dhikr.transliteration,
+                'target': '${state.target}',
+              }),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
             FilledButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Continue'),
+              child: Text(S.t(lang, 'continueLabel')),
             ),
           ],
         ),
@@ -214,6 +226,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
     final dhikr = widget.dhikr;
     final state = ref.watch(counterProvider(dhikr));
     final notifier = ref.read(counterProvider(dhikr).notifier);
+    final lang = ref.watch(languageProvider);
 
     ref.listen(counterProvider(dhikr), (prev, next) {
       if (next.justCompleted) {
@@ -234,7 +247,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
         ),
         actions: [
           IconButton(
-            tooltip: 'Edit count',
+            tooltip: S.t(lang, 'editCount'),
             onPressed: () => _showEditCountDialog(context, notifier, state),
             icon: const Icon(Icons.edit_outlined, color: Colors.white),
           ),
@@ -243,10 +256,11 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
           // there is actually more than one preset to pick from.
           if (dhikr.targetPresets.length > 1)
             PopupMenuButton<int>(
-              tooltip: 'Choose target',
+              tooltip: S.t(lang, 'chooseTarget'),
               onSelected: notifier.changeTarget,
               itemBuilder: (_) => dhikr.targetPresets
-                  .map((t) => PopupMenuItem(value: t, child: Text('$t reps')))
+                  .map((t) => PopupMenuItem(
+                      value: t, child: Text(S.t(lang, 'reps', {'n': '$t'}))))
                   .toList(),
               icon: const Icon(Icons.flag_outlined, color: Colors.white),
             ),
@@ -287,7 +301,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                         : Colors.transparent,
                     shape: const CircleBorder(),
                     child: IconButton(
-                      tooltip: 'Listen in Arabic',
+                      tooltip: S.t(lang, 'listenInArabic'),
                       onPressed: () => _speakArabic(dhikr.arabic),
                       icon: Icon(
                         _speakingArabic ? Icons.volume_up : Icons.volume_up_outlined,
@@ -301,7 +315,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 32),
                 child: Text(
-                  dhikr.meaning,
+                  ContentTranslations.dhikrMeaning(dhikr, lang),
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Colors.white.withAlpha(230),
                         shadows: const [
@@ -332,7 +346,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 32),
                   child: Text(
-                    'Intention: ${dhikr.intention!}',
+                    S.t(lang, 'intentionLabel', {'text': dhikr.intention!}),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Colors.white.withAlpha(190),
                           fontStyle: FontStyle.italic,
@@ -383,8 +397,8 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                 padding: const EdgeInsets.only(bottom: 32, top: 8),
                 child: Text(
                   state.isComplete
-                      ? "You've reached your goal"
-                      : 'Tap to continue',
+                      ? S.t(lang, 'goalReached')
+                      : S.t(lang, 'tapToContinue'),
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Colors.white.withAlpha(220),
                       ),

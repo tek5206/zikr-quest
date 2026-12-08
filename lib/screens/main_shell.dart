@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/strings.dart';
+import '../state/locale_provider.dart';
 import '../theme/app_theme.dart';
 import 'duas_screen.dart';
 import 'home_screen.dart';
@@ -9,14 +12,14 @@ import 'profile_screen.dart';
 /// The app's root screen once signed in: a bottom navigation bar switching
 /// between the dhikr list (Home), the 99 Names of Allah, Duas, and the
 /// user's Profile tab.
-class MainShell extends StatefulWidget {
+class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key});
 
   @override
-  State<MainShell> createState() => _MainShellState();
+  ConsumerState<MainShell> createState() => _MainShellState();
 }
 
-class _MainShellState extends State<MainShell> {
+class _MainShellState extends ConsumerState<MainShell> {
   int _index = 0;
 
   static const _tabs = [
@@ -43,6 +46,7 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
+    final lang = ref.watch(languageProvider);
     return Scaffold(
       body: IndexedStack(index: _index, children: _tabs),
       bottomNavigationBar: NavigationBar(
@@ -52,22 +56,22 @@ class _MainShellState extends State<MainShell> {
           NavigationDestination(
             icon: _navIcon('assets/icons/tasbih.png', selected: false),
             selectedIcon: _navIcon('assets/icons/tasbih.png', selected: true),
-            label: 'Dhikrs',
+            label: S.t(lang, 'dhikrsTab'),
           ),
           NavigationDestination(
             icon: _navIcon('assets/icons/allah.png', selected: false),
             selectedIcon: _navIcon('assets/icons/allah.png', selected: true),
-            label: '99 Names',
+            label: S.t(lang, 'namesTab'),
           ),
           NavigationDestination(
             icon: _navIcon('assets/icons/dua_hands.png', selected: false),
             selectedIcon: _navIcon('assets/icons/dua_hands.png', selected: true),
-            label: 'Duas',
+            label: S.t(lang, 'duasTab'),
           ),
           NavigationDestination(
             icon: _navIcon('assets/icons/user.png', selected: false),
             selectedIcon: _navIcon('assets/icons/user.png', selected: true),
-            label: 'Profile',
+            label: S.t(lang, 'profileTab'),
           ),
         ],
       ),

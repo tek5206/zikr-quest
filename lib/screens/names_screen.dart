@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
+import '../l10n/app_language.dart';
+import '../l10n/content_translations.dart';
+import '../l10n/strings.dart';
 import '../models/divine_name.dart';
+import '../state/locale_provider.dart';
 import '../theme/app_theme.dart';
 import 'counter_screen.dart';
 
@@ -11,18 +16,18 @@ import 'counter_screen.dart';
 /// aloud; tapping the rest of the card opens the counter so the user can
 /// recite that name as many times as its Abjad value — the counter screen
 /// shows the fuller explanation below the meaning.
-class NamesScreen extends StatefulWidget {
+class NamesScreen extends ConsumerStatefulWidget {
   const NamesScreen({super.key});
 
   @override
-  State<NamesScreen> createState() => _NamesScreenState();
+  ConsumerState<NamesScreen> createState() => _NamesScreenState();
 }
 
 /// Fixed per-row height the infinite wheel uses (ListWheelScrollView
 /// requires a constant item extent).
 const double _wheelItemExtent = 126;
 
-class _NamesScreenState extends State<NamesScreen> {
+class _NamesScreenState extends ConsumerState<NamesScreen> {
   final _searchCtrl = TextEditingController();
   String _query = '';
 
@@ -75,8 +80,9 @@ class _NamesScreenState extends State<NamesScreen> {
   @override
   Widget build(BuildContext context) {
     final results = _filtered;
+    final lang = ref.watch(languageProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('99 Names of Allah')),
+      appBar: AppBar(title: Text(S.t(lang, 'namesOfAllahTitle'))),
       body: Column(
         children: [
           Padding(
@@ -85,7 +91,7 @@ class _NamesScreenState extends State<NamesScreen> {
               controller: _searchCtrl,
               onChanged: (v) => setState(() => _query = v),
               decoration: InputDecoration(
-                hintText: 'Search a name or meaning…',
+                hintText: S.t(lang, 'searchNameHint'),
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _query.isEmpty
                     ? null
@@ -106,7 +112,7 @@ class _NamesScreenState extends State<NamesScreen> {
           Expanded(
             child: _query.isNotEmpty
                 ? (results.isEmpty
-                    ? const Center(child: Text('No matching name found'))
+                    ? Center(child: Text(S.t(lang, 'noMatchingName')))
                     : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                         itemCount: results.length,
@@ -117,6 +123,7 @@ class _NamesScreenState extends State<NamesScreen> {
                             name: name,
                             isSpeaking: _speakingNumber == name.number,
                             onSpeak: () => _speak(name),
+                            lang: lang,
                           );
                         },
                       ))
@@ -144,6 +151,7 @@ class _NamesScreenState extends State<NamesScreen> {
                                 isSpeaking: _speakingNumber == name.number,
                                 onSpeak: () => _speak(name),
                                 height: _wheelItemExtent - 12,
+                                lang: lang,
                               ),
                             ),
                           ),
@@ -161,6 +169,7 @@ class _NameCard extends StatelessWidget {
   final DivineName name;
   final bool isSpeaking;
   final VoidCallback onSpeak;
+  final AppLanguage lang;
 
   /// Fixed height for use inside the infinite wheel (where every row must
   /// be the same height); left null for the natural, wrap-content size
@@ -171,6 +180,7 @@ class _NameCard extends StatelessWidget {
     required this.name,
     required this.isSpeaking,
     required this.onSpeak,
+    required this.lang,
     this.height,
   });
 
@@ -256,7 +266,7 @@ class _NameCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      name.meaning,
+                      ContentTranslations.nameMeaning(name, lang),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -276,7 +286,7 @@ class _NameCard extends StatelessWidget {
                           const Icon(Icons.tag, size: 12, color: AppTheme.charcoalNavy),
                           const SizedBox(width: 3),
                           Text(
-                            'Ebced ${name.abjadValue}',
+                            '${S.t(lang, 'ebced')} ${name.abjadValue}',
                             style: const TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
@@ -293,7 +303,7 @@ class _NameCard extends StatelessWidget {
                 color: isSpeaking ? AppTheme.gold.withAlpha(50) : Colors.transparent,
                 shape: const CircleBorder(),
                 child: IconButton(
-                  tooltip: 'Read meaning aloud',
+                  tooltip: S.t(lang, 'readMeaningAloud'),
                   visualDensity: VisualDensity.compact,
                   icon: Icon(
                     isSpeaking ? Icons.volume_up : Icons.volume_up_outlined,

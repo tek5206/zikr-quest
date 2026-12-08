@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/dhikr_repository.dart';
+import '../l10n/app_language.dart';
+import '../l10n/content_translations.dart';
+import '../l10n/strings.dart';
 import '../models/dhikr.dart';
 import '../state/auth_providers.dart';
+import '../state/locale_provider.dart';
 import '../state/providers.dart';
 import 'counter_screen.dart';
 
@@ -17,10 +21,11 @@ class HomeScreen extends ConsumerWidget {
     final dhikrs = ref.watch(dhikrListProvider);
     final streak = ref.watch(streakProvider);
     final repo = ref.watch(dhikrRepositoryProvider);
+    final lang = ref.watch(languageProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Zikr Quest'),
+        title: Text(S.t(lang, 'appTitle')),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16),
@@ -29,7 +34,7 @@ class HomeScreen extends ConsumerWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Log out',
+            tooltip: S.t(lang, 'logout'),
             icon: const Icon(Icons.logout),
             onPressed: () => ref.read(authRepositoryProvider).signOut(),
           ),
@@ -43,7 +48,7 @@ class HomeScreen extends ConsumerWidget {
           final dhikr = dhikrs[index];
           final total = repo.totalFor(dhikr.id);
           final today = repo.todayFor(dhikr.id);
-          return _DhikrCard(dhikr: dhikr, total: total, today: today);
+          return _DhikrCard(dhikr: dhikr, total: total, today: today, lang: lang);
         },
       ),
     );
@@ -54,11 +59,13 @@ class _DhikrCard extends StatelessWidget {
   final Dhikr dhikr;
   final int total;
   final int today;
+  final AppLanguage lang;
 
   const _DhikrCard({
     required this.dhikr,
     required this.total,
     required this.today,
+    required this.lang,
   });
 
   @override
@@ -71,14 +78,14 @@ class _DhikrCard extends StatelessWidget {
           dhikr.transliteration,
           style: Theme.of(context).textTheme.titleMedium,
         ),
-        subtitle: Text(dhikr.meaning),
+        subtitle: Text(ContentTranslations.dhikrMeaning(dhikr, lang)),
         trailing: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text('Today: $today'),
+            Text('${S.t(lang, 'today')}: $today'),
             Text(
-              'Total: $total',
+              '${S.t(lang, 'total')}: $total',
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],

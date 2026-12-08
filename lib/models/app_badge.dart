@@ -108,7 +108,7 @@ const List<AppBadge> allBadges = [
   ),
   AppBadge(
     id: 'names_completionist',
-    title: 'Al-Muhsi',
+    title: 'The Most Beautiful Names',
     description: 'Recite every one of the 99 Names to its full count',
     emoji: '🕌',
     iconAsset: 'assets/icons/badge_completionist.png',

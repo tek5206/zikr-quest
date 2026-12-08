@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/app_language.dart';
+import '../l10n/strings.dart';
 import '../models/app_badge.dart';
 import '../models/goal_targets.dart';
 import '../state/auth_providers.dart';
+import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
 import '../theme/app_theme.dart';
 
@@ -18,9 +21,10 @@ class ProfileScreen extends ConsumerWidget {
     final earnedAsync = ref.watch(earnedBadgesProvider);
     final earned = earnedAsync.asData?.value ?? <String>{};
     final user = ref.watch(authStateChangesProvider).asData?.value;
+    final lang = ref.watch(languageProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
+      appBar: AppBar(title: Text(S.t(lang, 'profileTitle'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -42,11 +46,11 @@ class ProfileScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          user?.displayName ?? user?.email ?? 'Guest',
+                          user?.displayName ?? user?.email ?? S.t(lang, 'guest'),
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 4),
-                        Text('${stats.currentStreak}-day streak'),
+                        Text(S.t(lang, 'dayStreak', {'n': '${stats.currentStreak}'})),
                       ],
                     ),
                   ),
@@ -55,46 +59,71 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 16),
-          Text('My Goals', style: Theme.of(context).textTheme.titleMedium),
+          Text(S.t(lang, 'language'), style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              child: Column(
+                children: AppLanguage.values.map((l) {
+                  final selected = l == lang;
+                  return RadioListTile<AppLanguage>(
+                    value: l,
+                    groupValue: lang,
+                    dense: true,
+                    title: Text('${l.nativeName} (${l.englishName})'),
+                    selected: selected,
+                    onChanged: (value) {
+                      if (value != null) {
+                        ref.read(languageProvider.notifier).setLanguage(value);
+                      }
+                    },
+                  );
+                }).toList(),
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Text(S.t(lang, 'myGoals'), style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           _GoalProgressTile(
-            label: 'Daily',
+            label: S.t(lang, 'daily'),
             current: stats.todayTotal,
             target: stats.dailyTarget,
             onEdit: () => _editTarget(
               context,
               ref,
-              label: 'Daily target',
+              label: S.t(lang, 'dailyTarget'),
               initial: stats.dailyTarget,
               onSave: (v) => _saveTargets(ref, daily: v),
             ),
           ),
           _GoalProgressTile(
-            label: 'Weekly',
+            label: S.t(lang, 'weekly'),
             current: stats.weekTotal,
             target: stats.weeklyTarget,
             onEdit: () => _editTarget(
               context,
               ref,
-              label: 'Weekly target',
+              label: S.t(lang, 'weeklyTarget'),
               initial: stats.weeklyTarget,
               onSave: (v) => _saveTargets(ref, weekly: v),
             ),
           ),
           _GoalProgressTile(
-            label: 'Monthly',
+            label: S.t(lang, 'monthly'),
             current: stats.monthTotal,
             target: stats.monthlyTarget,
             onEdit: () => _editTarget(
               context,
               ref,
-              label: 'Monthly target',
+              label: S.t(lang, 'monthlyTarget'),
               initial: stats.monthlyTarget,
               onSave: (v) => _saveTargets(ref, monthly: v),
             ),
           ),
           const SizedBox(height: 24),
-          Text('Badges', style: Theme.of(context).textTheme.titleMedium),
+          Text(S.t(lang, 'badges'), style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           GridView.builder(
             shrinkWrap: true,
@@ -138,6 +167,7 @@ class ProfileScreen extends ConsumerWidget {
     required int initial,
     required void Function(int) onSave,
   }) async {
+    final lang = ref.read(languageProvider);
     final controller = TextEditingController(text: initial.toString());
     final result = await showDialog<int>(
       context: context,
@@ -147,19 +177,19 @@ class ProfileScreen extends ConsumerWidget {
           controller: controller,
           keyboardType: TextInputType.number,
           autofocus: true,
-          decoration: const InputDecoration(suffixText: 'dhikr'),
+          decoration: InputDecoration(suffixText: S.t(lang, 'dhikrUnit')),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
+            child: Text(S.t(lang, 'cancel')),
           ),
           FilledButton(
             onPressed: () {
               final v = int.tryParse(controller.text);
               Navigator.of(ctx).pop(v);
             },
-            child: const Text('Save'),
+            child: Text(S.t(lang, 'save')),
           ),
         ],
       ),

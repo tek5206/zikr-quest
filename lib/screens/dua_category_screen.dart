@@ -1,20 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
+import '../l10n/app_language.dart';
+import '../l10n/strings.dart';
 import '../models/dua.dart';
+import '../state/locale_provider.dart';
 
 /// Lists the duas in one category, with their Arabic text, transliteration,
 /// meaning, and source (which verse, hadith collection, or prophet it comes
 /// from). The speaker icon reads the meaning and source aloud.
-class DuaCategoryScreen extends StatefulWidget {
+class DuaCategoryScreen extends ConsumerStatefulWidget {
   final DuaCategory category;
   const DuaCategoryScreen({super.key, required this.category});
 
   @override
-  State<DuaCategoryScreen> createState() => _DuaCategoryScreenState();
+  ConsumerState<DuaCategoryScreen> createState() => _DuaCategoryScreenState();
 }
 
-class _DuaCategoryScreenState extends State<DuaCategoryScreen> {
+class _DuaCategoryScreenState extends ConsumerState<DuaCategoryScreen> {
   late final FlutterTts _tts;
   String? _speakingId;
 
@@ -43,10 +47,11 @@ class _DuaCategoryScreenState extends State<DuaCategoryScreen> {
     }
     await _tts.stop();
     setState(() => _speakingId = dua.id);
+    final lang = ref.read(languageProvider);
     final parts = [
       dua.transliteration,
       dua.meaning,
-      'Source: ${dua.source}.',
+      S.t(lang, 'sourceLabel', {'source': dua.source}),
       if (dua.note != null) dua.note!,
     ];
     await _tts.speak(parts.join('. '));
@@ -55,8 +60,9 @@ class _DuaCategoryScreenState extends State<DuaCategoryScreen> {
   @override
   Widget build(BuildContext context) {
     final items = duasFor(widget.category);
+    final lang = ref.watch(languageProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(widget.category.label)),
+      appBar: AppBar(title: Text(widget.category.localizedLabel(lang))),
       body: ListView.separated(
         padding: const EdgeInsets.all(16),
         itemCount: items.length,
@@ -65,6 +71,7 @@ class _DuaCategoryScreenState extends State<DuaCategoryScreen> {
           dua: items[index],
           isSpeaking: _speakingId == items[index].id,
           onSpeak: () => _speak(items[index]),
+          lang: lang,
         ),
       ),
     );
@@ -75,11 +82,13 @@ class _DuaCard extends StatelessWidget {
   final Dua dua;
   final bool isSpeaking;
   final VoidCallback onSpeak;
+  final AppLanguage lang;
 
   const _DuaCard({
     required this.dua,
     required this.isSpeaking,
     required this.onSpeak,
+    required this.lang,
   });
 
   @override
@@ -99,7 +108,7 @@ class _DuaCard extends StatelessWidget {
                   color: isSpeaking ? scheme.primaryContainer : Colors.transparent,
                   shape: const CircleBorder(),
                   child: IconButton(
-                    tooltip: 'Read aloud',
+                    tooltip: S.t(lang, 'readAloud'),
                     visualDensity: VisualDensity.compact,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(minWidth: 32, minHeight: 32),

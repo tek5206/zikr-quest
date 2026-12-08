@@ -1,3 +1,6 @@
+import '../l10n/app_language.dart';
+import '../l10n/strings.dart';
+
 /// A category grouping related duas (supplications).
 enum DuaCategory {
   trust,
@@ -10,6 +13,20 @@ enum DuaCategory {
 }
 
 extension DuaCategoryLabel on DuaCategory {
+  /// Localized label for the current UI language.
+  String localizedLabel(AppLanguage lang) {
+    const keys = {
+      DuaCategory.trust: 'cat_trust',
+      DuaCategory.prophets: 'cat_prophets',
+      DuaCategory.health: 'cat_health',
+      DuaCategory.provision: 'cat_provision',
+      DuaCategory.family: 'cat_family',
+      DuaCategory.stress: 'cat_stress',
+      DuaCategory.success: 'cat_success',
+    };
+    return S.t(lang, keys[this]!);
+  }
+
   String get label {
     switch (this) {
       case DuaCategory.trust:

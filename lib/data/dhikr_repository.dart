@@ -139,4 +139,12 @@ class DhikrRepository {
 
   Future<void> setSoundEnabled(bool value) => _metaBox.put('soundEnabled', value);
   Future<void> setHapticEnabled(bool value) => _metaBox.put('hapticEnabled', value);
+
+  // ---- Dil (language) ----
+
+  /// Persisted UI language code (e.g. 'en', 'tr', 'ar', 'es', 'bn', 'hi').
+  /// Null means "not chosen yet" (app falls back to device locale / English).
+  String? get languageCode => _metaBox.get('languageCode') as String?;
+
+  Future<void> setLanguageCode(String code) => _metaBox.put('languageCode', code);
 }
