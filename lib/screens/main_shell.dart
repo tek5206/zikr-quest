@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
 import 'duas_screen.dart';
 import 'home_screen.dart';
 import 'names_screen.dart';
@@ -25,19 +26,18 @@ class _MainShellState extends State<MainShell> {
     ProfileScreen(),
   ];
 
-  /// Tints a line-art PNG icon like a Material [Icon] would — unselected
-  /// tabs get the muted outline color, the selected tab gets the theme's
-  /// primary color.
-  static Widget _navIcon(BuildContext context, String asset, {required bool selected}) {
-    final color = selected
-        ? Theme.of(context).colorScheme.primary
-        : Theme.of(context).colorScheme.onSurfaceVariant;
-    return Image.asset(
-      asset,
-      width: 24,
-      height: 24,
-      color: color,
-      colorBlendMode: BlendMode.srcIn,
+  /// Tints a line-art PNG icon to match the gold nav bar: charcoal-navy,
+  /// full opacity when selected, softened when not.
+  static Widget _navIcon(String asset, {required bool selected}) {
+    return Opacity(
+      opacity: selected ? 1 : 0.62,
+      child: Image.asset(
+        asset,
+        width: 24,
+        height: 24,
+        color: AppTheme.charcoalNavy,
+        colorBlendMode: BlendMode.srcIn,
+      ),
     );
   }
 
@@ -50,18 +50,18 @@ class _MainShellState extends State<MainShell> {
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: [
           NavigationDestination(
-            icon: _navIcon(context, 'assets/icons/tasbih.png', selected: false),
-            selectedIcon: _navIcon(context, 'assets/icons/tasbih.png', selected: true),
+            icon: _navIcon('assets/icons/tasbih.png', selected: false),
+            selectedIcon: _navIcon('assets/icons/tasbih.png', selected: true),
             label: 'Dhikrs',
           ),
           NavigationDestination(
-            icon: _navIcon(context, 'assets/icons/allah.png', selected: false),
-            selectedIcon: _navIcon(context, 'assets/icons/allah.png', selected: true),
+            icon: _navIcon('assets/icons/allah.png', selected: false),
+            selectedIcon: _navIcon('assets/icons/allah.png', selected: true),
             label: '99 Names',
           ),
           NavigationDestination(
-            icon: _navIcon(context, 'assets/icons/dua_hands.png', selected: false),
-            selectedIcon: _navIcon(context, 'assets/icons/dua_hands.png', selected: true),
+            icon: _navIcon('assets/icons/dua_hands.png', selected: false),
+            selectedIcon: _navIcon('assets/icons/dua_hands.png', selected: true),
             label: 'Duas',
           ),
           const NavigationDestination(

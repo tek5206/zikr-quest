@@ -7,6 +7,35 @@ class AppTheme {
   static const charcoalNavy = Color(0xFF1D2731);
   static const gold = Color(0xFFFFBB39);
 
+  /// A soft, light tint of [gold] used as the overall page background in
+  /// light mode — keeps the brand gold present everywhere without the
+  /// full-saturation color fighting with body text.
+  static const goldTint = Color(0xFFFFF6E6);
+
+  /// Nav bar: bold gold background with charcoal-navy icons/labels, used in
+  /// both themes so it reads as a clear, branded anchor at the bottom of
+  /// every screen.
+  static NavigationBarThemeData get _navBarTheme => NavigationBarThemeData(
+        backgroundColor: gold,
+        indicatorColor: charcoalNavy.withAlpha(32),
+        surfaceTintColor: Colors.transparent,
+        iconTheme: MaterialStateProperty.resolveWith((states) {
+          final selected = states.contains(MaterialState.selected);
+          return IconThemeData(
+            color: charcoalNavy,
+            opacity: selected ? 1 : 0.62,
+          );
+        }),
+        labelTextStyle: MaterialStateProperty.resolveWith((states) {
+          final selected = states.contains(MaterialState.selected);
+          return TextStyle(
+            color: charcoalNavy.withAlpha(selected ? 255 : 158),
+            fontSize: 12,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          );
+        }),
+      );
+
   static ThemeData light() {
     final scheme = ColorScheme.fromSeed(
       seedColor: navy,
@@ -26,18 +55,14 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: Colors.white,
+      scaffoldBackgroundColor: goldTint,
       fontFamily: 'Roboto',
       appBarTheme: const AppBarTheme(
         backgroundColor: navy,
         foregroundColor: Colors.white,
         elevation: 0,
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: Colors.white,
-        indicatorColor: gold.withAlpha(56),
-        surfaceTintColor: Colors.transparent,
-      ),
+      navigationBarTheme: _navBarTheme,
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: navy,
@@ -78,11 +103,7 @@ class AppTheme {
         foregroundColor: Colors.white,
         elevation: 0,
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: charcoalNavy,
-        indicatorColor: gold.withAlpha(56),
-        surfaceTintColor: Colors.transparent,
-      ),
+      navigationBarTheme: _navBarTheme,
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: gold,

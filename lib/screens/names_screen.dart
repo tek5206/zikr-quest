@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 import '../models/divine_name.dart';
+import '../theme/app_theme.dart';
 import 'counter_screen.dart';
 
 /// Shows the 99 Names of Allah (Al-Asma al-Husna) with their Arabic script,
@@ -99,18 +100,37 @@ class _NamesScreenState extends State<NamesScreen> {
             ),
           ),
           Expanded(
-            child: results.isEmpty
-                ? const Center(child: Text('No matching name found'))
-                : ListView.separated(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: results.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+            child: _query.isNotEmpty
+                ? (results.isEmpty
+                    ? const Center(child: Text('No matching name found'))
+                    : ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                        itemCount: results.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        itemBuilder: (context, index) {
+                          final name = results[index];
+                          return _NameCard(
+                            name: name,
+                            isSpeaking: _speakingNumber == name.number,
+                            onSpeak: () => _speak(name),
+                          );
+                        },
+                      ))
+                // No search active: an endless vertical loop through all 99
+                // Names — after As-Sabur it simply starts again from Allah,
+                // so the scroll never has to "stop".
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                    physics: const BouncingScrollPhysics(),
                     itemBuilder: (context, index) {
-                      final name = results[index];
-                      return _NameCard(
-                        name: name,
-                        isSpeaking: _speakingNumber == name.number,
-                        onSpeak: () => _speak(name),
+                      final name = divineNames[index % divineNames.length];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: _NameCard(
+                          name: name,
+                          isSpeaking: _speakingNumber == name.number,
+                          onSpeak: () => _speak(name),
+                        ),
                       );
                     },
                   ),
@@ -135,7 +155,19 @@ class _NameCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Card(
+    return Container(
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppTheme.navy.withAlpha(18)),
+        boxShadow: [
+          BoxShadow(
+            color: AppTheme.charcoalNavy.withAlpha(14),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () {
@@ -144,19 +176,28 @@ class _NameCard extends StatelessWidget {
           );
         },
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.fromLTRB(14, 14, 10, 12),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              CircleAvatar(
-                radius: 18,
-                backgroundColor: scheme.primaryContainer,
+              Container(
+                width: 38,
+                height: 38,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [AppTheme.navy, AppTheme.charcoalNavy],
+                  ),
+                ),
                 child: Text(
                   '${name.number}',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: scheme.onPrimaryContainer,
+                    color: Colors.white,
                   ),
                 ),
               ),
@@ -166,70 +207,73 @@ class _NameCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Material(
-                          color: isSpeaking ? scheme.primaryContainer : Colors.transparent,
-                          shape: const CircleBorder(),
-                          child: IconButton(
-                            tooltip: 'Read meaning aloud',
-                            visualDensity: VisualDensity.compact,
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                            icon: Icon(
-                              isSpeaking ? Icons.volume_up : Icons.volume_up_outlined,
-                              size: 18,
-                              color: isSpeaking ? scheme.primary : scheme.onSurfaceVariant,
-                            ),
-                            onPressed: onSpeak,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             name.transliteration,
-                            style: Theme.of(context).textTheme.titleMedium,
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: AppTheme.charcoalNavy,
+                                ),
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Text(
                           name.arabic,
                           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                                 fontWeight: FontWeight.w600,
+                                color: AppTheme.navy,
                               ),
                           textDirection: TextDirection.rtl,
                         ),
                       ],
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 3),
                     Text(
                       name.meaning,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: scheme.primary,
+                            color: scheme.onSurfaceVariant,
                           ),
                     ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        Icon(Icons.tag, size: 13, color: scheme.onSurfaceVariant),
-                        const SizedBox(width: 2),
-                        Text(
-                          'Ebced ${name.abjadValue}',
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
-                        ),
-                        const SizedBox(width: 10),
-                        Icon(Icons.auto_awesome, size: 13, color: scheme.onSurfaceVariant),
-                        const SizedBox(width: 2),
-                        Text(
-                          'Tap to recite ${name.abjadValue} times',
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
-                        ),
-                      ],
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppTheme.gold.withAlpha(46),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.tag, size: 12, color: AppTheme.charcoalNavy),
+                          const SizedBox(width: 3),
+                          Text(
+                            'Recite ${name.abjadValue}x · Ebced ${name.abjadValue}',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: AppTheme.charcoalNavy,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
+                ),
+              ),
+              Material(
+                color: isSpeaking ? AppTheme.gold.withAlpha(50) : Colors.transparent,
+                shape: const CircleBorder(),
+                child: IconButton(
+                  tooltip: 'Read meaning aloud',
+                  visualDensity: VisualDensity.compact,
+                  icon: Icon(
+                    isSpeaking ? Icons.volume_up : Icons.volume_up_outlined,
+                    size: 20,
+                    color: isSpeaking ? AppTheme.navy : scheme.onSurfaceVariant,
+                  ),
+                  onPressed: onSpeak,
                 ),
               ),
             ],

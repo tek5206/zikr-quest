@@ -16,6 +16,37 @@ List<Color> _backgroundGradientFor(String dhikrId) {
   return const [AppTheme.navy, AppTheme.charcoalNavy];
 }
 
+/// Irregular 99-Names transliterations whose vocative ("Ya ...") form isn't
+/// just stripping a leading article — written out by hand for these few.
+const Map<String, String> _vocativeOverrides = {
+  'Allah': 'Ya Allah',
+  'Al-Wahid/Al-Ahad': 'Ya Wahid, Ya Ahad',
+  'Malik-ul-Mulk': 'Ya Malikal-Mulk',
+  'Dhu-l-Jalali wa-l-Ikram': 'Ya Dhal-Jalali wal-Ikram',
+};
+
+/// Strips a leading Arabic definite-article transliteration (Al-, Ar-,
+/// As-, Ash-, An-, Az-, ...) and prepends "Ya " — turning e.g. "Al-Malik"
+/// into "Ya Malik", the traditional vocative form used while reciting a
+/// Name of Allah.
+String _vocativeFor(String transliteration) {
+  final override = _vocativeOverrides[transliteration];
+  if (override != null) return override;
+  final match = RegExp(r'^(Ash|Adh|Ath|Adz|Al|Ar|As|An|Az)-').firstMatch(transliteration);
+  if (match != null) {
+    return 'Ya ${transliteration.substring(match.end)}';
+  }
+  return 'Ya $transliteration';
+}
+
+/// The large call-out shown right above the counter ring — the actual
+/// words to say on each tap: the vocative ("Ya Malik") for a Name of
+/// Allah, or the dhikr's own transliteration for everything else.
+String _tapLabelFor(Dhikr dhikr) {
+  if (dhikr.id.startsWith('esma_')) return _vocativeFor(dhikr.transliteration);
+  return dhikr.transliteration;
+}
+
 /// Counter screen: tap, choose a target, simple completion feedback.
 class CounterScreen extends ConsumerStatefulWidget {
   final Dhikr dhikr;
@@ -304,6 +335,21 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                 ),
               ],
               const Spacer(),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Text(
+                  _tapLabelFor(dhikr),
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        color: AppTheme.gold,
+                        fontWeight: FontWeight.w700,
+                        shadows: const [
+                          Shadow(blurRadius: 10, color: Colors.black54),
+                        ],
+                      ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              const SizedBox(height: 10),
               Expanded(
                 flex: 6,
                 child: Center(
