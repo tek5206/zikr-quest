@@ -63,6 +63,17 @@ class CounterNotifier extends StateNotifier<CounterState> {
     state = CounterState(dhikr: state.dhikr, target: newTarget, count: state.count);
   }
 
+  /// Manually corrects the count (e.g. the user tapped one too many times
+  /// by mistake). Adjusts the persisted total/today's count by the
+  /// difference, without re-triggering the completion sheet or a badge.
+  Future<void> setCount(int newCount) async {
+    final clamped = newCount < 0 ? 0 : newCount;
+    final delta = clamped - state.count;
+    if (delta == 0) return;
+    await _repo.adjustCount(state.dhikr.id, delta);
+    state = state.copyWith(count: clamped, justCompleted: false);
+  }
+
   void reset() {
     state = CounterState(dhikr: state.dhikr, target: state.target, count: 0);
   }

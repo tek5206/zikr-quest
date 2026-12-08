@@ -90,6 +90,45 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
     );
   }
 
+  Future<void> _showEditCountDialog(
+    BuildContext context,
+    CounterNotifier notifier,
+    CounterState state,
+  ) async {
+    final controller = TextEditingController(text: '${state.count}');
+    final newValue = await showDialog<int>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Edit count'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(
+            labelText: 'Current count',
+            helperText: 'Fix it if you tapped too many (or too few) times.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final parsed = int.tryParse(controller.text.trim());
+              Navigator.of(ctx).pop(parsed);
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    if (newValue != null) {
+      await notifier.setCount(newValue);
+    }
+  }
+
   void _showCompletionSheet(BuildContext context, CounterState state) {
     HapticFeedback.heavyImpact();
     showModalBottomSheet(
@@ -149,6 +188,11 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
           style: const TextStyle(color: Colors.white),
         ),
         actions: [
+          IconButton(
+            tooltip: 'Edit count',
+            onPressed: () => _showEditCountDialog(context, notifier, state),
+            icon: const Icon(Icons.edit_outlined, color: Colors.white),
+          ),
           PopupMenuButton<int>(
             tooltip: 'Choose target',
             onSelected: notifier.changeTarget,

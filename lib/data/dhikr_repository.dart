@@ -51,6 +51,17 @@ class DhikrRepository {
     await dailyBox.put(_todayKey(dhikrId), 0);
   }
 
+  /// Applies [delta] (can be negative) to both the all-time total and
+  /// today's count for [dhikrId], clamped so neither goes below zero.
+  /// Used to manually correct a miscount (e.g. an accidental extra tap),
+  /// without touching the streak.
+  Future<void> adjustCount(String dhikrId, int delta) async {
+    final newTotal = (totalFor(dhikrId) + delta).clamp(0, 1 << 31);
+    final newToday = (todayFor(dhikrId) + delta).clamp(0, 1 << 31);
+    await progressBox.put(dhikrId, newTotal);
+    await dailyBox.put(_todayKey(dhikrId), newToday);
+  }
+
   // ---- Toplu istatistikler (tüm zikirler birleşik, hedef/rozet takibi için) ----
 
   /// Şimdiye kadar çekilen TÜM zikirlerin toplamı (tüm zikir türleri dahil).
