@@ -211,6 +211,23 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                   ),
                 ),
               ],
+              if (dhikr.intention != null) ...[
+                const SizedBox(height: 10),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  child: Text(
+                    'Intention: ${dhikr.intention!}',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Colors.white.withAlpha(190),
+                          fontStyle: FontStyle.italic,
+                          shadows: const [
+                            Shadow(blurRadius: 6, color: Colors.black45),
+                          ],
+                        ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
               const Spacer(),
               Expanded(
                 flex: 6,

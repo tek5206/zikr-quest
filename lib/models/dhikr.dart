@@ -16,6 +16,11 @@ class Dhikr {
   /// counter screen (used by the 99 Names, not the built-in dhikrs).
   final String? description;
 
+  /// Optional traditional "niyet" (intention) for reciting this dhikr —
+  /// shown below the description on the counter screen (used by the 99
+  /// Names, not the built-in dhikrs).
+  final String? intention;
+
   const Dhikr({
     required this.id,
     required this.arabic,
@@ -24,6 +29,7 @@ class Dhikr {
     required this.targetPresets,
     required this.defaultTarget,
     this.description,
+    this.intention,
   });
 }
 

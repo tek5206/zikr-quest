@@ -50,7 +50,9 @@ class _NamesScreenState extends State<NamesScreen> {
     }
     await _tts.stop();
     setState(() => _speakingNumber = name.number);
-    await _tts.speak('${name.transliteration}. ${name.meaning}. ${name.description}');
+    await _tts.speak(
+      '${name.transliteration}. ${name.meaning}. ${name.description}. Intention: ${name.intention}',
+    );
   }
 
   List<DivineName> get _filtered {
@@ -60,6 +62,7 @@ class _NamesScreenState extends State<NamesScreen> {
       return n.transliteration.toLowerCase().contains(q) ||
           n.meaning.toLowerCase().contains(q) ||
           n.description.toLowerCase().contains(q) ||
+          n.intention.toLowerCase().contains(q) ||
           '${n.number}' == q;
     }).toList();
   }
