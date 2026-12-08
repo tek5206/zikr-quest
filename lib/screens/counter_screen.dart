@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 
 import '../models/app_badge.dart';
 import '../models/dhikr.dart';
@@ -40,6 +41,8 @@ class CounterScreen extends ConsumerStatefulWidget {
 class _CounterScreenState extends ConsumerState<CounterScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _bumpController;
+  late final FlutterTts _arabicTts;
+  bool _speakingArabic = false;
 
   @override
   void initState() {
@@ -51,12 +54,30 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
       upperBound: 1.0,
       value: 1.0,
     );
+    _arabicTts = FlutterTts();
+    _arabicTts.setLanguage('ar-SA');
+    _arabicTts.setSpeechRate(0.38);
+    _arabicTts.setCompletionHandler(() {
+      if (mounted) setState(() => _speakingArabic = false);
+    });
   }
 
   @override
   void dispose() {
     _bumpController.dispose();
+    _arabicTts.stop();
     super.dispose();
+  }
+
+  Future<void> _speakArabic(String arabic) async {
+    if (_speakingArabic) {
+      await _arabicTts.stop();
+      setState(() => _speakingArabic = false);
+      return;
+    }
+    await _arabicTts.stop();
+    setState(() => _speakingArabic = true);
+    await _arabicTts.speak(arabic);
   }
 
   Future<void> _onTap(CounterNotifier notifier, CounterState state) async {
@@ -215,15 +236,38 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
           child: Column(
             children: [
               const SizedBox(height: 56),
-              Text(
-                dhikr.arabic,
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: Colors.white,
-                      shadows: const [
-                        Shadow(blurRadius: 12, color: Colors.black54),
-                      ],
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(
+                    child: Text(
+                      dhikr.arabic,
+                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                            color: Colors.white,
+                            shadows: const [
+                              Shadow(blurRadius: 12, color: Colors.black54),
+                            ],
+                          ),
+                      textDirection: TextDirection.rtl,
                     ),
-                textDirection: TextDirection.rtl,
+                  ),
+                  const SizedBox(width: 6),
+                  Material(
+                    color: _speakingArabic
+                        ? Colors.white.withAlpha(60)
+                        : Colors.transparent,
+                    shape: const CircleBorder(),
+                    child: IconButton(
+                      tooltip: 'Listen in Arabic',
+                      onPressed: () => _speakArabic(dhikr.arabic),
+                      icon: Icon(
+                        _speakingArabic ? Icons.volume_up : Icons.volume_up_outlined,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 6),
               Padding(
