@@ -32,6 +32,10 @@ class BadgeStats {
   final int weeklyTarget;
   final int monthlyTarget;
 
+  /// Whether every one of the 99 Names of Allah has been recited at least
+  /// as many times as its own Abjad (ebced) value, at least once each.
+  final bool allNamesComplete;
+
   const BadgeStats({
     required this.totalAllTime,
     required this.todayTotal,
@@ -41,6 +45,7 @@ class BadgeStats {
     required this.dailyTarget,
     required this.weeklyTarget,
     required this.monthlyTarget,
+    this.allNamesComplete = false,
   });
 }
 
@@ -101,6 +106,13 @@ const List<AppBadge> allBadges = [
     emoji: '💎',
     iconAsset: 'assets/icons/badge_monthly.png',
   ),
+  AppBadge(
+    id: 'names_completionist',
+    title: 'Al-Muhsi',
+    description: 'Recite every one of the 99 Names to its full count',
+    emoji: '🕌',
+    iconAsset: 'assets/icons/badge_completionist.png',
+  ),
 ];
 
 /// Verilen istatistiklere göre hangi rozetlerin kazanılmış olması
@@ -121,5 +133,6 @@ Set<String> evaluateEarnedBadges(BadgeStats s) {
   if (s.monthlyTarget > 0 && s.monthTotal >= s.monthlyTarget) {
     earned.add('monthly_target');
   }
+  if (s.allNamesComplete) earned.add('names_completionist');
   return earned;
 }

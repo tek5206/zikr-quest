@@ -104,7 +104,7 @@ class ProfileScreen extends ConsumerWidget {
               crossAxisCount: 3,
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
-              childAspectRatio: 0.72,
+              childAspectRatio: 0.62,
             ),
             itemBuilder: (context, i) {
               final badge = allBadges[i];
@@ -235,31 +235,38 @@ class _BadgeTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Opacity(
-      opacity: earned ? 1.0 : 0.35,
+      opacity: earned ? 1.0 : 0.4,
       child: Card(
-        color: earned
-            ? Theme.of(context).colorScheme.primaryContainer
-            : null,
+        color: earned ? AppTheme.gold.withAlpha(36) : null,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: earned
+              ? const BorderSide(color: AppTheme.gold, width: 1.4)
+              : BorderSide.none,
+        ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
               Image.asset(
                 badge.iconAsset,
-                width: 28,
-                height: 28,
-                color: earned ? AppTheme.navy : AppTheme.charcoalNavy,
+                width: earned ? 44 : 34,
+                height: earned ? 44 : 34,
+                color: earned ? AppTheme.gold : AppTheme.charcoalNavy,
                 colorBlendMode: BlendMode.srcIn,
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 6),
               Text(
                 badge.title,
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelMedium,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: earned ? AppTheme.gold : null,
+                      fontWeight: earned ? FontWeight.w800 : FontWeight.w500,
+                    ),
               ),
               const SizedBox(height: 2),
               Text(

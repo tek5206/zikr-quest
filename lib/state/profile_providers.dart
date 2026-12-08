@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/firestore_repository.dart';
 import '../models/app_badge.dart';
+import '../models/divine_name.dart';
 import '../models/goal_targets.dart';
 import 'auth_providers.dart';
 import 'providers.dart';
@@ -40,6 +41,9 @@ final earnedBadgesProvider = StreamProvider<Set<String>>((ref) {
 final badgeStatsProvider = Provider<BadgeStats>((ref) {
   final repo = ref.watch(dhikrRepositoryProvider);
   final targets = ref.watch(targetsProvider).asData?.value ?? const GoalTargets();
+  final allNamesComplete = divineNames.every(
+    (n) => repo.totalFor('esma_${n.number}') >= n.abjadValue,
+  );
   return BadgeStats(
     totalAllTime: repo.totalAllTime,
     todayTotal: repo.todayTotalAll,
@@ -49,6 +53,7 @@ final badgeStatsProvider = Provider<BadgeStats>((ref) {
     dailyTarget: targets.dailyTarget,
     weeklyTarget: targets.weeklyTarget,
     monthlyTarget: targets.monthlyTarget,
+    allNamesComplete: allNamesComplete,
   );
 });
 
