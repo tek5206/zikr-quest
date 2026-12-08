@@ -18,6 +18,10 @@ class NamesScreen extends StatefulWidget {
   State<NamesScreen> createState() => _NamesScreenState();
 }
 
+/// Fixed per-row height the infinite wheel uses (ListWheelScrollView
+/// requires a constant item extent).
+const double _wheelItemExtent = 126;
+
 class _NamesScreenState extends State<NamesScreen> {
   final _searchCtrl = TextEditingController();
   String _query = '';
@@ -116,23 +120,35 @@ class _NamesScreenState extends State<NamesScreen> {
                           );
                         },
                       ))
-                // No search active: an endless vertical loop through all 99
-                // Names — after As-Sabur it simply starts again from Allah,
-                // so the scroll never has to "stop".
-                : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                    physics: const BouncingScrollPhysics(),
-                    itemBuilder: (context, index) {
-                      final name = divineNames[index % divineNames.length];
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: _NameCard(
-                          name: name,
-                          isSpeaking: _speakingNumber == name.number,
-                          onSpeak: () => _speak(name),
-                        ),
-                      );
-                    },
+                // No search active: a genuinely infinite, looping vertical
+                // wheel through all 99 Names — scroll past As-Sabur and it
+                // simply continues from Allah again, in either direction.
+                // The name nearest the centre magnifies into focus, like a
+                // picker settling on a choice.
+                : ListWheelScrollView.useDelegate(
+                    itemExtent: _wheelItemExtent,
+                    diameterRatio: 6,
+                    perspective: 0.0012,
+                    useMagnifier: true,
+                    magnification: 1.14,
+                    overAndUnderCenterOpacity: 0.55,
+                    physics: const FixedExtentScrollPhysics(),
+                    childDelegate: ListWheelChildLoopingListDelegate(
+                      children: [
+                        for (final name in divineNames)
+                          Center(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                              child: _NameCard(
+                                name: name,
+                                isSpeaking: _speakingNumber == name.number,
+                                onSpeak: () => _speak(name),
+                                height: _wheelItemExtent - 12,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
           ),
         ],
@@ -146,16 +162,23 @@ class _NameCard extends StatelessWidget {
   final bool isSpeaking;
   final VoidCallback onSpeak;
 
+  /// Fixed height for use inside the infinite wheel (where every row must
+  /// be the same height); left null for the natural, wrap-content size
+  /// used in search results.
+  final double? height;
+
   const _NameCard({
     required this.name,
     required this.isSpeaking,
     required this.onSpeak,
+    this.height,
   });
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
+      height: height,
       decoration: BoxDecoration(
         color: scheme.surface,
         borderRadius: BorderRadius.circular(18),
@@ -212,6 +235,8 @@ class _NameCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             name.transliteration,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.w700,
                                   color: AppTheme.charcoalNavy,
@@ -232,6 +257,8 @@ class _NameCard extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       name.meaning,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: scheme.onSurfaceVariant,
                           ),
