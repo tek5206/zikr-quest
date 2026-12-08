@@ -276,7 +276,7 @@ class _NameCard extends StatelessWidget {
                           const Icon(Icons.tag, size: 12, color: AppTheme.charcoalNavy),
                           const SizedBox(width: 3),
                           Text(
-                            'Recite ${name.abjadValue}x · Ebced ${name.abjadValue}',
+                            'Ebced ${name.abjadValue}',
                             style: const TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,

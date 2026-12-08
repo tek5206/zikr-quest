@@ -25,13 +25,7 @@ class HomeScreen extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: Center(
-              child: Row(
-                children: [
-                  const Icon(Icons.local_fire_department, size: 20),
-                  const SizedBox(width: 4),
-                  Text('${streak.current}'),
-                ],
-              ),
+              child: Text('${streak.current}'),
             ),
           ),
           IconButton(

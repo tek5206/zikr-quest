@@ -238,14 +238,18 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
             onPressed: () => _showEditCountDialog(context, notifier, state),
             icon: const Icon(Icons.edit_outlined, color: Colors.white),
           ),
-          PopupMenuButton<int>(
-            tooltip: 'Choose target',
-            onSelected: notifier.changeTarget,
-            itemBuilder: (_) => dhikr.targetPresets
-                .map((t) => PopupMenuItem(value: t, child: Text('$t reps')))
-                .toList(),
-            icon: const Icon(Icons.flag_outlined, color: Colors.white),
-          ),
+          // A Name of Allah has one fixed target (its own Abjad value) —
+          // nothing to choose, so the target-picker is only shown when
+          // there is actually more than one preset to pick from.
+          if (dhikr.targetPresets.length > 1)
+            PopupMenuButton<int>(
+              tooltip: 'Choose target',
+              onSelected: notifier.changeTarget,
+              itemBuilder: (_) => dhikr.targetPresets
+                  .map((t) => PopupMenuItem(value: t, child: Text('$t reps')))
+                  .toList(),
+              icon: const Icon(Icons.flag_outlined, color: Colors.white),
+            ),
         ],
       ),
       body: DecoratedBox(

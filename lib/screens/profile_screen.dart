@@ -46,7 +46,7 @@ class ProfileScreen extends ConsumerWidget {
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 4),
-                        Text('🔥 ${stats.currentStreak}-day streak'),
+                        Text('${stats.currentStreak}-day streak'),
                       ],
                     ),
                   ),
@@ -237,11 +237,11 @@ class _BadgeTile extends StatelessWidget {
     return Opacity(
       opacity: earned ? 1.0 : 0.4,
       child: Card(
-        color: earned ? AppTheme.gold.withAlpha(36) : null,
+        color: earned ? AppTheme.gold.withAlpha(30) : null,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
           side: earned
-              ? const BorderSide(color: AppTheme.gold, width: 1.4)
+              ? const BorderSide(color: AppTheme.charcoalNavy, width: 1.4)
               : BorderSide.none,
         ),
         child: Padding(
@@ -264,7 +264,6 @@ class _BadgeTile extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: earned ? AppTheme.gold : null,
                       fontWeight: earned ? FontWeight.w800 : FontWeight.w500,
                     ),
               ),
