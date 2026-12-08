@@ -8,11 +8,16 @@ class AppBadge {
   final String description;
   final String emoji;
 
+  /// Path of the line-art PNG icon shown for this badge (profile grid and
+  /// the "new badge earned" snackbar) instead of the emoji.
+  final String iconAsset;
+
   const AppBadge({
     required this.id,
     required this.title,
     required this.description,
     required this.emoji,
+    required this.iconAsset,
   });
 }
 
@@ -45,48 +50,56 @@ const List<AppBadge> allBadges = [
     title: 'First Step',
     description: 'Recite 100 dhikr in total',
     emoji: '🌱',
+    iconAsset: 'assets/icons/badge_first_step.png',
   ),
   AppBadge(
     id: 'total_1000',
     title: 'Dedicated',
     description: 'Recite 1,000 dhikr in total',
     emoji: '🔥',
+    iconAsset: 'assets/icons/badge_dedicated.png',
   ),
   AppBadge(
     id: 'total_10000',
     title: 'Devoted',
     description: 'Recite 10,000 dhikr in total',
     emoji: '🏆',
+    iconAsset: 'assets/icons/badge_devoted.png',
   ),
   AppBadge(
     id: 'streak_7',
     title: '7-Day Streak',
     description: 'Recite dhikr 7 days in a row',
     emoji: '📿',
+    iconAsset: 'assets/icons/badge_streak_7.png',
   ),
   AppBadge(
     id: 'streak_30',
     title: '30-Day Streak',
     description: 'Recite dhikr 30 days in a row',
     emoji: '🌙',
+    iconAsset: 'assets/icons/badge_streak_30.png',
   ),
   AppBadge(
     id: 'daily_target',
     title: 'Daily Goal',
     description: 'Complete your daily target',
     emoji: '☀️',
+    iconAsset: 'assets/icons/badge_daily.png',
   ),
   AppBadge(
     id: 'weekly_target',
     title: 'Weekly Goal',
     description: 'Complete your weekly target',
     emoji: '⭐',
+    iconAsset: 'assets/icons/badge_weekly.png',
   ),
   AppBadge(
     id: 'monthly_target',
     title: 'Monthly Goal',
     description: 'Complete your monthly target',
     emoji: '💎',
+    iconAsset: 'assets/icons/badge_monthly.png',
   ),
 ];
 

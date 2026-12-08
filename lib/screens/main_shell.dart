@@ -64,9 +64,9 @@ class _MainShellState extends State<MainShell> {
             selectedIcon: _navIcon('assets/icons/dua_hands.png', selected: true),
             label: 'Duas',
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
+          NavigationDestination(
+            icon: _navIcon('assets/icons/user.png', selected: false),
+            selectedIcon: _navIcon('assets/icons/user.png', selected: true),
             label: 'Profile',
           ),
         ],

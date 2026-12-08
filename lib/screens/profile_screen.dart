@@ -5,6 +5,7 @@ import '../models/app_badge.dart';
 import '../models/goal_targets.dart';
 import '../state/auth_providers.dart';
 import '../state/profile_providers.dart';
+import '../theme/app_theme.dart';
 
 /// Profile tab: streak, editable daily/weekly/monthly target progress,
 /// and the badge collection (earned ones in color, locked ones dimmed).
@@ -245,7 +246,13 @@ class _BadgeTile extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(badge.emoji, style: const TextStyle(fontSize: 26)),
+              Image.asset(
+                badge.iconAsset,
+                width: 28,
+                height: 28,
+                color: earned ? AppTheme.navy : AppTheme.charcoalNavy,
+                colorBlendMode: BlendMode.srcIn,
+              ),
               const SizedBox(height: 4),
               Text(
                 badge.title,

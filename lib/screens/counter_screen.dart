@@ -118,7 +118,13 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
         duration: const Duration(seconds: 3),
         content: Row(
           children: [
-            Text(badge.emoji, style: const TextStyle(fontSize: 22)),
+            Image.asset(
+              badge.iconAsset,
+              width: 24,
+              height: 24,
+              color: Colors.white,
+              colorBlendMode: BlendMode.srcIn,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Text('New badge: ${badge.title}! ${badge.description}'),
