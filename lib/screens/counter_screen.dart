@@ -177,46 +177,6 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
     );
   }
 
-  Future<void> _showEditCountDialog(
-    BuildContext context,
-    CounterNotifier notifier,
-    CounterState state,
-  ) async {
-    final lang = ref.read(languageProvider);
-    final controller = TextEditingController(text: '${state.count}');
-    final newValue = await showDialog<int>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(S.t(lang, 'editCount')),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          decoration: InputDecoration(
-            labelText: S.t(lang, 'currentCount'),
-            helperText: S.t(lang, 'editCountHelper'),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(S.t(lang, 'cancel')),
-          ),
-          FilledButton(
-            onPressed: () {
-              final parsed = int.tryParse(controller.text.trim());
-              Navigator.of(ctx).pop(parsed);
-            },
-            child: Text(S.t(lang, 'save')),
-          ),
-        ],
-      ),
-    );
-    if (newValue != null) {
-      await notifier.setCount(newValue);
-    }
-  }
-
   void _showCompletionSheet(BuildContext context, CounterState state) {
     HapticFeedback.heavyImpact();
     final lang = ref.read(languageProvider);
@@ -331,35 +291,68 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
     }
   }
 
-  /// Bottom sheet for picking a target preset — the "Değiştir" link next
-  /// to the target number.
+  /// Bottom sheet for picking a target — the "Değiştir" link next to the
+  /// target number. Offers the dhikr's own presets, plus a text field for
+  /// any custom number.
   Future<void> _showTargetPicker(
     BuildContext context,
     CounterNotifier notifier,
     Dhikr dhikr,
     AppLanguage lang,
   ) async {
+    final customCtrl = TextEditingController();
     final selected = await showModalBottomSheet<int>(
       context: context,
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(S.t(lang, 'chooseTarget'), style: Theme.of(ctx).textTheme.titleMedium),
-            ),
-            ...dhikr.targetPresets.map(
-              (t) => ListTile(
-                title: Text(S.t(lang, 'reps', {'n': '$t'})),
-                onTap: () => Navigator.of(ctx).pop(t),
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+        child: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(S.t(lang, 'chooseTarget'), style: Theme.of(ctx).textTheme.titleMedium),
               ),
-            ),
-            const SizedBox(height: 8),
-          ],
+              ...dhikr.targetPresets.map(
+                (t) => ListTile(
+                  title: Text(S.t(lang, 'reps', {'n': '$t'})),
+                  onTap: () => Navigator.of(ctx).pop(t),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: customCtrl,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: S.t(lang, 'customTarget'),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                          isDense: true,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton(
+                      onPressed: () {
+                        final parsed = int.tryParse(customCtrl.text.trim());
+                        if (parsed != null && parsed > 0) {
+                          Navigator.of(ctx).pop(parsed);
+                        }
+                      },
+                      child: Text(S.t(lang, 'apply')),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -375,7 +368,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(S.t(lang, 'resetCount')),
-        content: Text(S.t(lang, 'editCountHelper')),
+        content: Text(S.t(lang, 'resetCountConfirm')),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
@@ -418,13 +411,6 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
-        actions: [
-          IconButton(
-            tooltip: S.t(lang, 'editCount'),
-            onPressed: () => _showEditCountDialog(context, notifier, state),
-            icon: const Icon(Icons.edit_outlined, color: Colors.white),
-          ),
-        ],
       ),
       body: DecoratedBox(
         decoration: BoxDecoration(

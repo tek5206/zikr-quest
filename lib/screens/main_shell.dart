@@ -29,14 +29,13 @@ class _MainShellState extends ConsumerState<MainShell> {
     ProfileScreen(),
   ];
 
-  /// Tints a line-art PNG icon to match the gold nav bar: a bold, filled-in
-  /// silhouette when selected (full opacity), the thin outline when not
-  /// (softened) — the same outline/filled pairing Material icons use.
+  /// Tints a line-art PNG icon to match the gold nav bar: charcoal-navy,
+  /// full opacity when selected, softened when not.
   static Widget _navIcon(String asset, {required bool selected}) {
     return Opacity(
       opacity: selected ? 1 : 0.62,
       child: Image.asset(
-        selected ? asset.replaceFirst('.png', '_filled.png') : asset,
+        asset,
         width: 24,
         height: 24,
         color: AppTheme.charcoalNavy,
