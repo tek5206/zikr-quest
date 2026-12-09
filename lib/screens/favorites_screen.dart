@@ -33,7 +33,11 @@ class FavoritesScreen extends ConsumerWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.star_border, size: 48, color: AppTheme.navy.withAlpha(120)),
+                    Icon(
+                      Icons.star_border,
+                      size: 48,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                     const SizedBox(height: 12),
                     Text(
                       S.t(lang, 'noFavoritesYet'),

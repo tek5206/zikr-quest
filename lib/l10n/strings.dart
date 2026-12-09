@@ -749,30 +749,6 @@ class S {
       'bn': 'ডার্ক মোড',
       'hi': 'डार्क मोड',
     },
-    'themeSystem': {
-      'en': 'Follow system',
-      'tr': 'Sistemi takip et',
-      'ar': 'اتبع النظام',
-      'es': 'Seguir al sistema',
-      'bn': 'সিস্টেম অনুসরণ করুন',
-      'hi': 'सिस्टम के अनुसार',
-    },
-    'themeLight': {
-      'en': 'Light',
-      'tr': 'Açık',
-      'ar': 'فاتح',
-      'es': 'Claro',
-      'bn': 'লাইট',
-      'hi': 'हल्का',
-    },
-    'themeDark': {
-      'en': 'Dark',
-      'tr': 'Koyu',
-      'ar': 'داكن',
-      'es': 'Oscuro',
-      'bn': 'ডার্ক',
-      'hi': 'गहरा',
-    },
     // "Ne için?" (what is it recited for?) topic tags — shown as filter
     // chips and per-item tags on the dhikr and 99-Names lists.
     'whatFor': {

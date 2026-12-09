@@ -40,7 +40,7 @@ class SettingsScreen extends ConsumerWidget {
               final isSelected = l == lang;
               return ListTile(
                 title: Text('${l.nativeName} (${l.englishName})'),
-                trailing: isSelected ? const Icon(Icons.check, color: AppTheme.navy) : null,
+                trailing: isSelected ? Icon(Icons.check, color: Theme.of(ctx).colorScheme.primary) : null,
                 onTap: () => Navigator.of(ctx).pop(l),
               );
             }),
@@ -51,61 +51,6 @@ class SettingsScreen extends ConsumerWidget {
     );
     if (selected != null) {
       ref.read(languageProvider.notifier).setLanguage(selected);
-    }
-  }
-
-  String _themeModeLabel(AppLanguage lang, ThemeMode mode) {
-    switch (mode) {
-      case ThemeMode.light:
-        return S.t(lang, 'themeLight');
-      case ThemeMode.dark:
-        return S.t(lang, 'themeDark');
-      case ThemeMode.system:
-        return S.t(lang, 'themeSystem');
-    }
-  }
-
-  IconData _themeModeIcon(ThemeMode mode) {
-    switch (mode) {
-      case ThemeMode.light:
-        return Icons.light_mode_outlined;
-      case ThemeMode.dark:
-        return Icons.dark_mode_outlined;
-      case ThemeMode.system:
-        return Icons.brightness_auto_outlined;
-    }
-  }
-
-  Future<void> _showThemeModePicker(BuildContext context, WidgetRef ref, AppLanguage lang, ThemeMode current) async {
-    final selected = await showModalBottomSheet<ThemeMode>(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(S.t(lang, 'darkMode'), style: Theme.of(ctx).textTheme.titleMedium),
-            ),
-            ...ThemeMode.values.map((m) {
-              final isSelected = m == current;
-              return ListTile(
-                leading: Icon(_themeModeIcon(m)),
-                title: Text(_themeModeLabel(lang, m)),
-                trailing: isSelected ? const Icon(Icons.check, color: AppTheme.navy) : null,
-                onTap: () => Navigator.of(ctx).pop(m),
-              );
-            }),
-            const SizedBox(height: 8),
-          ],
-        ),
-      ),
-    );
-    if (selected != null) {
-      ref.read(appThemeModeProvider.notifier).setThemeMode(selected);
     }
   }
 
@@ -183,12 +128,17 @@ class SettingsScreen extends ConsumerWidget {
                   onTap: () => _showLanguagePicker(context, ref, lang),
                 ),
                 const Divider(height: 1),
-                ListTile(
-                  leading: Icon(_themeModeIcon(themeMode)),
+                SwitchListTile(
+                  secondary: Icon(
+                    themeMode == ThemeMode.dark
+                        ? Icons.dark_mode_outlined
+                        : Icons.light_mode_outlined,
+                  ),
                   title: Text(S.t(lang, 'darkMode')),
-                  subtitle: Text(_themeModeLabel(lang, themeMode)),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _showThemeModePicker(context, ref, lang, themeMode),
+                  value: themeMode == ThemeMode.dark,
+                  onChanged: (value) => ref
+                      .read(appThemeModeProvider.notifier)
+                      .setThemeMode(value ? ThemeMode.dark : ThemeMode.light),
                 ),
               ],
             ),

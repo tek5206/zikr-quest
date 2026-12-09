@@ -258,12 +258,15 @@ class _NameCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final nameColor = isDark ? Colors.white : AppTheme.charcoalNavy;
+    final arabicColor = isDark ? AppTheme.gold : AppTheme.navy;
     return Container(
       height: height,
       decoration: BoxDecoration(
         color: scheme.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppTheme.navy.withAlpha(18)),
+        border: Border.all(color: isDark ? Colors.white24 : AppTheme.navy.withAlpha(18)),
         boxShadow: [
           BoxShadow(
             color: AppTheme.charcoalNavy.withAlpha(14),
@@ -320,7 +323,7 @@ class _NameCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.w700,
-                                  color: AppTheme.charcoalNavy,
+                                  color: nameColor,
                                 ),
                           ),
                         ),
@@ -329,7 +332,7 @@ class _NameCard extends StatelessWidget {
                           name.arabic,
                           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                                 fontWeight: FontWeight.w600,
-                                color: AppTheme.navy,
+                                color: arabicColor,
                               ),
                           textDirection: TextDirection.rtl,
                         ),
@@ -353,20 +356,24 @@ class _NameCard extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                           decoration: BoxDecoration(
-                            color: AppTheme.gold.withAlpha(46),
+                            color: AppTheme.gold.withAlpha(isDark ? 36 : 46),
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.tag, size: 12, color: AppTheme.charcoalNavy),
+                              Icon(
+                                Icons.tag,
+                                size: 12,
+                                color: isDark ? AppTheme.gold : AppTheme.charcoalNavy,
+                              ),
                               const SizedBox(width: 3),
                               Text(
                                 '${S.t(lang, 'ebced')} ${name.abjadValue}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
-                                  color: AppTheme.charcoalNavy,
+                                  color: isDark ? AppTheme.gold : AppTheme.charcoalNavy,
                                 ),
                               ),
                             ],
@@ -392,7 +399,9 @@ class _NameCard extends StatelessWidget {
                   icon: Icon(
                     isSpeaking ? Icons.volume_up : Icons.volume_up_outlined,
                     size: 20,
-                    color: isSpeaking ? AppTheme.navy : scheme.onSurfaceVariant,
+                    color: isSpeaking
+                        ? (isDark ? AppTheme.gold : AppTheme.navy)
+                        : scheme.onSurfaceVariant,
                   ),
                   onPressed: onSpeak,
                 ),

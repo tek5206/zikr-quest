@@ -22,6 +22,9 @@ class TopicFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final unselectedColor = isDark ? Colors.white : AppTheme.charcoalNavy;
+    final unselectedBg = isDark ? AppTheme.charcoalNavy : Colors.white;
     return SizedBox(
       height: 40,
       child: ListView.separated(
@@ -37,8 +40,10 @@ class TopicFilterBar extends StatelessWidget {
               selected: isSelected,
               onSelected: (_) => onChanged(null),
               selectedColor: AppTheme.navy,
+              backgroundColor: unselectedBg,
+              side: BorderSide(color: isDark ? Colors.white24 : Colors.black12),
               labelStyle: TextStyle(
-                color: isSelected ? Colors.white : AppTheme.charcoalNavy,
+                color: isSelected ? Colors.white : unselectedColor,
                 fontWeight: FontWeight.w600,
               ),
             );
@@ -49,14 +54,16 @@ class TopicFilterBar extends StatelessWidget {
             avatar: Icon(
               topic.icon,
               size: 16,
-              color: isSelected ? Colors.white : AppTheme.navy,
+              color: isSelected ? Colors.white : (isDark ? AppTheme.gold : AppTheme.navy),
             ),
             label: Text(topic.localizedLabel(lang)),
             selected: isSelected,
             onSelected: (_) => onChanged(isSelected ? null : topic),
             selectedColor: AppTheme.navy,
+            backgroundColor: unselectedBg,
+            side: BorderSide(color: isDark ? Colors.white24 : Colors.black12),
             labelStyle: TextStyle(
-              color: isSelected ? Colors.white : AppTheme.charcoalNavy,
+              color: isSelected ? Colors.white : unselectedColor,
               fontWeight: FontWeight.w600,
             ),
           );
