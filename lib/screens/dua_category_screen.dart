@@ -8,7 +8,6 @@ import '../l10n/strings.dart';
 import '../models/dua.dart';
 import '../state/favorites_provider.dart';
 import '../state/locale_provider.dart';
-import '../widgets/language_menu_button.dart';
 
 /// Lists the duas in one category, with their Arabic text, transliteration,
 /// meaning, and source (which verse, hadith collection, or prophet it comes
@@ -86,7 +85,6 @@ class _DuaCategoryScreenState extends ConsumerState<DuaCategoryScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.category.localizedLabel(lang)),
-        actions: const [LanguageMenuButton()],
       ),
       body: ListView.separated(
         padding: const EdgeInsets.all(16),

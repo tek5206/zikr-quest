@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
+import '../data/dhikr_topics.dart';
 import '../l10n/app_language.dart';
 import '../l10n/content_translations.dart';
 import '../l10n/strings.dart';
+import '../models/dhikr_topic.dart';
 import '../models/divine_name.dart';
 import '../state/locale_provider.dart';
 import '../theme/app_theme.dart';
-import '../widgets/language_menu_button.dart';
+import '../widgets/topic_filter_bar.dart';
+import '../widgets/topic_tag_chips.dart';
 import 'counter_screen.dart';
 
 /// Shows the 99 Names of Allah (Al-Asma al-Husna) with their Arabic script,
@@ -31,6 +34,7 @@ const double _wheelItemExtent = 126;
 class _NamesScreenState extends ConsumerState<NamesScreen> {
   final _searchCtrl = TextEditingController();
   String _query = '';
+  DhikrTopic? _selectedTopic;
 
   late final FlutterTts _tts;
   int? _speakingNumber;
@@ -99,18 +103,28 @@ class _NamesScreenState extends ConsumerState<NamesScreen> {
 
   List<DivineName> get _filtered {
     final lang = ref.read(languageProvider);
+    var results = divineNames;
+    if (_selectedTopic != null) {
+      final topic = _selectedTopic;
+      results =
+          results.where((n) => topicsFor('esma_${n.number}').contains(topic)).toList();
+    }
     final q = _query.trim().toLowerCase();
-    if (q.isEmpty) return divineNames;
-    return divineNames.where((n) {
-      return n.transliteration.toLowerCase().contains(q) ||
-          ContentTranslations.nameTransliteration(n, lang).toLowerCase().contains(q) ||
-          n.meaning.toLowerCase().contains(q) ||
-          ContentTranslations.nameMeaning(n, lang).toLowerCase().contains(q) ||
-          n.description.toLowerCase().contains(q) ||
-          n.intention.toLowerCase().contains(q) ||
-          '${n.number}' == q;
-    }).toList();
+    if (q.isNotEmpty) {
+      results = results.where((n) {
+        return n.transliteration.toLowerCase().contains(q) ||
+            ContentTranslations.nameTransliteration(n, lang).toLowerCase().contains(q) ||
+            n.meaning.toLowerCase().contains(q) ||
+            ContentTranslations.nameMeaning(n, lang).toLowerCase().contains(q) ||
+            n.description.toLowerCase().contains(q) ||
+            n.intention.toLowerCase().contains(q) ||
+            '${n.number}' == q;
+      }).toList();
+    }
+    return results;
   }
+
+  bool get _filtering => _query.trim().isNotEmpty || _selectedTopic != null;
 
   @override
   Widget build(BuildContext context) {
@@ -119,7 +133,6 @@ class _NamesScreenState extends ConsumerState<NamesScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(S.t(lang, 'namesOfAllahTitle')),
-        actions: const [LanguageMenuButton()],
       ),
       body: Column(
         children: [
@@ -147,8 +160,28 @@ class _NamesScreenState extends ConsumerState<NamesScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 4),
+          Padding(
+            padding: const EdgeInsets.only(left: 16, bottom: 6),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                S.t(lang, 'whatFor').toUpperCase(),
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      letterSpacing: 0.6,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+            ),
+          ),
+          TopicFilterBar(
+            selected: _selectedTopic,
+            onChanged: (t) => setState(() => _selectedTopic = t),
+            lang: lang,
+          ),
+          const SizedBox(height: 8),
           Expanded(
-            child: _query.isNotEmpty
+            child: _filtering
                 ? (results.isEmpty
                     ? Center(child: Text(S.t(lang, 'noMatchingName')))
                     : ListView.separated(
@@ -312,27 +345,40 @@ class _NameCard extends StatelessWidget {
                           ),
                     ),
                     const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: AppTheme.gold.withAlpha(46),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.tag, size: 12, color: AppTheme.charcoalNavy),
-                          const SizedBox(width: 3),
-                          Text(
-                            '${S.t(lang, 'ebced')} ${name.abjadValue}',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.charcoalNavy,
-                            ),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: AppTheme.gold.withAlpha(46),
+                            borderRadius: BorderRadius.circular(999),
                           ),
-                        ],
-                      ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.tag, size: 12, color: AppTheme.charcoalNavy),
+                              const SizedBox(width: 3),
+                              Text(
+                                '${S.t(lang, 'ebced')} ${name.abjadValue}',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.charcoalNavy,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (height == null)
+                          TopicTagChips(
+                            topics: topicsFor('esma_${name.number}'),
+                            lang: lang,
+                            maxTags: 2,
+                          ),
+                      ],
                     ),
                   ],
                 ),

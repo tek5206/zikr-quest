@@ -10,12 +10,44 @@ import '../state/auth_providers.dart';
 import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
 import '../theme/app_theme.dart';
-import '../widgets/language_menu_button.dart';
 
 /// Profile tab: streak, editable daily/weekly/monthly target progress,
-/// and the badge collection (earned ones in color, locked ones dimmed).
+/// the badge collection (earned ones in color, locked ones dimmed), and a
+/// Settings section (currently just the app language).
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
+
+  Future<void> _showLanguagePicker(BuildContext context, WidgetRef ref, AppLanguage lang) async {
+    final selected = await showModalBottomSheet<AppLanguage>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(S.t(lang, 'chooseLanguage'), style: Theme.of(ctx).textTheme.titleMedium),
+            ),
+            ...AppLanguage.values.map((l) {
+              final isSelected = l == lang;
+              return ListTile(
+                title: Text('${l.nativeName} (${l.englishName})'),
+                trailing: isSelected ? const Icon(Icons.check, color: AppTheme.navy) : null,
+                onTap: () => Navigator.of(ctx).pop(l),
+              );
+            }),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (selected != null) {
+      ref.read(languageProvider.notifier).setLanguage(selected);
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -28,7 +60,6 @@ class ProfileScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(S.t(lang, 'profileTitle')),
-        actions: const [LanguageMenuButton()],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -64,28 +95,15 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 16),
-          Text(S.t(lang, 'language'), style: Theme.of(context).textTheme.titleMedium),
+          Text(S.t(lang, 'settings'), style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           Card(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: Column(
-                children: AppLanguage.values.map((l) {
-                  final selected = l == lang;
-                  return RadioListTile<AppLanguage>(
-                    value: l,
-                    groupValue: lang,
-                    dense: true,
-                    title: Text('${l.nativeName} (${l.englishName})'),
-                    selected: selected,
-                    onChanged: (value) {
-                      if (value != null) {
-                        ref.read(languageProvider.notifier).setLanguage(value);
-                      }
-                    },
-                  );
-                }).toList(),
-              ),
+            child: ListTile(
+              leading: const Icon(Icons.language),
+              title: Text(S.t(lang, 'language')),
+              subtitle: Text(lang.nativeName),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _showLanguagePicker(context, ref, lang),
             ),
           ),
           const SizedBox(height: 24),

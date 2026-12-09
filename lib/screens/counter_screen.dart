@@ -15,7 +15,6 @@ import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
 import '../state/providers.dart';
 import '../theme/app_theme.dart';
-import '../widgets/language_menu_button.dart';
 import '../widgets/progress_ring.dart';
 
 /// Background gradient shown behind the counter — the same brand navy
@@ -420,7 +419,6 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
         actions: [
-          const LanguageMenuButton(iconColor: Colors.white),
           IconButton(
             tooltip: S.t(lang, 'editCount'),
             onPressed: () => _showEditCountDialog(context, notifier, state),
