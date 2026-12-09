@@ -6,6 +6,7 @@ import '../l10n/app_language.dart';
 import '../l10n/dua_translations.dart';
 import '../l10n/strings.dart';
 import '../models/dua.dart';
+import '../state/favorites_provider.dart';
 import '../state/locale_provider.dart';
 import '../widgets/language_menu_button.dart';
 
@@ -102,7 +103,7 @@ class _DuaCategoryScreenState extends ConsumerState<DuaCategoryScreen> {
   }
 }
 
-class _DuaCard extends StatelessWidget {
+class _DuaCard extends ConsumerStatefulWidget {
   final Dua dua;
   final bool isSpeaking;
   final VoidCallback onSpeak;
@@ -116,8 +117,19 @@ class _DuaCard extends StatelessWidget {
   });
 
   @override
+  ConsumerState<_DuaCard> createState() => _DuaCardState();
+}
+
+class _DuaCardState extends ConsumerState<_DuaCard> {
+  bool _noteExpanded = false;
+
+  @override
   Widget build(BuildContext context) {
+    final dua = widget.dua;
+    final lang = widget.lang;
     final scheme = Theme.of(context).colorScheme;
+    final note = DuaTranslations.note(dua, lang);
+    final isFavorite = ref.watch(favoritesProvider).contains(dua.id);
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Padding(
@@ -129,7 +141,7 @@ class _DuaCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Material(
-                  color: isSpeaking ? scheme.primaryContainer : Colors.transparent,
+                  color: widget.isSpeaking ? scheme.primaryContainer : Colors.transparent,
                   shape: const CircleBorder(),
                   child: IconButton(
                     tooltip: S.t(lang, 'readAloud'),
@@ -137,11 +149,11 @@ class _DuaCard extends StatelessWidget {
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                     icon: Icon(
-                      isSpeaking ? Icons.volume_up : Icons.volume_up_outlined,
+                      widget.isSpeaking ? Icons.volume_up : Icons.volume_up_outlined,
                       size: 18,
-                      color: isSpeaking ? scheme.primary : scheme.onSurfaceVariant,
+                      color: widget.isSpeaking ? scheme.primary : scheme.onSurfaceVariant,
                     ),
-                    onPressed: onSpeak,
+                    onPressed: widget.onSpeak,
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -154,6 +166,22 @@ class _DuaCard extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                           height: 1.6,
                         ),
+                  ),
+                ),
+                Material(
+                  color: Colors.transparent,
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    tooltip: S.t(lang, isFavorite ? 'removeFromFavorites' : 'addToFavorites'),
+                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                    icon: Icon(
+                      isFavorite ? Icons.star : Icons.star_border,
+                      size: 20,
+                      color: isFavorite ? scheme.primary : scheme.onSurfaceVariant,
+                    ),
+                    onPressed: () => ref.read(favoritesProvider.notifier).toggle(dua.id),
                   ),
                 ),
               ],
@@ -184,13 +212,42 @@ class _DuaCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (DuaTranslations.note(dua, lang) != null) ...[
-              const SizedBox(height: 4),
-              Text(
-                DuaTranslations.note(dua, lang)!,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
+            if (note != null) ...[
+              const SizedBox(height: 6),
+              InkWell(
+                onTap: () => setState(() => _noteExpanded = !_noteExpanded),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      S.t(lang, 'whatIsItFor'),
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                            color: scheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
                     ),
+                    Icon(
+                      _noteExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                      size: 18,
+                      color: scheme.primary,
+                    ),
+                  ],
+                ),
+              ),
+              AnimatedCrossFade(
+                duration: const Duration(milliseconds: 180),
+                crossFadeState:
+                    _noteExpanded ? CrossFadeState.showFirst : CrossFadeState.showSecond,
+                firstChild: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    note,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                  ),
+                ),
+                secondChild: const SizedBox.shrink(),
               ),
             ],
           ],
