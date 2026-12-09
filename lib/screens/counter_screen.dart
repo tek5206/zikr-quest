@@ -9,6 +9,8 @@ import '../l10n/content_translations.dart';
 import '../l10n/strings.dart';
 import '../models/app_badge.dart';
 import '../models/dhikr.dart';
+import '../models/divine_name.dart';
+import '../state/favorites_provider.dart';
 import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
 import '../state/providers.dart';
@@ -21,6 +23,10 @@ import '../widgets/progress_ring.dart';
 List<Color> _backgroundGradientFor(String dhikrId) {
   return const [AppTheme.navy, AppTheme.charcoalNavy];
 }
+
+/// A warm amber used for small tappable text links sitting on the white
+/// info card (plain [AppTheme.gold] reads too pale against white).
+const Color _linkOnWhite = Color(0xFFAD7A14);
 
 /// Irregular 99-Names transliterations whose vocative ("Ya ...") form isn't
 /// just stripping a leading article — written out by hand for these few.
@@ -71,6 +77,14 @@ String _tapLabelFor(Dhikr dhikr, AppLanguage lang) {
   return translit;
 }
 
+/// The label shown for a dhikr/Name in lists (the title row, and the
+/// change-dhikr picker) — localized transliteration, falling back to the
+/// Arabic script itself when Arabic is selected (so it's never blank).
+String _displayLabelFor(Dhikr dhikr, AppLanguage lang) {
+  final translit = ContentTranslations.dhikrTransliteration(dhikr, lang);
+  return translit.isEmpty ? dhikr.arabic : translit;
+}
+
 /// Counter screen: tap, choose a target, simple completion feedback.
 class CounterScreen extends ConsumerStatefulWidget {
   final Dhikr dhikr;
@@ -85,6 +99,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
   late final AnimationController _bumpController;
   late final FlutterTts _arabicTts;
   bool _speakingArabic = false;
+  bool _infoExpanded = false;
 
   @override
   void initState() {
@@ -242,12 +257,149 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
     );
   }
 
+  /// Bottom sheet letting the user jump straight to a different dhikr or
+  /// Name of Allah, without going back to the Dhikrs/99 Names tab first —
+  /// the "Zikri değiştir" link under the name.
+  Future<void> _showChangeDhikrSheet(BuildContext context, AppLanguage lang, Dhikr current) async {
+    final builtIns = ref.read(dhikrListProvider);
+    final names = divineNames.map((n) => n.toDhikr()).toList();
+    final all = [...builtIns, ...names];
+    var query = '';
+
+    final selected = await showModalBottomSheet<Dhikr>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(builder: (ctx, setSheetState) {
+          final q = query.trim().toLowerCase();
+          final filtered = q.isEmpty
+              ? all
+              : all.where((d) {
+                  return _displayLabelFor(d, lang).toLowerCase().contains(q) ||
+                      d.transliteration.toLowerCase().contains(q) ||
+                      d.arabic.contains(q);
+                }).toList();
+          return SizedBox(
+            height: MediaQuery.of(ctx).size.height * 0.75,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: Column(
+                children: [
+                  Text(S.t(lang, 'changeDhikr'), style: Theme.of(ctx).textTheme.titleMedium),
+                  const SizedBox(height: 12),
+                  TextField(
+                    autofocus: false,
+                    decoration: InputDecoration(
+                      hintText: S.t(lang, 'searchDhikrHint'),
+                      prefixIcon: const Icon(Icons.search),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      isDense: true,
+                    ),
+                    onChanged: (v) => setSheetState(() => query = v),
+                  ),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: filtered.length,
+                      itemBuilder: (ctx, i) {
+                        final d = filtered[i];
+                        final isSelected = d.id == current.id;
+                        return ListTile(
+                          title: Text(_displayLabelFor(d, lang)),
+                          subtitle: Text(d.arabic, textDirection: TextDirection.rtl),
+                          trailing: isSelected
+                              ? const Icon(Icons.check_circle, color: AppTheme.navy)
+                              : null,
+                          onTap: () => Navigator.of(ctx).pop(d),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        });
+      },
+    );
+    if (selected != null && selected.id != current.id && context.mounted) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => CounterScreen(dhikr: selected)),
+      );
+    }
+  }
+
+  /// Bottom sheet for picking a target preset — the "Değiştir" link next
+  /// to the target number.
+  Future<void> _showTargetPicker(
+    BuildContext context,
+    CounterNotifier notifier,
+    Dhikr dhikr,
+    AppLanguage lang,
+  ) async {
+    final selected = await showModalBottomSheet<int>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(S.t(lang, 'chooseTarget'), style: Theme.of(ctx).textTheme.titleMedium),
+            ),
+            ...dhikr.targetPresets.map(
+              (t) => ListTile(
+                title: Text(S.t(lang, 'reps', {'n': '$t'})),
+                onTap: () => Navigator.of(ctx).pop(t),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (selected != null) notifier.changeTarget(selected);
+  }
+
+  Future<void> _confirmReset(
+    BuildContext context,
+    CounterNotifier notifier,
+    AppLanguage lang,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(S.t(lang, 'resetCount')),
+        content: Text(S.t(lang, 'editCountHelper')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(S.t(lang, 'cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(S.t(lang, 'resetCount')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) notifier.reset();
+  }
+
   @override
   Widget build(BuildContext context) {
     final dhikr = widget.dhikr;
     final state = ref.watch(counterProvider(dhikr));
     final notifier = ref.read(counterProvider(dhikr).notifier);
     final lang = ref.watch(languageProvider);
+    final repo = ref.read(dhikrRepositoryProvider);
+    final isFavorite = ref.watch(favoritesProvider).contains(dhikr.id);
 
     ref.listen(counterProvider(dhikr), (prev, next) {
       if (next.justCompleted) {
@@ -256,18 +408,17 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
       }
     });
 
+    final description = ContentTranslations.dhikrDescription(dhikr, lang);
+    final intention = ContentTranslations.dhikrIntention(dhikr, lang);
+    final hasInfo = description != null || intention != null;
+    final remaining = (state.target - state.count).clamp(0, state.target);
+
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
-        title: Text(
-          ContentTranslations.dhikrTransliteration(dhikr, lang).isEmpty
-              ? dhikr.arabic
-              : ContentTranslations.dhikrTransliteration(dhikr, lang),
-          style: const TextStyle(color: Colors.white),
-        ),
         actions: [
           const LanguageMenuButton(iconColor: Colors.white),
           IconButton(
@@ -275,19 +426,6 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
             onPressed: () => _showEditCountDialog(context, notifier, state),
             icon: const Icon(Icons.edit_outlined, color: Colors.white),
           ),
-          // A Name of Allah has one fixed target (its own Abjad value) —
-          // nothing to choose, so the target-picker is only shown when
-          // there is actually more than one preset to pick from.
-          if (dhikr.targetPresets.length > 1)
-            PopupMenuButton<int>(
-              tooltip: S.t(lang, 'chooseTarget'),
-              onSelected: notifier.changeTarget,
-              itemBuilder: (_) => dhikr.targetPresets
-                  .map((t) => PopupMenuItem(
-                      value: t, child: Text(S.t(lang, 'reps', {'n': '$t'}))))
-                  .toList(),
-              icon: const Icon(Icons.flag_outlined, color: Colors.white),
-            ),
         ],
       ),
       body: DecoratedBox(
@@ -299,136 +437,345 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
           ),
         ),
         child: SafeArea(
-          child: Column(
-            children: [
-              const SizedBox(height: 56),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Flexible(
-                    child: Text(
-                      dhikr.arabic,
-                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                            color: Colors.white,
-                            shadows: const [
-                              Shadow(blurRadius: 12, color: Colors.black54),
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                const SizedBox(height: 8),
+                // ---- Info card: name, favorite, change-dhikr, Arabic,
+                // meaning, and a collapsible "what is it recited for?" ----
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Card(
+                    color: Colors.white,
+                    elevation: 3,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      _displayLabelFor(dhikr, lang),
+                                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                            color: AppTheme.charcoalNavy,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    GestureDetector(
+                                      onTap: () => _showChangeDhikrSheet(context, lang, dhikr),
+                                      child: Text(
+                                        S.t(lang, 'changeDhikr'),
+                                        style: const TextStyle(
+                                          color: _linkOnWhite,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: S.t(
+                                  lang,
+                                  isFavorite ? 'removeFromFavorites' : 'addToFavorites',
+                                ),
+                                onPressed: () =>
+                                    ref.read(favoritesProvider.notifier).toggle(dhikr.id),
+                                icon: Icon(
+                                  isFavorite ? Icons.star : Icons.star_border,
+                                  color: _linkOnWhite,
+                                ),
+                              ),
                             ],
                           ),
-                      textDirection: TextDirection.rtl,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Material(
-                    color: _speakingArabic
-                        ? Colors.white.withAlpha(60)
-                        : Colors.transparent,
-                    shape: const CircleBorder(),
-                    child: IconButton(
-                      tooltip: S.t(lang, 'listenInArabic'),
-                      onPressed: () => _speakArabic(dhikr.arabic),
-                      icon: Icon(
-                        _speakingArabic ? Icons.volume_up : Icons.volume_up_outlined,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 32),
-                child: Text(
-                  ContentTranslations.dhikrMeaning(dhikr, lang),
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Colors.white.withAlpha(230),
-                        shadows: const [
-                          Shadow(blurRadius: 8, color: Colors.black45),
+                          const SizedBox(height: 8),
+                          Center(
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    dhikr.arabic,
+                                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                                          color: AppTheme.charcoalNavy,
+                                        ),
+                                    textDirection: TextDirection.rtl,
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                IconButton(
+                                  tooltip: S.t(lang, 'listenInArabic'),
+                                  onPressed: () => _speakArabic(dhikr.arabic),
+                                  icon: Icon(
+                                    _speakingArabic ? Icons.volume_up : Icons.volume_up_outlined,
+                                    color: AppTheme.navy,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            ContentTranslations.dhikrMeaning(dhikr, lang),
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                  color: AppTheme.charcoalNavy.withAlpha(220),
+                                ),
+                          ),
+                          if (hasInfo) ...[
+                            const SizedBox(height: 8),
+                            InkWell(
+                              onTap: () => setState(() => _infoExpanded = !_infoExpanded),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    S.t(lang, 'whatIsItFor'),
+                                    style: const TextStyle(
+                                      color: _linkOnWhite,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  Icon(
+                                    _infoExpanded
+                                        ? Icons.keyboard_arrow_up
+                                        : Icons.keyboard_arrow_down,
+                                    color: _linkOnWhite,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            AnimatedCrossFade(
+                              duration: const Duration(milliseconds: 180),
+                              crossFadeState: _infoExpanded
+                                  ? CrossFadeState.showFirst
+                                  : CrossFadeState.showSecond,
+                              firstChild: Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    if (description != null)
+                                      Text(
+                                        description,
+                                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                              color: AppTheme.charcoalNavy.withAlpha(200),
+                                            ),
+                                      ),
+                                    if (intention != null) ...[
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        S.t(lang, 'intentionLabel', {'text': intention}),
+                                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                              color: AppTheme.charcoalNavy.withAlpha(200),
+                                              fontStyle: FontStyle.italic,
+                                            ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                              secondChild: const SizedBox.shrink(),
+                            ),
+                          ],
                         ],
                       ),
-                  textAlign: TextAlign.center,
+                    ),
+                  ),
                 ),
-              ),
-              if (ContentTranslations.dhikrDescription(dhikr, lang) != null) ...[
-                const SizedBox(height: 10),
+                const SizedBox(height: 24),
+                // ---- Tap label + ring ----
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Text(
-                    ContentTranslations.dhikrDescription(dhikr, lang)!,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Colors.white.withAlpha(190),
+                    _tapLabelFor(dhikr, lang),
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          color: AppTheme.gold,
+                          fontWeight: FontWeight.w700,
                           shadows: const [
-                            Shadow(blurRadius: 6, color: Colors.black45),
+                            Shadow(blurRadius: 10, color: Colors.black54),
                           ],
                         ),
                     textAlign: TextAlign.center,
                   ),
                 ),
-              ],
-              if (ContentTranslations.dhikrIntention(dhikr, lang) != null) ...[
                 const SizedBox(height: 10),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
-                  child: Text(
-                    S.t(lang, 'intentionLabel', {'text': ContentTranslations.dhikrIntention(dhikr, lang)!}),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Colors.white.withAlpha(190),
-                          fontStyle: FontStyle.italic,
-                          shadows: const [
-                            Shadow(blurRadius: 6, color: Colors.black45),
-                          ],
-                        ),
-                    textAlign: TextAlign.center,
+                GestureDetector(
+                  onTap: () => _onTap(notifier, state),
+                  child: ScaleTransition(
+                    scale: _bumpController,
+                    child: ProgressRing(
+                      progress: state.progress,
+                      count: state.count,
+                      target: state.target,
+                      trackColorOverride: Colors.white.withAlpha(40),
+                      progressColorOverride: AppTheme.gold,
+                      textColorOverride: Colors.white,
+                    ),
                   ),
                 ),
-              ],
-              const Spacer(),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Text(
-                  _tapLabelFor(dhikr, lang),
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        color: AppTheme.gold,
-                        fontWeight: FontWeight.w700,
-                        shadows: const [
-                          Shadow(blurRadius: 10, color: Colors.black54),
-                        ],
-                      ),
-                  textAlign: TextAlign.center,
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    state.isComplete ? S.t(lang, 'goalReached') : S.t(lang, 'tapToContinue'),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Colors.white.withAlpha(220),
+                        ),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              Expanded(
-                flex: 6,
-                child: Center(
-                  child: GestureDetector(
-                    onTap: () => _onTap(notifier, state),
-                    child: ScaleTransition(
-                      scale: _bumpController,
-                      child: ProgressRing(
-                        progress: state.progress,
-                        count: state.count,
-                        target: state.target,
-                        trackColorOverride: Colors.white.withAlpha(40),
-                        progressColorOverride: AppTheme.gold,
-                        textColorOverride: Colors.white,
+                const SizedBox(height: 12),
+                // ---- Target row ----
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      S.t(lang, 'targetLabel', {'n': '${state.target}'}),
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: Colors.white.withAlpha(220),
+                          ),
+                    ),
+                    if (dhikr.targetPresets.length > 1) ...[
+                      const SizedBox(width: 8),
+                      Text('·', style: TextStyle(color: Colors.white.withAlpha(140))),
+                      const SizedBox(width: 8),
+                      GestureDetector(
+                        onTap: () => _showTargetPicker(context, notifier, dhikr, lang),
+                        child: Text(
+                          S.t(lang, 'changeLabel'),
+                          style: const TextStyle(
+                            color: AppTheme.gold,
+                            fontWeight: FontWeight.w700,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 16),
+                // ---- Bottom stats bar: remaining / today / total + quick
+                // actions (decrease by one, reset this round) ----
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: Card(
+                    color: Colors.white,
+                    elevation: 3,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _StatColumn(
+                              value: '$remaining',
+                              label: S.t(lang, 'remaining'),
+                            ),
+                          ),
+                          Container(width: 1, height: 36, color: AppTheme.charcoalNavy.withAlpha(30)),
+                          Expanded(
+                            child: _StatColumn(
+                              value: '${repo.todayFor(dhikr.id)}',
+                              label: S.t(lang, 'today'),
+                            ),
+                          ),
+                          Container(width: 1, height: 36, color: AppTheme.charcoalNavy.withAlpha(30)),
+                          Expanded(
+                            child: _StatColumn(
+                              value: '${repo.totalFor(dhikr.id)}',
+                              label: S.t(lang, 'total'),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          _SquareIconButton(
+                            icon: Icons.remove,
+                            tooltip: S.t(lang, 'decreaseCount'),
+                            onPressed: state.count > 0
+                                ? () => notifier.setCount(state.count - 1)
+                                : null,
+                          ),
+                          const SizedBox(width: 8),
+                          _SquareIconButton(
+                            icon: Icons.refresh,
+                            tooltip: S.t(lang, 'resetCount'),
+                            onPressed: () => _confirmReset(context, notifier, lang),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatColumn extends StatelessWidget {
+  final String value;
+  final String label;
+  const _StatColumn({required this.value, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          value,
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: AppTheme.charcoalNavy,
+                fontWeight: FontWeight.w800,
               ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 32, top: 8),
-                child: Text(
-                  state.isComplete
-                      ? S.t(lang, 'goalReached')
-                      : S.t(lang, 'tapToContinue'),
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Colors.white.withAlpha(220),
-                      ),
-                ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: AppTheme.charcoalNavy.withAlpha(170),
               ),
-            ],
+        ),
+      ],
+    );
+  }
+}
+
+class _SquareIconButton extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+  const _SquareIconButton({required this.icon, required this.tooltip, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: AppTheme.gold.withAlpha(50),
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onPressed,
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Icon(
+              icon,
+              color: onPressed == null
+                  ? AppTheme.charcoalNavy.withAlpha(80)
+                  : AppTheme.charcoalNavy,
+            ),
           ),
         ),
       ),

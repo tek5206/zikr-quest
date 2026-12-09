@@ -140,6 +140,24 @@ class DhikrRepository {
   Future<void> setSoundEnabled(bool value) => _metaBox.put('soundEnabled', value);
   Future<void> setHapticEnabled(bool value) => _metaBox.put('hapticEnabled', value);
 
+  // ---- Favoriler (favorites) ----
+
+  List<String> get favoriteDhikrIds =>
+      (_metaBox.get('favoriteDhikrIds', defaultValue: const <String>[]) as List)
+          .cast<String>();
+
+  bool isFavorite(String dhikrId) => favoriteDhikrIds.contains(dhikrId);
+
+  Future<void> toggleFavorite(String dhikrId) async {
+    final current = favoriteDhikrIds.toList();
+    if (current.contains(dhikrId)) {
+      current.remove(dhikrId);
+    } else {
+      current.add(dhikrId);
+    }
+    await _metaBox.put('favoriteDhikrIds', current);
+  }
+
   // ---- Dil (language) ----
 
   /// Persisted UI language code (e.g. 'en', 'tr', 'ar', 'es', 'bn', 'hi').
