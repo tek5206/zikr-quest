@@ -1,0 +1,552 @@
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../l10n/app_language.dart';
+import '../l10n/content_translations.dart';
+import '../l10n/strings.dart';
+import '../models/dhikr.dart';
+import '../state/locale_provider.dart';
+import '../state/stats_providers.dart';
+import '../theme/app_theme.dart';
+
+/// A professional-looking analytics screen: summary cards (all-time total,
+/// streaks, active days), three bar charts (daily / weekly / monthly dhikr
+/// counts) and a ranked breakdown of the most-recited dhikrs. Reads from
+/// [dhikrStatsProvider], which is invalidated on every tap in
+/// `CounterScreen` so the numbers are always current.
+class StatsScreen extends ConsumerStatefulWidget {
+  const StatsScreen({super.key});
+
+  @override
+  ConsumerState<StatsScreen> createState() => _StatsScreenState();
+}
+
+class _StatsScreenState extends ConsumerState<StatsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Make sure the figures are current even if this screen was reached
+    // without a dhikr tap happening first (e.g. straight from Settings).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        // ignore: unused_result
+        ref.invalidate(dhikrStatsProvider);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final lang = ref.watch(languageProvider);
+    final stats = ref.watch(dhikrStatsProvider);
+    final hasAnyActivity = stats.totalAllTime > 0;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(S.t(lang, 'statsTitle'))),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (!hasAnyActivity)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: Text(
+                S.t(lang, 'noStatsYet'),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+            ),
+          _SummaryGrid(stats: stats, lang: lang),
+          const SizedBox(height: 24),
+          _SectionLabel(S.t(lang, 'dailyChartTitle')),
+          const SizedBox(height: 10),
+          _ChartCard(
+            child: _DailyBarChart(values: stats.daily, lang: lang),
+          ),
+          const SizedBox(height: 24),
+          _SectionLabel(S.t(lang, 'weeklyChartTitle')),
+          const SizedBox(height: 4),
+          _WeekChangeBadge(percent: stats.weekChangePercent, lang: lang),
+          const SizedBox(height: 10),
+          _ChartCard(
+            child: _SimpleBarChart(values: stats.weekly),
+          ),
+          const SizedBox(height: 24),
+          _SectionLabel(S.t(lang, 'monthlyChartTitle')),
+          const SizedBox(height: 10),
+          _ChartCard(
+            child: _MonthlyBarChart(values: stats.monthly, lang: lang),
+          ),
+          const SizedBox(height: 24),
+          _SectionLabel(S.t(lang, 'topDhikrsTitle')),
+          const SizedBox(height: 10),
+          _TopDhikrsCard(entries: stats.topDhikrs, lang: lang),
+          const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionLabel extends StatelessWidget {
+  final String text;
+  const _SectionLabel(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4, bottom: 2),
+      child: Text(
+        text.toUpperCase(),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              letterSpacing: 0.6,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w700,
+            ),
+      ),
+    );
+  }
+}
+
+class _ChartCard extends StatelessWidget {
+  final Widget child;
+  const _ChartCard({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 18, 16, 10),
+        child: SizedBox(height: 180, child: child),
+      ),
+    );
+  }
+}
+
+class _SummaryGrid extends StatelessWidget {
+  final DhikrStats stats;
+  final AppLanguage lang;
+  const _SummaryGrid({required this.stats, required this.lang});
+
+  @override
+  Widget build(BuildContext context) {
+    final items = [
+      (
+        icon: Icons.auto_awesome_outlined,
+        label: S.t(lang, 'totalAllTime'),
+        value: '${stats.totalAllTime}',
+      ),
+      (
+        icon: Icons.local_fire_department_outlined,
+        label: S.t(lang, 'currentStreakLabel'),
+        value: '${stats.currentStreak} ${S.t(lang, 'daysUnit')}',
+      ),
+      (
+        icon: Icons.military_tech_outlined,
+        label: S.t(lang, 'longestStreakLabel'),
+        value: '${stats.longestStreak} ${S.t(lang, 'daysUnit')}',
+      ),
+      (
+        icon: Icons.event_available_outlined,
+        label: S.t(lang, 'activeDaysLabel'),
+        value: '${stats.activeDaysCount} ${S.t(lang, 'daysUnit')}',
+      ),
+    ];
+    return GridView.count(
+      crossAxisCount: 2,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 10,
+      crossAxisSpacing: 10,
+      childAspectRatio: 2.1,
+      children: [
+        for (final item in items)
+          _SummaryTile(icon: item.icon, label: item.label, value: item.value),
+      ],
+    );
+  }
+}
+
+class _SummaryTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+  const _SummaryTile({required this.icon, required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: AppTheme.gold.withAlpha(isDark ? 36 : 46),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: 18, color: isDark ? AppTheme.gold : AppTheme.navy),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    value,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WeekChangeBadge extends StatelessWidget {
+  final double? percent;
+  final AppLanguage lang;
+  const _WeekChangeBadge({required this.percent, required this.lang});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = percent;
+    if (p == null) return const SizedBox.shrink();
+    final rounded = p.abs().round();
+    final isUp = p > 0.5;
+    final isFlat = p.abs() <= 0.5;
+    final text = isFlat
+        ? S.t(lang, 'weekChangeFlat')
+        : S.t(lang, isUp ? 'weekChangeUp' : 'weekChangeDown', {'n': '$rounded'});
+    final color = isFlat
+        ? Theme.of(context).colorScheme.onSurfaceVariant
+        : (isUp ? Colors.green[700]! : Colors.redAccent);
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!isFlat)
+            Icon(isUp ? Icons.trending_up : Icons.trending_down, size: 16, color: color),
+          if (!isFlat) const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              text,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Bar chart for the last 7 days, labelled with localized weekday
+/// abbreviations under each bar.
+class _DailyBarChart extends StatelessWidget {
+  final List<int> values;
+  final AppLanguage lang;
+  const _DailyBarChart({required this.values, required this.lang});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final barColor = isDark ? AppTheme.gold : AppTheme.navy;
+    final maxVal = values.isEmpty ? 0 : values.reduce((a, b) => a > b ? a : b);
+    final maxY = maxVal == 0 ? 5.0 : maxVal * 1.25;
+    final now = DateTime.now();
+
+    return BarChart(
+      BarChartData(
+        maxY: maxY,
+        alignment: BarChartAlignment.spaceAround,
+        barTouchData: BarTouchData(
+          touchTooltipData: BarTouchTooltipData(
+            getTooltipItem: (group, groupIndex, rod, rodIndex) =>
+                BarTooltipItem('${rod.toY.round()}', const TextStyle(color: Colors.white)),
+          ),
+        ),
+        titlesData: FlTitlesData(
+          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 24,
+              getTitlesWidget: (value, meta) {
+                final i = value.toInt();
+                if (i < 0 || i >= values.length) return const SizedBox.shrink();
+                final date = now.subtract(Duration(days: values.length - 1 - i));
+                return Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    S.t(lang, 'wd_${date.weekday}'),
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+        borderData: FlBorderData(show: false),
+        gridData: const FlGridData(show: false),
+        barGroups: [
+          for (var i = 0; i < values.length; i++)
+            BarChartGroupData(
+              x: i,
+              barRods: [
+                BarChartRodData(
+                  toY: values[i].toDouble(),
+                  color: i == values.length - 1 ? AppTheme.gold : barColor,
+                  width: 18,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Bar chart for the last 6 months, labelled with localized month
+/// abbreviations under each bar.
+class _MonthlyBarChart extends StatelessWidget {
+  final List<int> values;
+  final AppLanguage lang;
+  const _MonthlyBarChart({required this.values, required this.lang});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final barColor = isDark ? AppTheme.gold : AppTheme.navy;
+    final maxVal = values.isEmpty ? 0 : values.reduce((a, b) => a > b ? a : b);
+    final maxY = maxVal == 0 ? 5.0 : maxVal * 1.25;
+    final now = DateTime.now();
+
+    return BarChart(
+      BarChartData(
+        maxY: maxY,
+        alignment: BarChartAlignment.spaceAround,
+        barTouchData: BarTouchData(
+          touchTooltipData: BarTouchTooltipData(
+            getTooltipItem: (group, groupIndex, rod, rodIndex) =>
+                BarTooltipItem('${rod.toY.round()}', const TextStyle(color: Colors.white)),
+          ),
+        ),
+        titlesData: FlTitlesData(
+          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 24,
+              getTitlesWidget: (value, meta) {
+                final i = value.toInt();
+                if (i < 0 || i >= values.length) return const SizedBox.shrink();
+                final monthsAgo = values.length - 1 - i;
+                final target = DateTime(now.year, now.month - monthsAgo, 1);
+                return Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    S.t(lang, 'mo_${target.month}'),
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+        borderData: FlBorderData(show: false),
+        gridData: const FlGridData(show: false),
+        barGroups: [
+          for (var i = 0; i < values.length; i++)
+            BarChartGroupData(
+              x: i,
+              barRods: [
+                BarChartRodData(
+                  toY: values[i].toDouble(),
+                  color: i == values.length - 1 ? AppTheme.gold : barColor,
+                  width: 18,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A plain bar chart with no per-bar date label — used for the weekly
+/// buckets, where "8 hafta önce … bu hafta" is already conveyed by the
+/// section title; the most recent (current) week's bar is highlighted gold.
+class _SimpleBarChart extends StatelessWidget {
+  final List<int> values;
+  const _SimpleBarChart({required this.values});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final barColor = isDark ? AppTheme.gold : AppTheme.navy;
+    final maxVal = values.isEmpty ? 0 : values.reduce((a, b) => a > b ? a : b);
+    final maxY = maxVal == 0 ? 5.0 : maxVal * 1.25;
+
+    return BarChart(
+      BarChartData(
+        maxY: maxY,
+        alignment: BarChartAlignment.spaceAround,
+        barTouchData: BarTouchData(
+          touchTooltipData: BarTouchTooltipData(
+            getTooltipItem: (group, groupIndex, rod, rodIndex) =>
+                BarTooltipItem('${rod.toY.round()}', const TextStyle(color: Colors.white)),
+          ),
+        ),
+        titlesData: const FlTitlesData(
+          topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        ),
+        borderData: FlBorderData(show: false),
+        gridData: const FlGridData(show: false),
+        barGroups: [
+          for (var i = 0; i < values.length; i++)
+            BarChartGroupData(
+              x: i,
+              barRods: [
+                BarChartRodData(
+                  toY: values[i].toDouble(),
+                  color: i == values.length - 1 ? AppTheme.gold : barColor,
+                  width: 20,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TopDhikrsCard extends StatelessWidget {
+  final List<MapEntry<String, int>> entries;
+  final AppLanguage lang;
+  const _TopDhikrsCard({required this.entries, required this.lang});
+
+  @override
+  Widget build(BuildContext context) {
+    if (entries.isEmpty) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            S.t(lang, 'noStatsYet'),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+          ),
+        ),
+      );
+    }
+    final maxVal = entries.first.value;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final barColor = isDark ? AppTheme.gold : AppTheme.navy;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Column(
+          children: [
+            for (final entry in entries)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: _TopDhikrRow(
+                  dhikr: builtInDhikrs.firstWhere((d) => d.id == entry.key),
+                  count: entry.value,
+                  fraction: maxVal == 0 ? 0 : entry.value / maxVal,
+                  color: barColor,
+                  lang: lang,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TopDhikrRow extends StatelessWidget {
+  final Dhikr dhikr;
+  final int count;
+  final double fraction;
+  final Color color;
+  final AppLanguage lang;
+
+  const _TopDhikrRow({
+    required this.dhikr,
+    required this.count,
+    required this.fraction,
+    required this.color,
+    required this.lang,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                ContentTranslations.dhikrTransliteration(dhikr, lang),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text('$count', style: Theme.of(context).textTheme.bodyMedium),
+          ],
+        ),
+        const SizedBox(height: 4),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: LinearProgressIndicator(
+            value: fraction.clamp(0, 1),
+            minHeight: 7,
+            backgroundColor: color.withAlpha(30),
+            valueColor: AlwaysStoppedAnimation(color),
+          ),
+        ),
+      ],
+    );
+  }
+}

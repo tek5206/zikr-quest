@@ -1,0 +1,65 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'providers.dart';
+
+/// Snapshot of everything the Statistics screen's charts and summary cards
+/// need, computed from the local Hive data. Re-read on every dhikr tap (see
+/// `CounterScreen._onTap`, which invalidates [dhikrStatsProvider]).
+class DhikrStats {
+  /// Totals for each of the last 7 days (all dhikrs combined), oldest
+  /// first — last element is today.
+  final List<int> daily;
+
+  /// Totals for each of the last 8 weeks (all dhikrs combined), oldest
+  /// first — last element is the 7 days ending today.
+  final List<int> weekly;
+
+  /// Totals for each of the last 6 calendar months (all dhikrs combined),
+  /// oldest first — last element is the current month to date.
+  final List<int> monthly;
+
+  /// The most-recited dhikrs (by all-time total), highest first.
+  final List<MapEntry<String, int>> topDhikrs;
+
+  /// Distinct calendar days (all time) with at least one dhikr recorded.
+  final int activeDaysCount;
+
+  final int totalAllTime;
+  final int currentStreak;
+  final int longestStreak;
+
+  /// Percentage change between the last 7 days and the 7 days before that
+  /// (e.g. 25.0 means a 25% increase); null when there is nothing to
+  /// compare against (previous week had zero activity).
+  final double? weekChangePercent;
+
+  const DhikrStats({
+    required this.daily,
+    required this.weekly,
+    required this.monthly,
+    required this.topDhikrs,
+    required this.activeDaysCount,
+    required this.totalAllTime,
+    required this.currentStreak,
+    required this.longestStreak,
+    required this.weekChangePercent,
+  });
+}
+
+final dhikrStatsProvider = Provider<DhikrStats>((ref) {
+  final repo = ref.watch(dhikrRepositoryProvider);
+  final thisWeek = repo.weekTotalAll;
+  final prevWeek = repo.previousWeekTotalAll;
+  final change = prevWeek == 0 ? null : ((thisWeek - prevWeek) / prevWeek) * 100;
+  return DhikrStats(
+    daily: repo.dailyTotalsSeries(days: 7),
+    weekly: repo.weeklyTotalsSeries(weeks: 8),
+    monthly: repo.monthlyTotalsSeries(months: 6),
+    topDhikrs: repo.topDhikrTotals(topN: 5),
+    activeDaysCount: repo.activeDaysCount,
+    totalAllTime: repo.totalAllTime,
+    currentStreak: repo.currentStreak,
+    longestStreak: repo.longestStreak,
+    weekChangePercent: change,
+  );
+});

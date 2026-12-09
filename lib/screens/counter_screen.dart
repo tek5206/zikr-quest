@@ -14,6 +14,7 @@ import '../state/favorites_provider.dart';
 import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
 import '../state/providers.dart';
+import '../state/stats_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/progress_ring.dart';
 
@@ -141,6 +142,8 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
     HapticFeedback.lightImpact();
     _bumpController.reverse().then((_) => _bumpController.forward());
     await notifier.tap();
+    // ignore: unused_result
+    ref.invalidate(dhikrStatsProvider);
     final newBadges = await checkAndAwardBadges(ref);
     if (newBadges.isNotEmpty && mounted) {
       for (final badge in newBadges) {

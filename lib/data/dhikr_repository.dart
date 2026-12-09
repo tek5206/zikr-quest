@@ -95,6 +95,17 @@ class DhikrRepository {
     return sum;
   }
 
+  /// Ondan önceki 7 günün (8-14 gün önce) toplamı — haftalık değişim
+  /// yüzdesini hesaplamak için kullanılır.
+  int get previousWeekTotalAll {
+    final now = DateTime.now();
+    var sum = 0;
+    for (var i = 7; i < 14; i++) {
+      sum += totalForAllOn(now.subtract(Duration(days: i)));
+    }
+    return sum;
+  }
+
   /// İçinde bulunulan takvim ayının bugüne kadarki toplamı.
   int get monthTotalAll {
     final now = DateTime.now();
@@ -103,6 +114,80 @@ class DhikrRepository {
       sum += totalForAllOn(DateTime(now.year, now.month, day));
     }
     return sum;
+  }
+
+  // ---- Analiz grafikleri için zaman serileri ----
+
+  /// Son [days] günün (bugün dahil) her biri için (tüm zikirler birleşik)
+  /// toplamı, en eskiden en yeniye sıralı (son eleman bugün).
+  List<int> dailyTotalsSeries({int days = 7}) {
+    final now = DateTime.now();
+    return [
+      for (var i = days - 1; i >= 0; i--) totalForAllOn(now.subtract(Duration(days: i))),
+    ];
+  }
+
+  /// Son [weeks] adet 7 günlük dilimin her birinin toplamı, en eskiden en
+  /// yeniye sıralı (son eleman, bugünle biten son 7 gün).
+  List<int> weeklyTotalsSeries({int weeks = 8}) {
+    final now = DateTime.now();
+    final result = <int>[];
+    for (var w = weeks - 1; w >= 0; w--) {
+      var sum = 0;
+      for (var d = 0; d < 7; d++) {
+        sum += totalForAllOn(now.subtract(Duration(days: w * 7 + d)));
+      }
+      result.add(sum);
+    }
+    return result;
+  }
+
+  static int _daysInMonth(int year, int month) {
+    final firstOfNextMonth =
+        (month == 12) ? DateTime(year + 1, 1, 1) : DateTime(year, month + 1, 1);
+    return firstOfNextMonth.subtract(const Duration(days: 1)).day;
+  }
+
+  /// Son [months] takvim ayının her birinin toplamı, en eskiden en yeniye
+  /// sıralı (son eleman içinde bulunulan ay, bugüne kadar). Geçmiş aylar
+  /// tam ay olarak, içinde bulunulan ay ise bugüne kadar sayılır.
+  List<int> monthlyTotalsSeries({int months = 6}) {
+    final now = DateTime.now();
+    final result = <int>[];
+    for (var m = months - 1; m >= 0; m--) {
+      final target = DateTime(now.year, now.month - m, 1);
+      final isCurrentMonth = target.year == now.year && target.month == now.month;
+      final lastDay = isCurrentMonth ? now.day : _daysInMonth(target.year, target.month);
+      var sum = 0;
+      for (var day = 1; day <= lastDay; day++) {
+        sum += totalForAllOn(DateTime(target.year, target.month, day));
+      }
+      result.add(sum);
+    }
+    return result;
+  }
+
+  /// En çok çekilen ilk [topN] zikir, toplam sayısına göre azalan sırada
+  /// (hiç çekilmemiş olanlar listeye girmez).
+  List<MapEntry<String, int>> topDhikrTotals({int topN = 5}) {
+    final entries = [
+      for (final d in builtInDhikrs) MapEntry(d.id, totalFor(d.id)),
+    ].where((e) => e.value > 0).toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return entries.take(topN).toList();
+  }
+
+  /// En az bir zikir çekilmiş olan farklı günlerin sayısı (tüm zaman).
+  int get activeDaysCount {
+    final activeDates = <String>{};
+    for (final key in dailyBox.keys) {
+      final k = key as String;
+      final idx = k.lastIndexOf('_');
+      if (idx == -1) continue;
+      final value = dailyBox.get(k, defaultValue: 0)!;
+      if (value > 0) activeDates.add(k.substring(idx + 1));
+    }
+    return activeDates.length;
   }
 
   // ---- Seri (streak) ----

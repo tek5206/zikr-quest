@@ -16,6 +16,7 @@ import 'favorites_screen.dart';
 import 'goals_screen.dart';
 import 'privacy_screen.dart';
 import 'profile_edit_screen.dart';
+import 'stats_screen.dart';
 
 /// The app's Settings hub: account, preferences, activity (goals, badges,
 /// favorites) and about/legal — one menu, each row opening its own screen.
@@ -149,6 +150,15 @@ class SettingsScreen extends ConsumerWidget {
             clipBehavior: Clip.antiAlias,
             child: Column(
               children: [
+                ListTile(
+                  leading: const Icon(Icons.bar_chart_outlined),
+                  title: Text(S.t(lang, 'statsTitle')),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const StatsScreen()),
+                  ),
+                ),
+                const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.flag_outlined),
                   title: Text(S.t(lang, 'myGoals')),
