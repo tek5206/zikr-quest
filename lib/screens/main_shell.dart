@@ -7,11 +7,11 @@ import '../theme/app_theme.dart';
 import 'duas_screen.dart';
 import 'home_screen.dart';
 import 'names_screen.dart';
-import 'profile_screen.dart';
+import 'settings_screen.dart';
 
 /// The app's root screen once signed in: a bottom navigation bar switching
-/// between the dhikr list (Home), the 99 Names of Allah, Duas, and the
-/// user's Profile tab.
+/// between the dhikr list (Home), the 99 Names of Allah, Duas, and
+/// Settings (account, preferences, goals, badges, favorites, about).
 class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key});
 
@@ -26,7 +26,7 @@ class _MainShellState extends ConsumerState<MainShell> {
     HomeScreen(),
     NamesScreen(),
     DuasScreen(),
-    ProfileScreen(),
+    SettingsScreen(),
   ];
 
   /// Tints a line-art PNG icon to match the gold nav bar: charcoal-navy,
@@ -69,9 +69,9 @@ class _MainShellState extends ConsumerState<MainShell> {
             label: S.t(lang, 'duasTab'),
           ),
           NavigationDestination(
-            icon: _navIcon('assets/icons/user.png', selected: false),
-            selectedIcon: _navIcon('assets/icons/user.png', selected: true),
-            label: S.t(lang, 'profileTab'),
+            icon: _navIcon('assets/icons/settings.png', selected: false),
+            selectedIcon: _navIcon('assets/icons/settings.png', selected: true),
+            label: S.t(lang, 'settingsTab'),
           ),
         ],
       ),

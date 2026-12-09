@@ -4,6 +4,7 @@ import '../data/firestore_repository.dart';
 import '../models/app_badge.dart';
 import '../models/divine_name.dart';
 import '../models/goal_targets.dart';
+import '../models/user_profile.dart';
 import 'auth_providers.dart';
 import 'providers.dart';
 
@@ -16,6 +17,24 @@ final firestoreRepositoryProvider = Provider<FirestoreRepository>((ref) {
 final currentUidProvider = Provider<String?>((ref) {
   final authState = ref.watch(authStateChangesProvider);
   return authState.asData?.value?.uid;
+});
+
+/// Kullanıcının düzenlenebilir profil bilgisi (şimdilik sadece görünen ad).
+/// Giriş yoksa Firebase Auth kullanıcısından (varsa) türetilir.
+final userProfileProvider = StreamProvider<UserProfile>((ref) {
+  final uid = ref.watch(currentUidProvider);
+  final authUser = ref.watch(authStateChangesProvider).asData?.value;
+  if (uid == null) {
+    return Stream.value(
+      UserProfile(displayName: authUser?.displayName, email: authUser?.email),
+    );
+  }
+  return ref.watch(firestoreRepositoryProvider).profileStream(uid).map(
+        (p) => UserProfile(
+          displayName: p.displayName ?? authUser?.displayName,
+          email: p.email ?? authUser?.email,
+        ),
+      );
 });
 
 /// Kullanıcının bulut üzerindeki hedefleri (giriş yoksa varsayılan hedefler).

@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/goal_targets.dart';
+import '../models/user_profile.dart';
 
 /// Kullanıcıya özel bulut verisi: hedefler + kazanılan rozetler.
 ///
@@ -34,6 +35,18 @@ class FirestoreRepository {
       'createdAt': FieldValue.serverTimestamp(),
       'targets': const GoalTargets().toMap(),
     });
+  }
+
+  /// The user's editable profile info (currently just their display name).
+  Stream<UserProfile> profileStream(String uid) {
+    return _userDoc(uid).snapshots().map((snap) => UserProfile.fromMap(snap.data()));
+  }
+
+  Future<void> updateProfile(String uid, {String? displayName}) {
+    return _userDoc(uid).set(
+      {if (displayName != null) 'displayName': displayName},
+      SetOptions(merge: true),
+    );
   }
 
   Stream<GoalTargets> targetsStream(String uid) {

@@ -8,7 +8,6 @@ import '../l10n/content_translations.dart';
 import '../l10n/strings.dart';
 import '../models/dhikr.dart';
 import '../models/dhikr_topic.dart';
-import '../state/auth_providers.dart';
 import '../state/locale_provider.dart';
 import '../state/providers.dart';
 import '../widgets/topic_filter_bar.dart';
@@ -71,11 +70,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: Center(
               child: Text('${streak.current}'),
             ),
-          ),
-          IconButton(
-            tooltip: S.t(lang, 'logout'),
-            icon: const Icon(Icons.logout),
-            onPressed: () => ref.read(authRepositoryProvider).signOut(),
           ),
         ],
       ),
