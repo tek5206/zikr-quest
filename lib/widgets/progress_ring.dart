@@ -21,7 +21,7 @@ class ProgressRing extends StatelessWidget {
     required this.progress,
     required this.count,
     required this.target,
-    this.size = 260,
+    this.size = 220,
     this.trackColorOverride,
     this.progressColorOverride,
     this.textColorOverride,
@@ -52,7 +52,7 @@ class ProgressRing extends StatelessWidget {
                 '$count',
                 style: Theme.of(context)
                     .textTheme
-                    .displayMedium
+                    .headlineLarge
                     ?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: textColor,
@@ -60,7 +60,7 @@ class ProgressRing extends StatelessWidget {
               ),
               Text(
                 '/ $target',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: textColor != null
                           ? textColor.withAlpha(191)
                           : scheme.onSurfaceVariant,

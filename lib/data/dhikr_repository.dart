@@ -165,4 +165,12 @@ class DhikrRepository {
   String? get languageCode => _metaBox.get('languageCode') as String?;
 
   Future<void> setLanguageCode(String code) => _metaBox.put('languageCode', code);
+
+  // ---- Görünüm (theme mode) ----
+
+  /// Persisted theme mode preference: 'system', 'light' or 'dark'.
+  /// Null means "not chosen yet" (app falls back to the device setting).
+  String? get themeModeCode => _metaBox.get('themeMode') as String?;
+
+  Future<void> setThemeModeCode(String code) => _metaBox.put('themeMode', code);
 }

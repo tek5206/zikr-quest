@@ -447,7 +447,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                                   children: [
                                     Text(
                                       _displayLabelFor(dhikr, lang),
-                                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                             color: AppTheme.charcoalNavy,
                                             fontWeight: FontWeight.w800,
                                           ),
@@ -488,7 +488,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                                 Flexible(
                                   child: Text(
                                     dhikr.arabic,
-                                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                                           color: AppTheme.charcoalNavy,
                                         ),
                                     textDirection: TextDirection.rtl,
@@ -511,7 +511,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                           Text(
                             ContentTranslations.dhikrMeaning(dhikr, lang),
                             textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                   color: AppTheme.charcoalNavy.withAlpha(220),
                                 ),
                           ),
@@ -582,7 +582,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Text(
                     _tapLabelFor(dhikr, lang),
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           color: AppTheme.gold,
                           fontWeight: FontWeight.w700,
                           shadows: const [

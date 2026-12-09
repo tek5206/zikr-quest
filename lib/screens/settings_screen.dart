@@ -8,6 +8,7 @@ import '../state/auth_providers.dart';
 import '../state/favorites_provider.dart';
 import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
+import '../state/theme_mode_provider.dart';
 import '../theme/app_theme.dart';
 import 'about_screen.dart';
 import 'badges_screen.dart';
@@ -53,6 +54,61 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
+  String _themeModeLabel(AppLanguage lang, ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.light:
+        return S.t(lang, 'themeLight');
+      case ThemeMode.dark:
+        return S.t(lang, 'themeDark');
+      case ThemeMode.system:
+        return S.t(lang, 'themeSystem');
+    }
+  }
+
+  IconData _themeModeIcon(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.light:
+        return Icons.light_mode_outlined;
+      case ThemeMode.dark:
+        return Icons.dark_mode_outlined;
+      case ThemeMode.system:
+        return Icons.brightness_auto_outlined;
+    }
+  }
+
+  Future<void> _showThemeModePicker(BuildContext context, WidgetRef ref, AppLanguage lang, ThemeMode current) async {
+    final selected = await showModalBottomSheet<ThemeMode>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(S.t(lang, 'darkMode'), style: Theme.of(ctx).textTheme.titleMedium),
+            ),
+            ...ThemeMode.values.map((m) {
+              final isSelected = m == current;
+              return ListTile(
+                leading: Icon(_themeModeIcon(m)),
+                title: Text(_themeModeLabel(lang, m)),
+                trailing: isSelected ? const Icon(Icons.check, color: AppTheme.navy) : null,
+                onTap: () => Navigator.of(ctx).pop(m),
+              );
+            }),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (selected != null) {
+      ref.read(appThemeModeProvider.notifier).setThemeMode(selected);
+    }
+  }
+
   Future<void> _confirmLogout(BuildContext context, WidgetRef ref, AppLanguage lang) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -79,6 +135,7 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lang = ref.watch(languageProvider);
+    final themeMode = ref.watch(appThemeModeProvider);
     final stats = ref.watch(badgeStatsProvider);
     final earnedAsync = ref.watch(earnedBadgesProvider);
     final earnedCount = earnedAsync.asData?.value.length ?? 0;
@@ -116,12 +173,24 @@ class SettingsScreen extends ConsumerWidget {
           _SectionLabel(S.t(lang, 'preferences')),
           Card(
             clipBehavior: Clip.antiAlias,
-            child: ListTile(
-              leading: const Icon(Icons.language),
-              title: Text(S.t(lang, 'language')),
-              subtitle: Text(lang.nativeName),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => _showLanguagePicker(context, ref, lang),
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.language),
+                  title: Text(S.t(lang, 'language')),
+                  subtitle: Text(lang.nativeName),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _showLanguagePicker(context, ref, lang),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(_themeModeIcon(themeMode)),
+                  title: Text(S.t(lang, 'darkMode')),
+                  subtitle: Text(_themeModeLabel(lang, themeMode)),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _showThemeModePicker(context, ref, lang, themeMode),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 20),

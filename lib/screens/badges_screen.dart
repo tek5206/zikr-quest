@@ -50,13 +50,13 @@ class _BadgeTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Opacity(
-      opacity: earned ? 1.0 : 0.4,
+      opacity: earned ? 1.0 : 0.45,
       child: Card(
-        color: earned ? AppTheme.gold.withAlpha(30) : null,
+        color: earned ? AppTheme.navy : null,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
           side: earned
-              ? const BorderSide(color: AppTheme.charcoalNavy, width: 1.4)
+              ? const BorderSide(color: AppTheme.gold, width: 1.4)
               : BorderSide.none,
         ),
         child: Padding(
@@ -80,6 +80,7 @@ class _BadgeTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       fontWeight: earned ? FontWeight.w800 : FontWeight.w500,
+                      color: earned ? Colors.white : null,
                     ),
               ),
               const SizedBox(height: 2),
@@ -88,7 +89,10 @@ class _BadgeTile extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(fontSize: 9),
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      fontSize: 9,
+                      color: earned ? Colors.white.withAlpha(210) : null,
+                    ),
               ),
             ],
           ),

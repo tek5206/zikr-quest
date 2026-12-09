@@ -56,7 +56,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final dhikrs = ref.watch(dhikrListProvider);
-    final streak = ref.watch(streakProvider);
     final repo = ref.watch(dhikrRepositoryProvider);
     final lang = ref.watch(languageProvider);
     final results = _filter(dhikrs, lang);
@@ -64,14 +63,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(S.t(lang, 'appTitle')),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Center(
-              child: Text('${streak.current}'),
-            ),
-          ),
-        ],
       ),
       body: Column(
         children: [
