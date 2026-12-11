@@ -32,10 +32,15 @@ class ProgressRing extends StatelessWidget {
     this.textColorOverride,
   });
 
-  /// Hedef, gerçek bir tesbihin boncuk sayısına yakınsa (11-45 arası) her
-  /// dokunuşta tam olarak bir boncuk yanar. Daha büyük/garip hedeflerde
-  /// (örn. 1000), 33 boncukluk halka orana göre dolar.
-  int get _beadCount => (target >= 11 && target <= 45) ? target : 33;
+  /// Hedef gerçek bir tesbihin boncuk sayısına yakınsa (3-99 arası) halka
+  /// tam olarak o kadar boncuktan oluşur — her dokunuşta tek boncuk yanar.
+  /// Çok büyük hedeflerde (ör. 300, 1000) 33 boncukluk klasik bir halka
+  /// kullanılır ve halka her turda (33 dokunuşta) sıfırlanıp yeniden
+  /// başlar — fiziksel bir tesbihi birden fazla kez çevirmek gibi. Hangi
+  /// durumda olursa olsun, boncuk ilerlemesi her zaman DOKUNUŞ SAYISINA
+  /// bağlıdır, hedefe oranına değil — böylece hiçbir dokunuş atlanmaz ya
+  /// da birikip birden fazla boncuğu birden yakmaz.
+  int get _beadCount => (target >= 3 && target <= 99) ? target : 33;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +57,8 @@ class ProgressRing extends StatelessWidget {
             height: size + size * 0.16,
             child: CustomPaint(
               painter: _TasbihPainter(
-                progress: progress,
+                count: count,
+                target: target,
                 beadCount: _beadCount,
                 frameColor: trackColorOverride ?? scheme.surfaceContainerHighest,
                 beadColor: _ProgressRingPalette.beadBase,
@@ -119,14 +125,16 @@ class _ProgressRingPalette {
 }
 
 class _TasbihPainter extends CustomPainter {
-  final double progress;
+  final int count;
+  final int target;
   final int beadCount;
   final Color frameColor;
   final Color beadColor;
   final Color litColor;
 
   _TasbihPainter({
-    required this.progress,
+    required this.count,
+    required this.target,
     required this.beadCount,
     required this.frameColor,
     required this.beadColor,
@@ -243,7 +251,16 @@ class _TasbihPainter extends CustomPainter {
 
     final topIndex = 0;
     final bottomIndex = (beadCount / 2).round() % beadCount;
-    final litCount = (progress.clamp(0.0, 1.0) * beadCount).round();
+    // Boncuk ilerlemesi doğrudan dokunuş sayısına bağlı (hedefe ORANINA
+    // değil): her dokunuş tam olarak bir boncuk yakar. Hedefe ulaşılınca
+    // halka tamamen dolu gösterilir; aksi halde beadCount'u aşan dokunuşlar
+    // halkayı turlayarak (mod) sıfırdan doldurur.
+    final reachedTarget = target > 0 && count >= target;
+    final litCount = beadCount == 0
+        ? 0
+        : reachedTarget
+            ? beadCount
+            : count % beadCount;
 
     // Önce alttaki ayraç boncuğun püskülünü (boncuktan önce, en altta kalsın
     // diye) hesaplamak için pozisyonunu bulup en sona çiziyoruz.
@@ -276,7 +293,8 @@ class _TasbihPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _TasbihPainter oldDelegate) =>
-      oldDelegate.progress != progress ||
+      oldDelegate.count != count ||
+      oldDelegate.target != target ||
       oldDelegate.beadCount != beadCount ||
       oldDelegate.frameColor != frameColor ||
       oldDelegate.beadColor != beadColor ||
