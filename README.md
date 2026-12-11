@@ -1,35 +1,68 @@
 # Zikr Quest
 
-Zikir çekerken oyunlaştırılmış, sayaçlı bir mobil uygulama (iOS + Android, Flutter).
+Zikir çekerken oyunlaştırılmış, sayaçlı bir mobil uygulama (iOS + Android,
+Flutter). Hesap girişi, bulut senkronu, 99 Esma, dualar, hedefler ve
+rozetlerle genişletilmiş hâli — artık tek ekranlık bir sayaç değil.
 
-## Mevcut Durum (v0.1 — çekirdek iskelet)
+## Özellikler
 
-- [x] Proje yapısı, state yönetimi (Riverpod), yerel veri katmanı (Hive)
-- [x] Zikir seçim ekranı (`HomeScreen`)
-- [x] Sayaç ekranı (`CounterScreen`) — dokunma, hedef seçimi, ilerleme çemberi
-- [x] Basit tamamlanma geri bildirimi (haptik + bottom sheet)
-- [x] Günlük seri (streak) takibi
-- [ ] Lottie animasyonu + özel sesler (bkz. görev listesi)
-- [ ] Rozetler ve bildirimler
-- [ ] UI/UX polish (son aşama)
+- **Zikirler** (`HomeScreen` → `CounterScreen`) — 44 yerleşik zikir
+  (`lib/models/dhikr.dart`), arama ve "ne için?" konu filtresiyle; sayaç
+  ekranında dokunarak sayma, hedef seçimi, ilerleme çemberi ve
+  tamamlanınca haptik geri bildirim.
+- **Esma-ül Hüsna (99 Esma)** (`NamesScreen`) — Allah'ın 99 ismi, her
+  birinin klasik **ebced (abjad)** değeri o ismin çekim hedefi olarak
+  kullanılıyor; arama, konu filtresi ve anlam/açıklamayı seslendiren
+  text-to-speech (`flutter_tts`).
+- **Dualar** (`DuasScreen` → `DuaCategoryScreen`) — 14 tematik kategori
+  (güven, af, korunma, şükür, sağlık, rızık, aile, sıkıntı, başarı,
+  hidayet, huzur, ahiret, Allah sevgisi, Rabbena duaları) ve 13 peygamberin
+  (Âdem'den İsa'ya) duaları, tek bir "Peygamberlerin Duaları" kartı altında
+  toplanmış ayrı bir alt sayfada (`ProphetsDuasScreen`). Her dua Arapça
+  metin, okunuş, anlam ve kaynağıyla birlikte, sesli okuma destekli.
+- **Favoriler** (`FavoritesScreen`) — zikir, Esma ve dua favorileri tek
+  listede.
+- **Hedefler** (`GoalsScreen`) — günlük/haftalık/aylık zikir hedefleri,
+  Firestore'a senkronize (`lib/models/goal_targets.dart`).
+- **Rozetler** (`BadgesScreen`) — 9 rozet: toplam 100/1.000/10.000 zikir,
+  7/30 günlük seri, günlük/haftalık/aylık hedefi tamamlama ve 99 Esma'nın
+  tamamını ebced değerine ulaştırma (`lib/models/app_badge.dart`);
+  kazanılan rozetler Firestore'a yazılıyor.
+- **İstatistikler** (`StatsScreen`) — `fl_chart` ile günlük/haftalık/aylık
+  çubuk grafikler, güncel/en uzun seri, aktif gün sayısı ve en çok çekilen
+  zikirlerin sıralaması.
+- **Hesap & bulut senkronu** — Firebase Auth ile e-posta/şifre, Google ve
+  Apple ile giriş (`lib/auth/auth_repository.dart`); giriş yapılmadan uygulama
+  kullanılamıyor (`AuthGate`). Hedefler, rozetler ve profil (görünen ad)
+  Firestore'da `users/{uid}` altında tutuluyor, erişim `firestore.rules` ile
+  sadece ilgili kullanıcıya kısıtlanmış.
+- **Ayarlar** — dil seçimi, açık/koyu tema anahtarı, profil düzenleme
+  (`ProfileEditScreen`), gizlilik notu (`PrivacyScreen`), hakkında
+  (`AboutScreen`) ve çıkış yapma.
+- **6 dil**: İngilizce, Türkçe, Arapça, İspanyolca, Bengalce, Hintçe
+  (`lib/l10n/app_language.dart`); Arapça seçildiğinde arayüz otomatik RTL'e
+  geçiyor. Zikir/Esma'nın Arapça yazısı dil seçiminden etkilenmiyor, sadece
+  arayüz metni ve (çevrilmişse) anlam/açıklama değişiyor.
+- Yerel veri tamamen offline (Hive); internet sadece giriş ve
+  hedef/rozet/profil senkronu için gerekli.
 
-Detaylı teknoloji seçimi ve 12 haftalık yol haritası için proje planı dokümanına bakın.
+## Mevcut eksikler / bilinmesi gerekenler
 
-## Önemli not — platform klasörleri (android/, ios/)
-
-Bu repo şu an sadece **Dart kaynak kodunu** (`lib/`, `pubspec.yaml`) içeriyor.
-`android/` ve `ios/` klasörleri bilerek dahil edilmedi, çünkü bunlar
-`flutter create` komutu tarafından otomatik üretilir ve genelde elle
-düzenlenmez. Projeyi ilk kez çalıştırmadan önce, bu klasörü klonladıktan
-sonra **bir kere** şunu çalıştırman yeterli:
-
-```bash
-flutter create . --org com.enes.zikrquest
-flutter pub get
-```
-
-Bu komut `lib/` ve `pubspec.yaml` dosyalarına dokunmaz, sadece eksik olan
-`android/`, `ios/` (ve istersen `macos/`, `web/`) klasörlerini oluşturur.
+- **Ses efekti + titreşim ayarları fiilen pasif**: `DhikrRepository` içinde
+  `soundEnabled`/`hapticEnabled` alanları ve `audioplayers`/`vibration`
+  paketleri tanımlı, ama ayarlar ekranında bu ayarlara dair bir anahtar yok
+  ve sayaç ekranı sadece Flutter'ın yerleşik `HapticFeedback`'ini
+  (koşulsuz) kullanıyor — `audioplayers`, `vibration` ve
+  `flutter_local_notifications` paketleri şu an `lib/` içinde hiçbir yerde
+  kullanılmıyor (bildirim/hatırlatma özelliği henüz yok).
+- **Lottie animasyonu tamamen kaldırıldı** — sayaç ekranı artık her zikre
+  özel düz bir gradient arka plan kullanıyor; `lottie` paketi ve
+  `assets/lottie/` klasörü repoda duruyor ama kullanılmıyor.
+- **Tema sadece açık/koyu** — `ThemeMode.system` enum'da var ama ayarlar
+  ekranında yalnızca açık/koyu arasında geçiş yapan tek bir anahtar var.
+- `test/widget_test.dart` hâlâ `flutter create` şablonundan kalma varsayılan
+  sayaç testi; bu uygulamayı (`ZikrQuestApp`) test etmiyor ve çalışmaz
+  durumda (olmayan bir `material_ui` paketini ve `MyApp`'i import ediyor).
 
 ## Geliştirme
 
@@ -38,12 +71,38 @@ flutter pub get
 flutter run
 ```
 
+`android/`, `ios/`, `macos/`, `web/`, `windows/`, `linux/` platform
+klasörleri ve Firebase yapılandırma dosyaları (`google-services.json`,
+`GoogleService-Info.plist`, `lib/firebase_options.dart`, `firebase.json`,
+`firestore.rules`) depoya dahil — ayrıca `flutter create` çalıştırmaya
+gerek yok.
+
 ## Mimari
 
-- **State**: Riverpod (`lib/state/providers.dart`)
-- **Kalıcılık**: Hive, 3 kutu — `zq_progress` (toplam sayaçlar), `zq_daily`
-  (günlük sayaçlar), `zq_meta` (seri ve ayarlar) — `lib/data/dhikr_repository.dart`
-- **Zikir kataloğu**: sabit liste, `lib/models/dhikr.dart` — yeni zikir eklemek
-  için tek satır yeterli
-- **Ekranlar**: `lib/screens/`
-- **Paylaşılan widget'lar**: `lib/widgets/`
+- **State**: Riverpod — `lib/state/providers.dart` (zikir deposu),
+  `auth_providers.dart` (giriş durumu), `profile_providers.dart`
+  (hedefler/rozetler/profil), `stats_providers.dart`, `favorites_provider.dart`,
+  `locale_provider.dart`, `theme_mode_provider.dart`.
+- **Yerel kalıcılık**: Hive, 3 kutu — `zq_progress` (zikir başına toplam
+  sayaç), `zq_daily` (gün bazlı sayaç), `zq_meta` (seri, ayarlar, favoriler,
+  dil, tema) — `lib/data/dhikr_repository.dart`.
+- **Bulut senkronu**: Firestore, `lib/data/firestore_repository.dart` —
+  `users/{uid}` (e-posta, görünen ad, hedefler) ve
+  `users/{uid}/badges/{badgeId}` (kazanılan rozetler); erişim kuralları
+  `firestore.rules` içinde.
+- **Kimlik doğrulama**: `lib/auth/auth_repository.dart` — e-posta/şifre,
+  Google, Apple (Firebase Auth üzerinden); giriş akışı `AuthGate` ile
+  `MainShell`/`LoginScreen` arasında geçiş yapıyor.
+- **Lokalizasyon**: Flutter'ın `.arb` tabanlı i18n'i değil, kendi sözlük
+  sistemi — arayüz metinleri için `lib/l10n/strings.dart` (`S.t`), içerik
+  çevirileri için `content_translations.dart` (zikir/Esma), `dua_translations.dart`
+  ve `badge_translations.dart`; desteklenen diller `app_language.dart`.
+- **Zikir/Esma/Dua kataloğu**: sabit listeler — `lib/models/dhikr.dart` (44
+  zikir), `lib/models/divine_name.dart` (99 Esma + ebced değerleri),
+  `lib/models/dua.dart` (27 dua kategorisi); konu etiketleri
+  `lib/data/dhikr_topics.dart`.
+- **Ekranlar**: `lib/screens/` — kök gezinme `main_shell.dart` (Zikirler /
+  99 Esma / Dualar / Ayarlar sekmeleri), giriş akışı `screens/auth/`.
+- **Paylaşılan widget'lar**: `lib/widgets/` (ilerleme çemberi, konu
+  filtre çubuğu, konu etiket çipleri).
+- **Tema**: `lib/theme/app_theme.dart`.
