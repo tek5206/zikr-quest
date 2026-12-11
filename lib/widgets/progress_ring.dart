@@ -254,9 +254,12 @@ class _TasbihPainter extends CustomPainter {
       final angle = -pi / 2 + i * (2 * pi / beadCount);
       final beadCenter = center + Offset(cos(angle), sin(angle)) * ringRadius;
       final isMarker = i == topIndex || i == bottomIndex;
-      final isLit = i < litCount || isMarker;
+      // Marker boncuklar sadece boyutça büyük — rengi diğer boncuklar gibi
+      // gerçek ilerlemeye göre belirleniyor, yoksa "zaten altın" oldukları
+      // için ilk dokunuşlar görünmez, ilerleme atlıyormuş gibi hissettirir.
+      final isLit = i < litCount;
       final r = isMarker ? beadRadius * 1.32 : beadRadius;
-      final color = isMarker || isLit ? litColor : beadColor;
+      final color = isLit ? litColor : beadColor;
 
       _paintBead(canvas, beadCenter, r, color);
 
