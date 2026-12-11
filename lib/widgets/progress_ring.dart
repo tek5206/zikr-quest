@@ -267,7 +267,7 @@ class _TasbihPainter extends CustomPainter {
     // 100 ise 100'de tam bir çember olur. Rengi ilerledikçe kırmızıdan
     // yeşile geçer.
     final realProgress = target > 0 ? (count / target).clamp(0.0, 1.0) : 0.0;
-    final arcRadius = innerFrameRadius * 0.62;
+    final arcRadius = innerFrameRadius * 0.8;
     canvas.drawCircle(
       center,
       arcRadius,
