@@ -3,11 +3,14 @@ import 'package:flutter/material.dart';
 
 /// Tesbih (prayer-beads) temalı ilerleme göstergesi.
 ///
-/// Klasik bir 33'lük tesbih gibi çizilir: dış ince çerçeve, bir halka dolusu
-/// cam/taş görünümlü boncuk, üstte "imam" boncuğu, altta püsküllü ayraç
-/// boncuğu ve ortada büyük sayaç. İlerledikçe boncuklar sırayla (üstten
-/// saat yönünde) sönükten altın renge döner — gerçek bir tesbihte parmakla
-/// kaydırılan boncuklar gibi.
+/// Klasik bir 33'lük tesbih gibi çizilir: dış ince çerçeve, HER ZAMAN sabit
+/// 33 boncuktan oluşan bir halka (hedef ne olursa olsun — 10, 33, 100, 1000
+/// fark etmez), üstte "imam" boncuğu, altta püsküllü ayraç boncuğu ve
+/// ortada büyük sayaç. Boncuklar dokunuş sayısına göre tek tek yanar, 33'te
+/// bir tur tamamlayıp baştan başlar (gerçek bir tesbihi birden fazla kez
+/// çevirmek gibi). Boncukların içinde, gerçek hedefe (count/target) göre
+/// dolan ayrı bir altın ilerleme yayı bulunur — 10 hedefte 10'da, 100
+/// hedefte 100'de tam dolar.
 class ProgressRing extends StatelessWidget {
   final double progress; // 0..1
   final int count;
@@ -32,15 +35,10 @@ class ProgressRing extends StatelessWidget {
     this.textColorOverride,
   });
 
-  /// Hedef gerçek bir tesbihin boncuk sayısına yakınsa (3-99 arası) halka
-  /// tam olarak o kadar boncuktan oluşur — her dokunuşta tek boncuk yanar.
-  /// Çok büyük hedeflerde (ör. 300, 1000) 33 boncukluk klasik bir halka
-  /// kullanılır ve halka her turda (33 dokunuşta) sıfırlanıp yeniden
-  /// başlar — fiziksel bir tesbihi birden fazla kez çevirmek gibi. Hangi
-  /// durumda olursa olsun, boncuk ilerlemesi her zaman DOKUNUŞ SAYISINA
-  /// bağlıdır, hedefe oranına değil — böylece hiçbir dokunuş atlanmaz ya
-  /// da birikip birden fazla boncuğu birden yakmaz.
-  int get _beadCount => (target >= 3 && target <= 99) ? target : 33;
+  /// Boncuk sayısı her zaman sabit — klasik 33'lük tesbih. Hedef (10, 33,
+  /// 99, 100, 1000 ...) bunu hiç etkilemez; gerçek hedef ilerlemesi ayrı
+  /// bir yayla ([_TasbihPainter] içindeki altın ark) gösterilir.
+  static const _beadCount = 33;
 
   @override
   Widget build(BuildContext context) {
@@ -238,29 +236,46 @@ class _TasbihPainter extends CustomPainter {
 
     final beadRadius = ringSize * 0.044;
     final ringRadius = outerRadius - beadRadius - ringSize * 0.012;
+    final innerRadius = ringRadius - beadRadius - ringSize * 0.018;
 
-    // İç ince çerçeve, boncukların hemen içinde.
+    // İç ince çerçeve (boncukların hemen içinde) — gerçek ilerleme yayının
+    // arkasındaki soluk "iz".
     canvas.drawCircle(
       center,
-      ringRadius - beadRadius - ringSize * 0.018,
+      innerRadius,
       Paint()
         ..color = frameColor.withAlpha(46)
         ..style = PaintingStyle.stroke
         ..strokeWidth = max(1.0, ringSize * 0.003),
     );
 
+    // Gerçek hedef ilerlemesi (count/target) — boncuklardan tamamen
+    // bağımsız, saat 12'den başlayıp saat yönünde dolan altın bir yay.
+    // Hedef 10 ise 10'da, 100 ise 100'de tam bir çember olur.
+    final realProgress = target > 0 ? (count / target).clamp(0.0, 1.0) : 0.0;
+    if (realProgress > 0) {
+      final arcRect = Rect.fromCircle(center: center, radius: innerRadius);
+      canvas.drawArc(
+        arcRect,
+        -pi / 2,
+        2 * pi * realProgress,
+        false,
+        Paint()
+          ..color = litColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = max(2.0, ringSize * 0.014)
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+
     final topIndex = 0;
     final bottomIndex = (beadCount / 2).round() % beadCount;
-    // Boncuk ilerlemesi doğrudan dokunuş sayısına bağlı (hedefe ORANINA
-    // değil): her dokunuş tam olarak bir boncuk yakar. Hedefe ulaşılınca
-    // halka tamamen dolu gösterilir; aksi halde beadCount'u aşan dokunuşlar
-    // halkayı turlayarak (mod) sıfırdan doldurur.
-    final reachedTarget = target > 0 && count >= target;
-    final litCount = beadCount == 0
-        ? 0
-        : reachedTarget
-            ? beadCount
-            : count % beadCount;
+    // Boncuklar HER ZAMAN sabit 33'lük bir halka — hedeften tamamen
+    // bağımsız. Dokunuş sayısına göre tek tek yanar, 33'te bir tur
+    // tamamlayıp (mod) baştan başlar; gerçek tamamlanma yukarıdaki altın
+    // yayla gösterilir, bu yüzden boncuklar hiçbir zaman "zorla" tam dolu
+    // gösterilmez.
+    final litCount = count % beadCount;
 
     // Önce alttaki ayraç boncuğun püskülünü (boncuktan önce, en altta kalsın
     // diye) hesaplamak için pozisyonunu bulup en sona çiziyoruz.
