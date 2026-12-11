@@ -141,6 +141,18 @@ class _TasbihPainter extends CustomPainter {
 
   static Color _mix(Color a, Color b, double t) => Color.lerp(a, b, t)!;
 
+  /// Hedefe ilerleme yayının rengi: başlangıçta kırmızı, ortada altın/amber,
+  /// tamamlanmaya yaklaştıkça yeşile döner.
+  static Color _progressArcColor(double t) {
+    const red = Color(0xFFE5484D);
+    const amber = Color(0xFFF2B705);
+    const green = Color(0xFF30A46C);
+    if (t <= 0.5) {
+      return Color.lerp(red, amber, t / 0.5)!;
+    }
+    return Color.lerp(amber, green, (t - 0.5) / 0.5)!;
+  }
+
   void _paintBead(Canvas canvas, Offset center, double radius, Color base) {
     final light = _mix(base, Colors.white, 0.45);
     final dark = _mix(base, Colors.black, 0.35);
@@ -236,13 +248,13 @@ class _TasbihPainter extends CustomPainter {
 
     final beadRadius = ringSize * 0.044;
     final ringRadius = outerRadius - beadRadius - ringSize * 0.012;
-    final innerRadius = ringRadius - beadRadius - ringSize * 0.018;
+    final innerFrameRadius = ringRadius - beadRadius - ringSize * 0.018;
 
-    // İç ince çerçeve (boncukların hemen içinde) — gerçek ilerleme yayının
-    // arkasındaki soluk "iz".
+    // İç ince çerçeve (boncukların hemen içinde) — sadece boncuklara eşlik
+    // eden soluk bir iz, ilerleme yayıyla ilgisi yok.
     canvas.drawCircle(
       center,
-      innerRadius,
+      innerFrameRadius,
       Paint()
         ..color = frameColor.withAlpha(46)
         ..style = PaintingStyle.stroke
@@ -250,18 +262,29 @@ class _TasbihPainter extends CustomPainter {
     );
 
     // Gerçek hedef ilerlemesi (count/target) — boncuklardan tamamen
-    // bağımsız, saat 12'den başlayıp saat yönünde dolan altın bir yay.
-    // Hedef 10 ise 10'da, 100 ise 100'de tam bir çember olur.
+    // bağımsız, merkeze daha yakın (boncukların hemen dibinde değil),
+    // saat 12'den başlayıp saat yönünde dolan bir yay. Hedef 10 ise 10'da,
+    // 100 ise 100'de tam bir çember olur. Rengi ilerledikçe kırmızıdan
+    // yeşile geçer.
     final realProgress = target > 0 ? (count / target).clamp(0.0, 1.0) : 0.0;
+    final arcRadius = innerFrameRadius * 0.62;
+    canvas.drawCircle(
+      center,
+      arcRadius,
+      Paint()
+        ..color = frameColor.withAlpha(30)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = max(1.0, ringSize * 0.003),
+    );
     if (realProgress > 0) {
-      final arcRect = Rect.fromCircle(center: center, radius: innerRadius);
+      final arcRect = Rect.fromCircle(center: center, radius: arcRadius);
       canvas.drawArc(
         arcRect,
         -pi / 2,
         2 * pi * realProgress,
         false,
         Paint()
-          ..color = litColor
+          ..color = _progressArcColor(realProgress)
           ..style = PaintingStyle.stroke
           ..strokeWidth = max(2.0, ringSize * 0.014)
           ..strokeCap = StrokeCap.round,
