@@ -279,7 +279,7 @@ class S {
     },
     'tapToContinue': {
       'en': 'Tap to continue',
-      'tr': 'Devam etmek için dokun',
+      'tr': 'Halkaya dokun',
       'ar': 'اضغط للمتابعة',
       'es': 'Toca para continuar',
       'bn': 'চালিয়ে যেতে ট্যাপ করুন',
