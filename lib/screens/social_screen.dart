@@ -157,6 +157,7 @@ class _LeaderboardRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final medal = _medalColor();
+    final scheme = Theme.of(context).colorScheme;
     final name = (entry.displayName?.trim().isNotEmpty ?? false)
         ? entry.displayName!.trim()
         : S.t(lang, 'guest');
@@ -202,7 +203,7 @@ class _LeaderboardRow extends StatelessWidget {
               isYou ? S.t(lang, 'you') : name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w600),
+              style: TextStyle(fontWeight: FontWeight.w600, color: scheme.onSurface),
             ),
           ),
           Column(
@@ -210,7 +211,7 @@ class _LeaderboardRow extends StatelessWidget {
             children: [
               Text(
                 '${entry.weekTotal}',
-                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: scheme.onSurface),
               ),
               if (entry.currentStreak > 0)
                 Row(
@@ -218,7 +219,13 @@ class _LeaderboardRow extends StatelessWidget {
                   children: [
                     const Icon(Icons.local_fire_department, size: 12, color: Colors.deepOrange),
                     const SizedBox(width: 2),
-                    Text('${entry.currentStreak}', style: Theme.of(context).textTheme.labelSmall),
+                    Text(
+                      '${entry.currentStreak}',
+                      style: Theme.of(context)
+                          .textTheme
+                          .labelSmall
+                          ?.copyWith(color: scheme.onSurfaceVariant),
+                    ),
                   ],
                 ),
             ],
@@ -339,7 +346,7 @@ class _FriendsTabState extends ConsumerState<_FriendsTab> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(S.t(lang, 'yourFriendCode'),
-                  style: const TextStyle(fontWeight: FontWeight.w700)),
+                  style: TextStyle(fontWeight: FontWeight.w700, color: scheme.onSurface)),
               const SizedBox(height: 4),
               Text(
                 S.t(lang, 'yourFriendCodeSubtitle'),
@@ -357,7 +364,10 @@ class _FriendsTabState extends ConsumerState<_FriendsTab> {
                     Expanded(
                       child: SelectableText(
                         myUid,
-                        style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
+                        style: TextStyle(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                          color: scheme.onSurface,
+                        ),
                       ),
                     ),
                     IconButton(
@@ -384,7 +394,8 @@ class _FriendsTabState extends ConsumerState<_FriendsTab> {
           ),
         ),
         const SizedBox(height: 20),
-        Text(S.t(lang, 'addFriendsTab'), style: const TextStyle(fontWeight: FontWeight.w700)),
+        Text(S.t(lang, 'addFriendsTab'),
+            style: TextStyle(fontWeight: FontWeight.w700, color: scheme.onSurface)),
         const SizedBox(height: 10),
         Row(
           children: [
@@ -426,6 +437,7 @@ class _FriendsTabState extends ConsumerState<_FriendsTab> {
                 (_preview!.displayName?.trim().isNotEmpty ?? false)
                     ? _preview!.displayName!.trim()
                     : S.t(lang, 'guest'),
+                style: TextStyle(color: scheme.onSurface),
               ),
               trailing: FilledButton(
                 onPressed: () => _confirmAdd(myUid, lang),
@@ -436,7 +448,8 @@ class _FriendsTabState extends ConsumerState<_FriendsTab> {
         ],
         const SizedBox(height: 24),
         if (friends.isNotEmpty) ...[
-          Text(S.t(lang, 'friendsTab'), style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text(S.t(lang, 'friendsTab'),
+              style: TextStyle(fontWeight: FontWeight.w700, color: scheme.onSurface)),
           const SizedBox(height: 10),
           ...friends.map(
             (friend) => Card(
@@ -458,8 +471,12 @@ class _FriendsTabState extends ConsumerState<_FriendsTab> {
                   (friend.displayName?.trim().isNotEmpty ?? false)
                       ? friend.displayName!.trim()
                       : S.t(lang, 'guest'),
+                  style: TextStyle(color: scheme.onSurface),
                 ),
-                subtitle: Text('${friend.weekTotal} • 🔥 ${friend.currentStreak}'),
+                subtitle: Text(
+                  '${friend.weekTotal} • 🔥 ${friend.currentStreak}',
+                  style: TextStyle(color: scheme.onSurfaceVariant),
+                ),
                 trailing: IconButton(
                   icon: Icon(Icons.person_remove_outlined, color: scheme.error),
                   onPressed: () => _removeFriend(myUid, friend, lang),
