@@ -46,6 +46,13 @@ rozetlerle genişletilmiş hâli — artık tek ekranlık bir sayaç değil.
   kısıtlanmış. **Not:** Firebase konsolunda Authentication →
   Sign-in method altında **Anonymous** sağlayıcısının etkinleştirilmiş
   olması gerekiyor, yoksa `ensureSignedIn()` hata verir.
+- **Hatırlatmalar** (`RemindersScreen`) — kullanıcı istediği kadar saat
+  ekleyip silebiliyor; her saat için ayrı, günlük tekrarlanan yerel bir
+  bildirim kuruluyor (`NotificationService`, `flutter_local_notifications`
+  + `timezone`/`flutter_timezone`). Saatler Hive'da (`zq_meta`) tutuluyor,
+  uygulama her açılışta (telefon yeniden başlatıldıktan sonra dahil)
+  bunları yeniden kuruyor; `inexactAllowWhileIdle` kullanıldığı için
+  Android'in "tam alarm" iznine ihtiyaç yok.
 - **Ayarlar** — dil seçimi, açık/koyu tema anahtarı, profil düzenleme
   (`ProfileEditScreen`), gizlilik notu (`PrivacyScreen`), hakkında
   (`AboutScreen`); misafir kullanıcıya "Hesap oluştur" satırı, gerçek
@@ -63,9 +70,7 @@ rozetlerle genişletilmiş hâli — artık tek ekranlık bir sayaç değil.
   `soundEnabled`/`hapticEnabled` alanları ve `audioplayers`/`vibration`
   paketleri tanımlı, ama ayarlar ekranında bu ayarlara dair bir anahtar yok
   ve sayaç ekranı sadece Flutter'ın yerleşik `HapticFeedback`'ini
-  (koşulsuz) kullanıyor — `audioplayers`, `vibration` ve
-  `flutter_local_notifications` paketleri şu an `lib/` içinde hiçbir yerde
-  kullanılmıyor (bildirim/hatırlatma özelliği henüz yok).
+  (koşulsuz) kullanıyor — bu iki paket hâlâ bağlanmadı.
 - **Lottie animasyonu tamamen kaldırıldı** — sayaç ekranı artık her zikre
   özel düz bir gradient arka plan kullanıyor; `lottie` paketi ve
   `assets/lottie/` klasörü repoda duruyor ama kullanılmıyor.
