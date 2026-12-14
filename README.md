@@ -28,6 +28,13 @@ rozetlerle genişletilmiş hâli — artık tek ekranlık bir sayaç değil.
   7/30 günlük seri, günlük/haftalık/aylık hedefi tamamlama ve 99 Esma'nın
   tamamını ebced değerine ulaştırma (`lib/models/app_badge.dart`);
   kazanılan rozetler Firestore'a yazılıyor.
+- **Paylaşılabilir başarı kartı** — bir rozet kazanıldığında (snackbar'daki
+  "Paylaş" aksiyonu ya da rozetler ızgarasından kazanılmış bir rozete
+  dokunarak her zaman) veya bir zikir hedefi tamamlandığında, markalı,
+  görsel bir "başarı kartı" (`AchievementShareCard`) önizlemesi açılıyor;
+  "Paylaş" butonu bunu yüksek çözünürlüklü bir PNG'ye çevirip (`RepaintBoundary
+  .toImage`) native paylaşım sayfasına (`share_plus`) gönderiyor —
+  WhatsApp/Instagram/vs. üzerinden organik büyüme için.
 - **İstatistikler** (`StatsScreen`) — `fl_chart` ile günlük/haftalık/aylık
   çubuk grafikler, güncel/en uzun seri, aktif gün sayısı ve en çok çekilen
   zikirlerin sıralaması.

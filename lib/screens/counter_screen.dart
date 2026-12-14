@@ -18,6 +18,8 @@ import '../state/providers.dart';
 import '../state/sound_haptic_providers.dart';
 import '../state/stats_providers.dart';
 import '../theme/app_theme.dart';
+import '../widgets/achievement_share_card.dart';
+import '../widgets/achievement_share_sheet.dart';
 import '../widgets/progress_ring.dart';
 
 /// Background gradient shown behind the counter — the same brand navy
@@ -160,7 +162,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 3),
+        duration: const Duration(seconds: 4),
         content: Row(
           children: [
             Image.asset(
@@ -179,7 +181,66 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
             ),
           ],
         ),
+        action: SnackBarAction(
+          label: S.t(lang, 'share'),
+          onPressed: () => _shareBadge(badge),
+        ),
       ),
+    );
+  }
+
+  /// Opens the shareable "başarı kartı" (achievement card) for a badge —
+  /// reachable both right when it's earned (Share action on the snackbar)
+  /// and later from the Badges grid.
+  Future<void> _shareBadge(AppBadge badge) async {
+    final lang = ref.read(languageProvider);
+    final stats = ref.read(badgeStatsProvider);
+    if (!mounted) return;
+    await showAchievementShareSheet(
+      context,
+      card: AchievementShareCard(
+        kicker: S.t(lang, 'badgeEarnedKicker'),
+        headline: BadgeTranslations.title(badge, lang),
+        subtitle: BadgeTranslations.description(badge, lang),
+        statLine: S.t(lang, 'shareStatsLine', {
+          'streak': '${stats.currentStreak}',
+          'total': '${stats.totalAllTime}',
+        }),
+        icon: Image.asset(
+          badge.iconAsset,
+          width: 64,
+          height: 64,
+          color: AppTheme.gold,
+          colorBlendMode: BlendMode.srcIn,
+        ),
+      ),
+      shareLabel: S.t(lang, 'share'),
+      closeLabel: S.t(lang, 'close'),
+      shareText: S.t(lang, 'shareBadgeText', {'title': BadgeTranslations.title(badge, lang)}),
+    );
+  }
+
+  /// Opens the shareable achievement card for a just-completed dhikr target.
+  Future<void> _shareGoalCompletion(CounterState state) async {
+    final lang = ref.read(languageProvider);
+    final stats = ref.read(badgeStatsProvider);
+    final name = ContentTranslations.dhikrTransliteration(state.dhikr, lang);
+    if (!mounted) return;
+    await showAchievementShareSheet(
+      context,
+      card: AchievementShareCard(
+        kicker: S.t(lang, 'goalCompletedKicker'),
+        headline: name,
+        subtitle: S.t(lang, 'recitedTimes', {'name': name, 'target': '${state.target}'}),
+        statLine: S.t(lang, 'shareStatsLine', {
+          'streak': '${stats.currentStreak}',
+          'total': '${stats.totalAllTime}',
+        }),
+        icon: const Icon(Icons.auto_awesome, size: 64, color: AppTheme.gold),
+      ),
+      shareLabel: S.t(lang, 'share'),
+      closeLabel: S.t(lang, 'close'),
+      shareText: S.t(lang, 'shareGoalText', {'name': name, 'target': '${state.target}'}),
     );
   }
 
@@ -213,9 +274,23 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
-            FilledButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: Text(S.t(lang, 'continueLabel')),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.ios_share),
+                    label: Text(S.t(lang, 'share')),
+                    onPressed: () => _shareGoalCompletion(state),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    child: Text(S.t(lang, 'continueLabel')),
+                  ),
+                ),
+              ],
             ),
           ],
         ),

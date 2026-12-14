@@ -51,6 +51,11 @@ dependencies:
   # İstatistik ekranındaki günlük/haftalık/aylık grafikler için
   fl_chart: ^0.69.0
 
+  # Paylaşılabilir "başarı kartı": PNG'yi native paylaşım sayfasına açmak
+  # (WhatsApp/Instagram/vs.) ve capture edilen görseli geçici dosyaya yazmak
+  share_plus: ^10.1.2
+  path_provider: ^2.1.4
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
