@@ -10,6 +10,14 @@ rozetlerle genişletilmiş hâli — artık tek ekranlık bir sayaç değil.
   (`lib/models/dhikr.dart`), arama ve "ne için?" konu filtresiyle; sayaç
   ekranında dokunarak sayma, hedef seçimi, ilerleme çemberi ve
   tamamlanınca haptik geri bildirim.
+- **Özel zikir/vird oluşturma** (`CustomDhikrScreen`, ana listedeki "+"
+  simgesi) — kullanıcı kendi zikrini (opsiyonel Arapça metin, isim/okunuş,
+  anlam ve varsayılan hedef) ekleyebiliyor; `custom_` önekli bir id ile
+  Hive'a (`zq_meta`, `customDhikrs`) kaydediliyor ve yerleşik zikirlerle
+  aynı katalogda (`dhikrListProvider`) görünüyor — arama, favoriler,
+  istatistikler, "zikri değiştir" sayfası ve toplam/seri sayımlarının
+  hepsine otomatik dahil. Kendi eklediği bir zikri, kartındaki çöp kutusu
+  simgesinden (onay istenerek) kaydıyla birlikte silebiliyor.
 - **Esma-ül Hüsna (99 Esma)** (`NamesScreen`) — Allah'ın 99 ismi, her
   birinin klasik **ebced (abjad)** değeri o ismin çekim hedefi olarak
   kullanılıyor; arama, konu filtresi ve anlam/açıklamayı seslendiren
