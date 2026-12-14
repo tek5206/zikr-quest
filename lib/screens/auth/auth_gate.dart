@@ -35,6 +35,7 @@ class _AuthGateState extends ConsumerState<AuthGate> {
     ref
         .read(firestoreRepositoryProvider)
         .ensureUserProfile(uid: user.uid, email: user.email, displayName: user.displayName)
+        .then((_) => syncPublicProfileStats(ref))
         .catchError((Object e) {
       debugPrint('ensureUserProfile basarisiz, sonraki denemede tekrar denenecek: $e');
       _profileEnsuredForUid = null;

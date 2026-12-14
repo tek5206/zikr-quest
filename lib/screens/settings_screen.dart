@@ -9,6 +9,7 @@ import '../state/favorites_provider.dart';
 import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
 import '../state/reminders_provider.dart';
+import '../state/social_providers.dart';
 import '../state/sound_haptic_providers.dart';
 import '../state/theme_mode_provider.dart';
 import '../theme/app_theme.dart';
@@ -20,6 +21,7 @@ import 'goals_screen.dart';
 import 'privacy_screen.dart';
 import 'profile_edit_screen.dart';
 import 'reminders_screen.dart';
+import 'social_screen.dart';
 import 'stats_screen.dart';
 
 /// The app's Settings hub: account, preferences, activity (goals, badges,
@@ -93,6 +95,7 @@ class SettingsScreen extends ConsumerWidget {
     final earnedCount = earnedAsync.asData?.value.length ?? 0;
     final favoriteCount = ref.watch(favoritesProvider).length;
     final reminderCount = ref.watch(remindersProvider).length;
+    final friendCount = ref.watch(friendUidsProvider).asData?.value.length ?? 0;
     final isGuest = ref.watch(isGuestProvider);
     final profileAsync = ref.watch(userProfileProvider);
     final profile = profileAsync.asData?.value;
@@ -218,6 +221,16 @@ class SettingsScreen extends ConsumerWidget {
                 trailingText: '$reminderCount',
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const RemindersScreen()),
+                ),
+              ),
+              const _SettingsDivider(),
+              _SettingsTile(
+                icon: Icons.groups_rounded,
+                color: Colors.purple,
+                title: S.t(lang, 'friends'),
+                trailingText: '$friendCount',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const SocialScreen()),
                 ),
               ),
             ],

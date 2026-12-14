@@ -100,3 +100,23 @@ Future<List<AppBadge>> checkAndAwardBadges(WidgetRef ref) async {
   }
   return newBadges;
 }
+
+/// Pushes this user's current display name + stats to the public
+/// `profiles/{uid}` doc that the "arkadaş ekle" lookup and the leaderboard
+/// read from. Called at a few natural checkpoints (app start, a completed
+/// dhikr target, opening the leaderboard) — not on every tap.
+Future<void> syncPublicProfileStats(WidgetRef ref) async {
+  final uid = ref.read(currentUidProvider);
+  if (uid == null) return;
+  // ignore: unused_result
+  ref.invalidate(badgeStatsProvider);
+  final stats = ref.read(badgeStatsProvider);
+  final profile = ref.read(userProfileProvider).asData?.value;
+  await ref.read(firestoreRepositoryProvider).syncPublicProfile(
+        uid: uid,
+        displayName: profile?.displayName,
+        totalAllTime: stats.totalAllTime,
+        weekTotal: stats.weekTotal,
+        currentStreak: stats.currentStreak,
+      );
+}

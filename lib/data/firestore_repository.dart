@@ -1,13 +1,21 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../models/friend_profile.dart';
 import '../models/goal_targets.dart';
 import '../models/user_profile.dart';
 
-/// Kullanıcıya özel bulut verisi: hedefler + kazanılan rozetler.
+/// Kullanıcıya özel bulut verisi: hedefler + kazanılan rozetler + arkadaşlar.
 ///
 /// Yapı:
-///   users/{uid}                -> { email, displayName, createdAt, targets: {...} }
-///   users/{uid}/badges/{badgeId} -> { earnedAt }
+///   users/{uid}                   -> { email, displayName, createdAt, targets: {...} }
+///   users/{uid}/badges/{badgeId}  -> { earnedAt }
+///   users/{uid}/friends/{friendUid} -> { addedAt }
+///   profiles/{uid}                -> { displayName, totalAllTime, weekTotal,
+///                                       currentStreak, updatedAt } — herkese
+///                                       açık, yalnızca sahibi tarafından
+///                                       yazılabilen küçük bir özet; arkadaş
+///                                       kodu ile bulma ve liderlik tablosu
+///                                       bunu kullanır (hassas veri tutmaz).
 class FirestoreRepository {
   final FirebaseFirestore _db;
 
@@ -19,6 +27,11 @@ class FirestoreRepository {
 
   CollectionReference<Map<String, dynamic>> _badgesCol(String uid) =>
       _userDoc(uid).collection('badges');
+
+  CollectionReference<Map<String, dynamic>> _friendsCol(String uid) =>
+      _userDoc(uid).collection('friends');
+
+  CollectionReference<Map<String, dynamic>> get _profilesCol => _db.collection('profiles');
 
   /// Kullanıcı ilk defa giriş yaptığında profil dokümanını oluşturur
   /// (zaten varsa dokunmaz).
@@ -76,5 +89,69 @@ class FirestoreRepository {
     return _badgesCol(uid).doc(badgeId).set({
       'earnedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
+  }
+
+  // ---- Sosyal katman: arkadaşlar + liderlik tablosu -----------------------
+
+  /// Bu kullanıcının güncel görünen adını ve istatistiklerini `profiles/{uid}`
+  /// altına yazar. Her dokunuşta değil; sadece birkaç doğal anda çağrılır
+  /// (uygulama açılışı, bir hedef tamamlandığında, liderlik tablosu
+  /// açıldığında) — yazma sayısını makul tutmak için.
+  Future<void> syncPublicProfile({
+    required String uid,
+    String? displayName,
+    required int totalAllTime,
+    required int weekTotal,
+    required int currentStreak,
+  }) {
+    return _profilesCol.doc(uid).set({
+      'displayName': displayName,
+      'totalAllTime': totalAllTime,
+      'weekTotal': weekTotal,
+      'currentStreak': currentStreak,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
+  /// "Arkadaş ekle" önizlemesi için tek bir herkese açık profil; kod
+  /// (= arkadaşın uid'si) hiçbir kullanıcıya ait değilse null döner.
+  Future<FriendProfile?> findPublicProfile(String uid) async {
+    final doc = await _profilesCol.doc(uid).get();
+    if (!doc.exists) return null;
+    return FriendProfile.fromMap(doc.id, doc.data());
+  }
+
+  /// Kullanıcının arkadaş olarak eklediği herkesin uid listesi.
+  Stream<List<String>> friendUidsStream(String uid) {
+    return _friendsCol(uid).snapshots().map(
+          (snap) => snap.docs.map((d) => d.id).toList(),
+        );
+  }
+
+  Future<void> addFriend(String myUid, String friendUid) {
+    return _friendsCol(myUid).doc(friendUid).set({
+      'addedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  Future<void> removeFriend(String myUid, String friendUid) {
+    return _friendsCol(myUid).doc(friendUid).delete();
+  }
+
+  /// Verilen uid'lerin herkese açık profillerini getirir (liderlik
+  /// tablosunu oluşturmak için). Firestore'un `whereIn` sınırı 30 olduğu
+  /// için, çok uzun bir arkadaş listesine karşı önlem olarak parçalara
+  /// bölünüyor.
+  Future<List<FriendProfile>> getPublicProfiles(List<String> uids) async {
+    if (uids.isEmpty) return const [];
+    final results = <FriendProfile>[];
+    for (var i = 0; i < uids.length; i += 30) {
+      final end = (i + 30 > uids.length) ? uids.length : i + 30;
+      final chunk = uids.sublist(i, end);
+      final snap =
+          await _profilesCol.where(FieldPath.documentId, whereIn: chunk).get();
+      results.addAll(snap.docs.map((d) => FriendProfile.fromMap(d.id, d.data())));
+    }
+    return results;
   }
 }

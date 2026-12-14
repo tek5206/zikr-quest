@@ -247,6 +247,9 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
   void _showCompletionSheet(BuildContext context, CounterState state) {
     if (ref.read(hapticEnabledProvider)) HapticService.instance.complete();
     if (ref.read(soundEnabledProvider)) SoundService.instance.playComplete();
+    // Push fresh stats to the leaderboard on this natural "win" moment;
+    // best-effort, so a transient Firestore hiccup never blocks the sheet.
+    syncPublicProfileStats(ref).ignore();
     final lang = ref.read(languageProvider);
     showModalBottomSheet(
       context: context,

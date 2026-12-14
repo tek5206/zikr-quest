@@ -35,6 +35,21 @@ rozetlerle genişletilmiş hâli — artık tek ekranlık bir sayaç değil.
   "Paylaş" butonu bunu yüksek çözünürlüklü bir PNG'ye çevirip (`RepaintBoundary
   .toImage`) native paylaşım sayfasına (`share_plus`) gönderiyor —
   WhatsApp/Instagram/vs. üzerinden organik büyüme için.
+- **Arkadaşlar ve haftalık liderlik tablosu** (`SocialScreen`) — her
+  kullanıcının (misafir dahil) kendi uid'sinden türeyen, kopyalanıp
+  paylaşılabilen bir "arkadaşlık kodu" var; biri bu kodu yapıştırıp
+  aratınca bulunup tek yönlü eklenebiliyor (onay akışı yok, mevcut
+  altyapıya en ucuz uyan tasarım). Her kullanıcı kendi görünen adını ve
+  güncel istatistiklerini (bu haftaki/ toplam zikir, seri) herkese açık
+  ama yalnızca sahibi tarafından yazılabilen küçük bir `profiles/{uid}`
+  dokümanına birkaç doğal anda (açılış, hedef tamamlama, liderlik tablosu
+  açılışı) senkronize ediyor (`FirestoreRepository.syncPublicProfile`);
+  liderlik tablosu kendini + arkadaşlarını bu haftaki zikir sayısına göre
+  sıralıyor. `firestore.rules`'a `profiles/{uid}` (herkese açık okuma,
+  sadece sahibi yazabilir) ve `users/{uid}/friends/{friendUid}` eklendi —
+  **bu güncellenmiş kuralların Firebase konsolünde (Firestore Database →
+  Rules) yayınlanması gerekiyor**, yoksa arkadaş ekleme/liderlik tablosu
+  izin hatası verir.
 - **İstatistikler** (`StatsScreen`) — `fl_chart` ile günlük/haftalık/aylık
   çubuk grafikler, güncel/en uzun seri, aktif gün sayısı ve en çok çekilen
   zikirlerin sıralaması.
