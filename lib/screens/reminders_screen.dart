@@ -110,21 +110,45 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                     separatorBuilder: (_, __) => const Divider(height: 1, indent: 20),
                     itemBuilder: (context, index) {
                       final reminder = reminders[index];
-                      return _ReminderRow(
-                        reminder: reminder,
-                        reminderLabel: S.t(lang, 'reminderLabel'),
-                        editing: _editing,
-                        onTap: () => _openEditor(existing: reminder),
-                        onDelete: () =>
+                      return Dismissible(
+                        key: ValueKey(reminder.id),
+                        direction: DismissDirection.horizontal,
+                        background: _SwipeDeleteBackground(alignment: Alignment.centerLeft),
+                        secondaryBackground: _SwipeDeleteBackground(alignment: Alignment.centerRight),
+                        onDismissed: (_) =>
                             ref.read(remindersProvider.notifier).removeReminder(reminder.id),
-                        onToggle: (value) =>
-                            ref.read(remindersProvider.notifier).setEnabled(reminder.id, value),
+                        child: _ReminderRow(
+                          reminder: reminder,
+                          reminderLabel: S.t(lang, 'reminderLabel'),
+                          editing: _editing,
+                          onTap: () => _openEditor(existing: reminder),
+                          onDelete: () =>
+                              ref.read(remindersProvider.notifier).removeReminder(reminder.id),
+                          onToggle: (value) =>
+                              ref.read(remindersProvider.notifier).setEnabled(reminder.id, value),
+                        ),
                       );
                     },
                   ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _SwipeDeleteBackground extends StatelessWidget {
+  final Alignment alignment;
+
+  const _SwipeDeleteBackground({required this.alignment});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.redAccent,
+      alignment: alignment,
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: const Icon(Icons.delete, color: Colors.white),
     );
   }
 }
