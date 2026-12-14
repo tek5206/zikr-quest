@@ -22,6 +22,24 @@ class AuthGate extends ConsumerStatefulWidget {
 class _AuthGateState extends ConsumerState<AuthGate> {
   bool _startingGuestSession = false;
   Object? _guestSessionError;
+  String? _profileEnsuredForUid;
+
+  /// Firestore'da profil dokümanının var olduğundan emin olur. `build()`
+  /// her tetiklendiğinde değil, kullanıcı başına yalnızca bir kez çağrılır;
+  /// ve Firestore o an geçici olarak erişilemezse (ör. cihaz anlık offline)
+  /// hatayı yutar — yakalanmamış bir exception olarak konsola düşmez, yerel
+  /// kullanım bundan etkilenmez ve bir sonraki rebuild'de tekrar denenir.
+  void _ensureUserProfile(User user) {
+    if (_profileEnsuredForUid == user.uid) return;
+    _profileEnsuredForUid = user.uid;
+    ref
+        .read(firestoreRepositoryProvider)
+        .ensureUserProfile(uid: user.uid, email: user.email, displayName: user.displayName)
+        .catchError((Object e) {
+      debugPrint('ensureUserProfile basarisiz, sonraki denemede tekrar denenecek: $e');
+      _profileEnsuredForUid = null;
+    });
+  }
 
   Future<void> _ensureGuestSession() async {
     if (_startingGuestSession) return;
@@ -68,11 +86,7 @@ class _AuthGateState extends ConsumerState<AuthGate> {
           return const _LoadingScaffold();
         }
         // Create the Firestore profile document on first sign-in if missing.
-        ref.read(firestoreRepositoryProvider).ensureUserProfile(
-              uid: user.uid,
-              email: user.email,
-              displayName: user.displayName,
-            );
+        _ensureUserProfile(user);
         return const MainShell();
       },
       loading: () => const _LoadingScaffold(),
