@@ -4,9 +4,16 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/strings.dart';
 import '../../state/auth_providers.dart';
+import '../../state/locale_provider.dart';
 
-/// Login / sign-up screen — v1: functional, plain. Visual polish later.
+/// Account screen — reached only from Settings, never shown as a wall on
+/// app start (see AuthGate). Two modes:
+///  * Create (default): links the current guest session to a real account,
+///    keeping every bit of local/cloud progress under the same uid.
+///  * Sign in: for someone who already has an account (e.g. on another
+///    device) and wants to switch into it on this device instead.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -19,7 +26,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
 
-  bool _isSignUp = false;
+  bool _signInMode = false;
   bool _loading = false;
 
   @override
@@ -34,6 +41,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() => _loading = true);
     try {
       await action();
+      if (mounted) Navigator.of(context).pop();
     } on FirebaseAuthException catch (e) {
       _showError(e.message ?? e.code);
     } catch (e) {
@@ -44,6 +52,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   void _showError(String message) {
+    if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
       ..showSnackBar(SnackBar(content: Text(message)));
@@ -52,16 +61,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _submitEmailForm() async {
     if (!_formKey.currentState!.validate()) return;
     final repo = ref.read(authRepositoryProvider);
-    await _run(() => _isSignUp
-        ? repo.signUpWithEmail(email: _emailCtrl.text.trim(), password: _passwordCtrl.text)
-        : repo.signInWithEmail(email: _emailCtrl.text.trim(), password: _passwordCtrl.text));
+    final email = _emailCtrl.text.trim();
+    final password = _passwordCtrl.text;
+    await _run(() => _signInMode
+        ? repo.signInWithEmail(email: email, password: password)
+        : repo.upgradeWithEmail(email: email, password: password));
   }
 
   @override
   Widget build(BuildContext context) {
+    final lang = ref.watch(languageProvider);
     final repo = ref.read(authRepositoryProvider);
 
     return Scaffold(
+      appBar: AppBar(
+        title: Text(_signInMode ? S.t(lang, 'signInTitle') : S.t(lang, 'createAccountTitle')),
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -75,60 +90,78 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const Icon(Icons.auto_awesome, size: 56),
                   const SizedBox(height: 8),
                   Text(
-                    'Zikr Quest',
+                    _signInMode ? S.t(lang, 'signInTitle') : S.t(lang, 'createAccountTitle'),
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
+                  if (!_signInMode) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      S.t(lang, 'createAccountSubtitle'),
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ],
                   const SizedBox(height: 32),
                   TextFormField(
                     controller: _emailCtrl,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(labelText: 'Email'),
+                    decoration: InputDecoration(labelText: S.t(lang, 'emailLabel')),
                     validator: (v) =>
-                        (v == null || !v.contains('@')) ? 'Enter a valid email' : null,
+                        (v == null || !v.contains('@')) ? S.t(lang, 'enterValidEmailError') : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _passwordCtrl,
                     obscureText: true,
-                    decoration: const InputDecoration(labelText: 'Password'),
+                    decoration: InputDecoration(labelText: S.t(lang, 'passwordLabel')),
                     validator: (v) =>
-                        (v == null || v.length < 6) ? 'At least 6 characters' : null,
+                        (v == null || v.length < 6) ? S.t(lang, 'passwordMinLengthError') : null,
                   ),
                   const SizedBox(height: 20),
                   FilledButton(
                     onPressed: _loading ? null : _submitEmailForm,
-                    child: Text(_isSignUp ? 'Create account' : 'Log in'),
+                    child: Text(_signInMode ? S.t(lang, 'signInTitle') : S.t(lang, 'createAccountButton')),
                   ),
                   TextButton(
-                    onPressed: _loading
-                        ? null
-                        : () => setState(() => _isSignUp = !_isSignUp),
-                    child: Text(_isSignUp
-                        ? 'Already have an account? Log in'
-                        : "Don't have an account? Sign up"),
+                    onPressed: _loading ? null : () => setState(() => _signInMode = !_signInMode),
+                    child: Text(_signInMode
+                        ? S.t(lang, 'newHereCreateAccount')
+                        : S.t(lang, 'alreadyHaveAccountSignIn')),
                   ),
                   const SizedBox(height: 16),
-                  const Row(children: [
-                    Expanded(child: Divider()),
+                  Row(children: [
+                    const Expanded(child: Divider()),
                     Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 12),
-                      child: Text('or'),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text(S.t(lang, 'orDivider')),
                     ),
-                    Expanded(child: Divider()),
+                    const Expanded(child: Divider()),
                   ]),
                   const SizedBox(height: 16),
                   OutlinedButton.icon(
-                    onPressed: _loading ? null : () => _run(repo.signInWithGoogle),
+                    onPressed: _loading
+                        ? null
+                        : () => _run(() async {
+                              if (_signInMode) {
+                                await repo.signInWithGoogle();
+                              } else {
+                                await repo.upgradeWithGoogle();
+                              }
+                            }),
                     icon: const Icon(Icons.g_mobiledata, size: 28),
-                    label: const Text('Continue with Google'),
+                    label: Text(S.t(lang, 'continueWithGoogle')),
                   ),
                   if (Platform.isIOS || Platform.isMacOS) ...[
                     const SizedBox(height: 12),
                     OutlinedButton.icon(
-                      onPressed: _loading ? null : () => _run(repo.signInWithApple),
+                      onPressed: _loading
+                          ? null
+                          : () => _run(() => _signInMode
+                              ? repo.signInWithApple()
+                              : repo.upgradeWithApple()),
                       icon: const Icon(Icons.apple),
-                      label: const Text('Continue with Apple'),
+                      label: Text(S.t(lang, 'continueWithApple')),
                     ),
                   ],
                   if (_loading) ...[

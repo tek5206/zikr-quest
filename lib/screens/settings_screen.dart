@@ -11,6 +11,7 @@ import '../state/profile_providers.dart';
 import '../state/theme_mode_provider.dart';
 import '../theme/app_theme.dart';
 import 'about_screen.dart';
+import 'auth/login_screen.dart';
 import 'badges_screen.dart';
 import 'favorites_screen.dart';
 import 'goals_screen.dart';
@@ -86,6 +87,7 @@ class SettingsScreen extends ConsumerWidget {
     final earnedAsync = ref.watch(earnedBadgesProvider);
     final earnedCount = earnedAsync.asData?.value.length ?? 0;
     final favoriteCount = ref.watch(favoritesProvider).length;
+    final isGuest = ref.watch(isGuestProvider);
     final profileAsync = ref.watch(userProfileProvider);
     final profile = profileAsync.asData?.value;
     final displayName = profile?.displayName?.isNotEmpty == true
@@ -229,14 +231,28 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 28),
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: ListTile(
-              leading: const Icon(Icons.logout, color: Colors.redAccent),
-              title: Text(S.t(lang, 'logout'), style: const TextStyle(color: Colors.redAccent)),
-              onTap: () => _confirmLogout(context, ref, lang),
+          if (isGuest)
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                leading: Icon(Icons.person_add_alt_1, color: Theme.of(context).colorScheme.primary),
+                title: Text(S.t(lang, 'createAccountButton')),
+                subtitle: Text(S.t(lang, 'guestAccountSubtitle')),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                ),
+              ),
+            )
+          else
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                leading: const Icon(Icons.logout, color: Colors.redAccent),
+                title: Text(S.t(lang, 'logout'), style: const TextStyle(color: Colors.redAccent)),
+                onTap: () => _confirmLogout(context, ref, lang),
+              ),
             ),
-          ),
           const SizedBox(height: 16),
         ],
       ),

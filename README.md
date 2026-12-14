@@ -31,14 +31,25 @@ rozetlerle genişletilmiş hâli — artık tek ekranlık bir sayaç değil.
 - **İstatistikler** (`StatsScreen`) — `fl_chart` ile günlük/haftalık/aylık
   çubuk grafikler, güncel/en uzun seri, aktif gün sayısı ve en çok çekilen
   zikirlerin sıralaması.
-- **Hesap & bulut senkronu** — Firebase Auth ile e-posta/şifre, Google ve
-  Apple ile giriş (`lib/auth/auth_repository.dart`); giriş yapılmadan uygulama
-  kullanılamıyor (`AuthGate`). Hedefler, rozetler ve profil (görünen ad)
-  Firestore'da `users/{uid}` altında tutuluyor, erişim `firestore.rules` ile
-  sadece ilgili kullanıcıya kısıtlanmış.
+- **Hesap & bulut senkronu — giriş zorunlu değil.** Uygulama açılışta
+  sessizce anonim bir **misafir** oturumu oluşturur (`AuthRepository
+  .ensureSignedIn`); sayaç, hedefler, rozetler ve bulut senkronu hiçbir
+  hesap olmadan da çalışır. Settings'ten "Hesap oluştur" ile bu misafir
+  oturum, verisini kaybetmeden e-posta/şifre, Google ya da Apple hesabına
+  **yükseltilebilir** (`AuthRepository.upgradeWithEmail/upgradeWithGoogle
+  /upgradeWithApple`, `linkWithCredential` ile); e-posta başka bir hesaba
+  kayıtlıysa otomatik olarak o hesaba normal girişe düşülüyor. `AuthGate`
+  artık bir giriş duvarı değil, sadece bu misafir oturumunu kurup doğrudan
+  `MainShell`'e geçiyor. Hedefler, rozetler ve profil (görünen ad)
+  Firestore'da `users/{uid}` altında tutuluyor (misafirler için de, aynı
+  uid ile), erişim `firestore.rules` ile sadece ilgili kullanıcıya
+  kısıtlanmış. **Not:** Firebase konsolunda Authentication →
+  Sign-in method altında **Anonymous** sağlayıcısının etkinleştirilmiş
+  olması gerekiyor, yoksa `ensureSignedIn()` hata verir.
 - **Ayarlar** — dil seçimi, açık/koyu tema anahtarı, profil düzenleme
   (`ProfileEditScreen`), gizlilik notu (`PrivacyScreen`), hakkında
-  (`AboutScreen`) ve çıkış yapma.
+  (`AboutScreen`); misafir kullanıcıya "Hesap oluştur" satırı, gerçek
+  hesaplı kullanıcıya "Çıkış yap" satırı gösteriliyor.
 - **6 dil**: İngilizce, Türkçe, Arapça, İspanyolca, Bengalce, Hintçe
   (`lib/l10n/app_language.dart`); Arapça seçildiğinde arayüz otomatik RTL'e
   geçiyor. Zikir/Esma'nın Arapça yazısı dil seçiminden etkilenmiyor, sadece
@@ -90,9 +101,11 @@ gerek yok.
   `users/{uid}` (e-posta, görünen ad, hedefler) ve
   `users/{uid}/badges/{badgeId}` (kazanılan rozetler); erişim kuralları
   `firestore.rules` içinde.
-- **Kimlik doğrulama**: `lib/auth/auth_repository.dart` — e-posta/şifre,
-  Google, Apple (Firebase Auth üzerinden); giriş akışı `AuthGate` ile
-  `MainShell`/`LoginScreen` arasında geçiş yapıyor.
+- **Kimlik doğrulama**: `lib/auth/auth_repository.dart` — açılışta anonim
+  misafir oturumu (`ensureSignedIn`), Settings'ten e-posta/şifre, Google ya
+  da Apple'a yükseltme (`upgradeWith*`, `linkWithCredential`); `AuthGate`
+  artık her zaman doğrudan `MainShell`'e geçiyor, `LoginScreen` sadece
+  Settings'ten açılan ayrı bir hesap ekranı.
 - **Lokalizasyon**: Flutter'ın `.arb` tabanlı i18n'i değil, kendi sözlük
   sistemi — arayüz metinleri için `lib/l10n/strings.dart` (`S.t`), içerik
   çevirileri için `content_translations.dart` (zikir/Esma), `dua_translations.dart`

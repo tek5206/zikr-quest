@@ -21,6 +21,91 @@ class AuthRepository {
   Stream<User?> get authStateChanges => _auth.authStateChanges();
   User? get currentUser => _auth.currentUser;
 
+  /// True when there is no "real" (email/Google/Apple) account signed in —
+  /// either nobody is signed in yet, or the current session is an anonymous
+  /// guest session created by [ensureSignedIn].
+  bool get isGuest => _auth.currentUser?.isAnonymous ?? true;
+
+  /// Called once on every app start. If a session (guest or real) already
+  /// exists, returns it untouched; otherwise silently creates an anonymous
+  /// "guest" session so the app is usable — counting, goals, badges, cloud
+  /// sync — without ever showing a login screen first.
+  Future<User> ensureSignedIn() async {
+    final existing = _auth.currentUser;
+    if (existing != null) return existing;
+    final credential = await _auth.signInAnonymously();
+    return credential.user!;
+  }
+
+  /// Upgrades the current guest session to a real email/password account,
+  /// keeping all of the guest's local and cloud data under the same uid.
+  /// If that email is already registered to a *different* account, falls
+  /// back to a normal sign-in to that account instead (the guest's data
+  /// stays on this device, tied to the old, now-abandoned anonymous uid).
+  Future<UserCredential> upgradeWithEmail({
+    required String email,
+    required String password,
+  }) {
+    return _linkOrFallback(
+      EmailAuthProvider.credential(email: email, password: password),
+      fallback: () => signInWithEmail(email: email, password: password),
+    );
+  }
+
+  Future<UserCredential?> upgradeWithGoogle() async {
+    final googleUser = await _googleSignIn.signIn();
+    if (googleUser == null) return null; // kullanıcı iptal etti
+
+    final googleAuth = await googleUser.authentication;
+    final credential = GoogleAuthProvider.credential(
+      accessToken: googleAuth.accessToken,
+      idToken: googleAuth.idToken,
+    );
+    return _linkOrFallback(credential, fallback: () => _auth.signInWithCredential(credential));
+  }
+
+  Future<UserCredential> upgradeWithApple() async {
+    final rawNonce = _generateNonce();
+    final hashedNonce = sha256.convert(utf8.encode(rawNonce)).toString();
+
+    final appleCredential = await SignInWithApple.getAppleIDCredential(
+      scopes: [
+        AppleIDAuthorizationScopes.email,
+        AppleIDAuthorizationScopes.fullName,
+      ],
+      nonce: hashedNonce,
+    );
+
+    final credential = OAuthProvider('apple.com').credential(
+      idToken: appleCredential.identityToken,
+      rawNonce: rawNonce,
+      accessToken: appleCredential.authorizationCode,
+    );
+    return _linkOrFallback(credential, fallback: () => _auth.signInWithCredential(credential));
+  }
+
+  /// Links [credential] to the current anonymous user when possible, so the
+  /// guest's existing data (same uid) carries straight over. If Firebase
+  /// reports the credential already belongs to another account, signs into
+  /// that account instead via [fallback].
+  Future<UserCredential> _linkOrFallback(
+    AuthCredential credential, {
+    required Future<UserCredential> Function() fallback,
+  }) async {
+    final current = _auth.currentUser;
+    if (current != null && current.isAnonymous) {
+      try {
+        return await current.linkWithCredential(credential);
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'credential-already-in-use' || e.code == 'email-already-in-use') {
+          return fallback();
+        }
+        rethrow;
+      }
+    }
+    return fallback();
+  }
+
   Future<UserCredential> signUpWithEmail({
     required String email,
     required String password,
