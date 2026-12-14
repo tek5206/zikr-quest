@@ -2,6 +2,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/intl.dart';
 
 import '../models/dhikr.dart';
+import '../models/reminder.dart';
 
 /// Tüm kalıcı veriyi tek bir yerden yöneten basit depo.
 ///
@@ -258,4 +259,19 @@ class DhikrRepository {
   String? get themeModeCode => _metaBox.get('themeMode') as String?;
 
   Future<void> setThemeModeCode(String code) => _metaBox.put('themeMode', code);
+
+  // ---- Hatırlatmalar (reminders) ----
+
+  /// Kullanıcının eklediği günlük hatırlatma saatleri, en erkenden en geç
+  /// olana sıralı.
+  List<Reminder> get reminders {
+    final raw = (_metaBox.get('reminders', defaultValue: const <Map>[]) as List)
+        .cast<Map>();
+    final list = raw.map(Reminder.fromMap).toList()
+      ..sort((a, b) => a.minuteOfDay.compareTo(b.minuteOfDay));
+    return list;
+  }
+
+  Future<void> saveReminders(List<Reminder> reminders) =>
+      _metaBox.put('reminders', reminders.map((r) => r.toMap()).toList());
 }

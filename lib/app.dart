@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'l10n/app_language.dart';
 import 'screens/auth/auth_gate.dart';
 import 'state/locale_provider.dart';
+import 'state/reminders_provider.dart';
 import 'state/theme_mode_provider.dart';
 import 'theme/app_theme.dart';
 
@@ -15,6 +16,9 @@ class ZikrQuestApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final language = ref.watch(languageProvider);
     final themeMode = ref.watch(appThemeModeProvider);
+    // Sadece bir kez okunması (provider'ı canlı tutup kayıtlı hatırlatmaları
+    // her açılışta yeniden kurması) için — ekranda bir şey göstermiyor.
+    ref.watch(remindersProvider);
     return MaterialApp(
       title: 'Zikr Quest',
       debugShowCheckedModeBanner: false,

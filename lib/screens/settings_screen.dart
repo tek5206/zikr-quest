@@ -8,6 +8,7 @@ import '../state/auth_providers.dart';
 import '../state/favorites_provider.dart';
 import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
+import '../state/reminders_provider.dart';
 import '../state/theme_mode_provider.dart';
 import '../theme/app_theme.dart';
 import 'about_screen.dart';
@@ -17,6 +18,7 @@ import 'favorites_screen.dart';
 import 'goals_screen.dart';
 import 'privacy_screen.dart';
 import 'profile_edit_screen.dart';
+import 'reminders_screen.dart';
 import 'stats_screen.dart';
 
 /// The app's Settings hub: account, preferences, activity (goals, badges,
@@ -87,6 +89,7 @@ class SettingsScreen extends ConsumerWidget {
     final earnedAsync = ref.watch(earnedBadgesProvider);
     final earnedCount = earnedAsync.asData?.value.length ?? 0;
     final favoriteCount = ref.watch(favoritesProvider).length;
+    final reminderCount = ref.watch(remindersProvider).length;
     final isGuest = ref.watch(isGuestProvider);
     final profileAsync = ref.watch(userProfileProvider);
     final profile = profileAsync.asData?.value;
@@ -199,6 +202,22 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const FavoritesScreen()),
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.notifications_active_outlined),
+                  title: Text(S.t(lang, 'reminders')),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('$reminderCount'),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.chevron_right),
+                    ],
+                  ),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const RemindersScreen()),
                   ),
                 ),
               ],
