@@ -290,11 +290,13 @@ class _SettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(18),
-      ),
+    // A plain Container+BoxDecoration paints the fill color *above* the
+    // ListTile's own Material ancestor, which swallows the tap ink splash
+    // and the ListTile's own background. Using Material here instead makes
+    // this the nearest Material ancestor, so splashes render correctly.
+    return Material(
+      color: Theme.of(context).colorScheme.surfaceContainerHigh,
+      borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
       child: Column(children: children),
     );
