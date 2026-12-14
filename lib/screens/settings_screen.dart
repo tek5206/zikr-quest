@@ -9,6 +9,7 @@ import '../state/favorites_provider.dart';
 import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
 import '../state/reminders_provider.dart';
+import '../state/sound_haptic_providers.dart';
 import '../state/theme_mode_provider.dart';
 import '../theme/app_theme.dart';
 import 'about_screen.dart';
@@ -85,6 +86,8 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final lang = ref.watch(languageProvider);
     final themeMode = ref.watch(appThemeModeProvider);
+    final soundEnabled = ref.watch(soundEnabledProvider);
+    final hapticEnabled = ref.watch(hapticEnabledProvider);
     final stats = ref.watch(badgeStatsProvider);
     final earnedAsync = ref.watch(earnedBadgesProvider);
     final earnedCount = earnedAsync.asData?.value.length ?? 0;
@@ -145,6 +148,24 @@ class SettingsScreen extends ConsumerWidget {
                   onChanged: (value) => ref
                       .read(appThemeModeProvider.notifier)
                       .setThemeMode(value ? ThemeMode.dark : ThemeMode.light),
+                ),
+                const Divider(height: 1),
+                SwitchListTile(
+                  secondary: const Icon(Icons.volume_up_outlined),
+                  title: Text(S.t(lang, 'soundEffects')),
+                  subtitle: Text(S.t(lang, 'soundEffectsSubtitle')),
+                  value: soundEnabled,
+                  onChanged: (value) =>
+                      ref.read(soundEnabledProvider.notifier).setEnabled(value),
+                ),
+                const Divider(height: 1),
+                SwitchListTile(
+                  secondary: const Icon(Icons.vibration),
+                  title: Text(S.t(lang, 'hapticFeedback')),
+                  subtitle: Text(S.t(lang, 'hapticFeedbackSubtitle')),
+                  value: hapticEnabled,
+                  onChanged: (value) =>
+                      ref.read(hapticEnabledProvider.notifier).setEnabled(value),
                 ),
               ],
             ),

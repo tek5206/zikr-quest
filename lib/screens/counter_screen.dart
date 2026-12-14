@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
@@ -10,10 +9,13 @@ import '../l10n/strings.dart';
 import '../models/app_badge.dart';
 import '../models/dhikr.dart';
 import '../models/divine_name.dart';
+import '../services/haptic_service.dart';
+import '../services/sound_service.dart';
 import '../state/favorites_provider.dart';
 import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
 import '../state/providers.dart';
+import '../state/sound_haptic_providers.dart';
 import '../state/stats_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/progress_ring.dart';
@@ -139,7 +141,8 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
 
   Future<void> _onTap(CounterNotifier notifier, CounterState state) async {
     if (state.isComplete) return;
-    HapticFeedback.lightImpact();
+    if (ref.read(hapticEnabledProvider)) HapticService.instance.tap();
+    if (ref.read(soundEnabledProvider)) SoundService.instance.playTap();
     _bumpController.reverse().then((_) => _bumpController.forward());
     await notifier.tap();
     // ignore: unused_result
@@ -181,7 +184,8 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
   }
 
   void _showCompletionSheet(BuildContext context, CounterState state) {
-    HapticFeedback.heavyImpact();
+    if (ref.read(hapticEnabledProvider)) HapticService.instance.complete();
+    if (ref.read(soundEnabledProvider)) SoundService.instance.playComplete();
     final lang = ref.read(languageProvider);
     showModalBottomSheet(
       context: context,

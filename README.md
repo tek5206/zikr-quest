@@ -53,10 +53,18 @@ rozetlerle genişletilmiş hâli — artık tek ekranlık bir sayaç değil.
   uygulama her açılışta (telefon yeniden başlatıldıktan sonra dahil)
   bunları yeniden kuruyor; `inexactAllowWhileIdle` kullanıldığı için
   Android'in "tam alarm" iznine ihtiyaç yok.
-- **Ayarlar** — dil seçimi, açık/koyu tema anahtarı, profil düzenleme
+- **Ayarlar** — dil seçimi, açık/koyu tema anahtarı, ses efektleri ve
+  titreşim geri bildirimi için ayrı anahtarlar, profil düzenleme
   (`ProfileEditScreen`), gizlilik notu (`PrivacyScreen`), hakkında
   (`AboutScreen`); misafir kullanıcıya "Hesap oluştur" satırı, gerçek
   hesaplı kullanıcıya "Çıkış yap" satırı gösteriliyor.
+- **Ses efektleri ve titreşim** — dokunuşta kısa bir "tık" sesi, hedef
+  tamamlandığında yükselen üç notalı bir cinleme (`SoundService`,
+  `audioplayers`, `assets/sounds/tap.wav`+`complete.wav`) ve dokunuşta
+  sistemin hafif haptic geri bildirimi, tamamlanmada ise `vibration`
+  paketiyle çift vuruşlu özel bir desen (`HapticService`); her ikisi de
+  Ayarlar'daki anahtarla açılıp kapatılabiliyor ve tercih Hive'da
+  (`zq_meta`, `soundEnabled`/`hapticEnabled`) kalıcı olarak tutuluyor.
 - **6 dil**: İngilizce, Türkçe, Arapça, İspanyolca, Bengalce, Hintçe
   (`lib/l10n/app_language.dart`); Arapça seçildiğinde arayüz otomatik RTL'e
   geçiyor. Zikir/Esma'nın Arapça yazısı dil seçiminden etkilenmiyor, sadece
@@ -66,11 +74,6 @@ rozetlerle genişletilmiş hâli — artık tek ekranlık bir sayaç değil.
 
 ## Mevcut eksikler / bilinmesi gerekenler
 
-- **Ses efekti + titreşim ayarları fiilen pasif**: `DhikrRepository` içinde
-  `soundEnabled`/`hapticEnabled` alanları ve `audioplayers`/`vibration`
-  paketleri tanımlı, ama ayarlar ekranında bu ayarlara dair bir anahtar yok
-  ve sayaç ekranı sadece Flutter'ın yerleşik `HapticFeedback`'ini
-  (koşulsuz) kullanıyor — bu iki paket hâlâ bağlanmadı.
 - **Lottie animasyonu tamamen kaldırıldı** — sayaç ekranı artık her zikre
   özel düz bir gradient arka plan kullanıyor; `lottie` paketi ve
   `assets/lottie/` klasörü repoda duruyor ama kullanılmıyor.
