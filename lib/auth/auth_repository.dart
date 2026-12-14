@@ -18,7 +18,13 @@ class AuthRepository {
       : _auth = auth ?? FirebaseAuth.instance,
         _googleSignIn = googleSignIn ?? GoogleSignIn();
 
-  Stream<User?> get authStateChanges => _auth.authStateChanges();
+  /// `userChanges()`, not `authStateChanges()`, on purpose: linking a guest
+  /// session to a real account (`upgradeWith*`) keeps the same uid, so it is
+  /// *not* a sign-in/sign-out event and `authStateChanges()` never fires for
+  /// it — the UI would keep showing "Guest" forever. `userChanges()` also
+  /// fires on profile/credential updates like this, so isGuest, display
+  /// name etc. refresh immediately after an upgrade.
+  Stream<User?> get authStateChanges => _auth.userChanges();
   User? get currentUser => _auth.currentUser;
 
   /// True when there is no "real" (email/Google/Apple) account signed in —
