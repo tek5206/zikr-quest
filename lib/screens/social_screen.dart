@@ -27,6 +27,14 @@ class SocialScreen extends StatelessWidget {
             appBar: AppBar(
               title: Text(S.t(lang, 'friends')),
               bottom: TabBar(
+                // AppBar'ın arka planı tema ne olursa olsun hep koyu lacivert
+                // (bkz. AppBarTheme.backgroundColor: navy) olduğu için, sekme
+                // renklerini de burada sabit tutuyoruz — aksi halde açık
+                // temada varsayılan "onSurfaceVariant" rengi koyu çıkıyor ve
+                // lacivert zeminde okunmuyor.
+                labelColor: AppTheme.gold,
+                unselectedLabelColor: Colors.white70,
+                indicatorColor: AppTheme.gold,
                 tabs: [
                   Tab(text: S.t(lang, 'leaderboardTab')),
                   Tab(text: S.t(lang, 'friendsTab')),
