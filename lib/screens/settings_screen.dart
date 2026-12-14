@@ -100,202 +100,311 @@ class SettingsScreen extends ConsumerWidget {
         ? profile!.displayName!
         : (profile?.email ?? S.t(lang, 'guest'));
     final initial = displayName.isNotEmpty ? displayName.substring(0, 1).toUpperCase() : '?';
+    final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
+      backgroundColor: scheme.surfaceContainerLowest,
       appBar: AppBar(title: Text(S.t(lang, 'settings'))),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         children: [
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              leading: CircleAvatar(
-                radius: 26,
-                backgroundColor: AppTheme.navy,
-                child: Text(initial, style: const TextStyle(fontSize: 20, color: Colors.white)),
+          _SettingsCard(
+            children: [
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                minLeadingWidth: 0,
+                leading: CircleAvatar(
+                  radius: 26,
+                  backgroundColor: AppTheme.navy,
+                  child: Text(initial, style: const TextStyle(fontSize: 20, color: Colors.white)),
+                ),
+                title: Text(
+                  displayName,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                ),
+                subtitle: Text(S.t(lang, 'dayStreak', {'n': '${stats.currentStreak}'})),
+                trailing: Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const ProfileEditScreen()),
+                ),
               ),
-              title: Text(displayName, style: Theme.of(context).textTheme.titleMedium),
-              subtitle: Text(S.t(lang, 'dayStreak', {'n': '${stats.currentStreak}'})),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const ProfileEditScreen()),
-              ),
-            ),
+            ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
           _SectionLabel(S.t(lang, 'preferences')),
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.language),
-                  title: Text(S.t(lang, 'language')),
-                  subtitle: Text(lang.nativeName),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _showLanguagePicker(context, ref, lang),
-                ),
-                const Divider(height: 1),
-                SwitchListTile(
-                  secondary: Icon(
-                    themeMode == ThemeMode.dark
-                        ? Icons.dark_mode_outlined
-                        : Icons.light_mode_outlined,
-                  ),
-                  title: Text(S.t(lang, 'darkMode')),
-                  value: themeMode == ThemeMode.dark,
-                  onChanged: (value) => ref
-                      .read(appThemeModeProvider.notifier)
-                      .setThemeMode(value ? ThemeMode.dark : ThemeMode.light),
-                ),
-                const Divider(height: 1),
-                SwitchListTile(
-                  secondary: const Icon(Icons.volume_up_outlined),
-                  title: Text(S.t(lang, 'soundEffects')),
-                  subtitle: Text(S.t(lang, 'soundEffectsSubtitle')),
-                  value: soundEnabled,
-                  onChanged: (value) =>
-                      ref.read(soundEnabledProvider.notifier).setEnabled(value),
-                ),
-                const Divider(height: 1),
-                SwitchListTile(
-                  secondary: const Icon(Icons.vibration),
-                  title: Text(S.t(lang, 'hapticFeedback')),
-                  subtitle: Text(S.t(lang, 'hapticFeedbackSubtitle')),
-                  value: hapticEnabled,
-                  onChanged: (value) =>
-                      ref.read(hapticEnabledProvider.notifier).setEnabled(value),
-                ),
-              ],
-            ),
+          _SettingsCard(
+            children: [
+              _SettingsTile(
+                icon: Icons.language,
+                color: Colors.blue,
+                title: S.t(lang, 'language'),
+                trailingText: lang.nativeName,
+                onTap: () => _showLanguagePicker(context, ref, lang),
+              ),
+              const _SettingsDivider(),
+              _SettingsSwitchTile(
+                icon: themeMode == ThemeMode.dark ? Icons.dark_mode : Icons.light_mode,
+                color: Colors.indigo,
+                title: S.t(lang, 'darkMode'),
+                value: themeMode == ThemeMode.dark,
+                onChanged: (value) => ref
+                    .read(appThemeModeProvider.notifier)
+                    .setThemeMode(value ? ThemeMode.dark : ThemeMode.light),
+              ),
+              const _SettingsDivider(),
+              _SettingsSwitchTile(
+                icon: Icons.volume_up,
+                color: Colors.teal,
+                title: S.t(lang, 'soundEffects'),
+                value: soundEnabled,
+                onChanged: (value) => ref.read(soundEnabledProvider.notifier).setEnabled(value),
+              ),
+              const _SettingsDivider(),
+              _SettingsSwitchTile(
+                icon: Icons.vibration,
+                color: Colors.deepOrange,
+                title: S.t(lang, 'hapticFeedback'),
+                value: hapticEnabled,
+                onChanged: (value) => ref.read(hapticEnabledProvider.notifier).setEnabled(value),
+              ),
+            ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
           _SectionLabel(S.t(lang, 'activitySection')),
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.bar_chart_outlined),
-                  title: Text(S.t(lang, 'statsTitle')),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const StatsScreen()),
-                  ),
+          _SettingsCard(
+            children: [
+              _SettingsTile(
+                icon: Icons.bar_chart_rounded,
+                color: Colors.blue,
+                title: S.t(lang, 'statsTitle'),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const StatsScreen()),
                 ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.flag_outlined),
-                  title: Text(S.t(lang, 'myGoals')),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const GoalsScreen()),
-                  ),
+              ),
+              const _SettingsDivider(),
+              _SettingsTile(
+                icon: Icons.flag_rounded,
+                color: Colors.green,
+                title: S.t(lang, 'myGoals'),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const GoalsScreen()),
                 ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.military_tech_outlined),
-                  title: Text(S.t(lang, 'badges')),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text('$earnedCount/${allBadges.length}'),
-                      const SizedBox(width: 4),
-                      const Icon(Icons.chevron_right),
-                    ],
-                  ),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const BadgesScreen()),
-                  ),
+              ),
+              const _SettingsDivider(),
+              _SettingsTile(
+                icon: Icons.military_tech_rounded,
+                color: AppTheme.gold,
+                title: S.t(lang, 'badges'),
+                trailingText: '$earnedCount/${allBadges.length}',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const BadgesScreen()),
                 ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.star_border),
-                  title: Text(S.t(lang, 'favorites')),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text('$favoriteCount'),
-                      const SizedBox(width: 4),
-                      const Icon(Icons.chevron_right),
-                    ],
-                  ),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const FavoritesScreen()),
-                  ),
+              ),
+              const _SettingsDivider(),
+              _SettingsTile(
+                icon: Icons.star_rounded,
+                color: Colors.pink,
+                title: S.t(lang, 'favorites'),
+                trailingText: '$favoriteCount',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const FavoritesScreen()),
                 ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.notifications_active_outlined),
-                  title: Text(S.t(lang, 'reminders')),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text('$reminderCount'),
-                      const SizedBox(width: 4),
-                      const Icon(Icons.chevron_right),
-                    ],
-                  ),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const RemindersScreen()),
-                  ),
+              ),
+              const _SettingsDivider(),
+              _SettingsTile(
+                icon: Icons.notifications_active_rounded,
+                color: Colors.orange,
+                title: S.t(lang, 'reminders'),
+                trailingText: '$reminderCount',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const RemindersScreen()),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
           _SectionLabel(S.t(lang, 'aboutSection')),
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.info_outline),
-                  title: Text(S.t(lang, 'aboutApp')),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const AboutScreen()),
-                  ),
+          _SettingsCard(
+            children: [
+              _SettingsTile(
+                icon: Icons.info_rounded,
+                color: Colors.blueGrey,
+                title: S.t(lang, 'aboutApp'),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const AboutScreen()),
                 ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.privacy_tip_outlined),
-                  title: Text(S.t(lang, 'privacy')),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const PrivacyScreen()),
-                  ),
+              ),
+              const _SettingsDivider(),
+              _SettingsTile(
+                icon: Icons.privacy_tip_rounded,
+                color: Colors.blueGrey,
+                title: S.t(lang, 'privacy'),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const PrivacyScreen()),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
           const SizedBox(height: 28),
           if (isGuest)
-            Card(
-              clipBehavior: Clip.antiAlias,
-              child: ListTile(
-                leading: Icon(Icons.person_add_alt_1, color: Theme.of(context).colorScheme.primary),
-                title: Text(S.t(lang, 'createAccountButton')),
-                subtitle: Text(S.t(lang, 'guestAccountSubtitle')),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+            _SettingsCard(
+              children: [
+                _SettingsTile(
+                  icon: Icons.person_add_alt_1_rounded,
+                  color: scheme.primary,
+                  title: S.t(lang, 'createAccountButton'),
+                  subtitle: S.t(lang, 'guestAccountSubtitle'),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const LoginScreen()),
+                  ),
                 ),
-              ),
+              ],
             )
           else
-            Card(
-              clipBehavior: Clip.antiAlias,
-              child: ListTile(
-                leading: const Icon(Icons.logout, color: Colors.redAccent),
-                title: Text(S.t(lang, 'logout'), style: const TextStyle(color: Colors.redAccent)),
-                onTap: () => _confirmLogout(context, ref, lang),
-              ),
+            _SettingsCard(
+              children: [
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  leading: const _IconBadge(icon: Icons.logout_rounded, color: Colors.redAccent),
+                  title: Text(
+                    S.t(lang, 'logout'),
+                    style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w600),
+                  ),
+                  onTap: () => _confirmLogout(context, ref, lang),
+                ),
+              ],
             ),
           const SizedBox(height: 16),
         ],
       ),
+    );
+  }
+}
+
+/// Consistent rounded card shell used for every settings group — flat
+/// (no shadow), a soft fill color and generous corner radius so grouped
+/// rows read as one unified block instead of a plain list.
+class _SettingsCard extends StatelessWidget {
+  final List<Widget> children;
+  const _SettingsCard({required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(children: children),
+    );
+  }
+}
+
+/// A divider inset to align with the row titles (past the icon badge),
+/// rather than running edge-to-edge under the icon.
+class _SettingsDivider extends StatelessWidget {
+  const _SettingsDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return Divider(
+      height: 1,
+      indent: 60,
+      color: Theme.of(context).colorScheme.outlineVariant.withAlpha(102),
+    );
+  }
+}
+
+/// Small rounded-square icon badge (iOS Settings-style) that gives each row
+/// a distinct accent color instead of a flat monochrome icon.
+class _IconBadge extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  const _IconBadge({required this.icon, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 32,
+      height: 32,
+      decoration: BoxDecoration(
+        color: color.withAlpha(41),
+        borderRadius: BorderRadius.circular(9),
+      ),
+      alignment: Alignment.center,
+      child: Icon(icon, size: 18, color: color),
+    );
+  }
+}
+
+/// A navigation row: colored icon badge, title, optional subtitle, and
+/// either a trailing value + chevron or just a chevron.
+class _SettingsTile extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String? subtitle;
+  final String? trailingText;
+  final VoidCallback onTap;
+
+  const _SettingsTile({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.onTap,
+    this.subtitle,
+    this.trailingText,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      leading: _IconBadge(icon: icon, color: color),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
+      subtitle: subtitle == null ? null : Text(subtitle!),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (trailingText != null) ...[
+            Text(trailingText!, style: TextStyle(color: scheme.onSurfaceVariant)),
+            const SizedBox(width: 6),
+          ],
+          Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+        ],
+      ),
+      onTap: onTap,
+    );
+  }
+}
+
+/// A toggle row with the same colored icon badge as [_SettingsTile], for
+/// visual consistency between navigation rows and switches.
+class _SettingsSwitchTile extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String title;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  const _SettingsSwitchTile({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SwitchListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      secondary: _IconBadge(icon: icon, color: color),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
+      value: value,
+      onChanged: onChanged,
     );
   }
 }
@@ -307,7 +416,7 @@ class _SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 8),
+      padding: const EdgeInsets.only(left: 8, bottom: 8),
       child: Text(
         text.toUpperCase(),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(

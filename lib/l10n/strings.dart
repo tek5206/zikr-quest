@@ -741,14 +741,6 @@ class S {
       'bn': 'শব্দ প্রভাব',
       'hi': 'ध्वनि प्रभाव',
     },
-    'soundEffectsSubtitle': {
-      'en': 'Play a sound on each tap and when a goal is completed',
-      'tr': 'Her dokunuşta ve hedef tamamlandığında ses çal',
-      'ar': 'تشغيل صوت عند كل نقرة وعند إتمام الهدف',
-      'es': 'Reproduce un sonido en cada toque y al completar una meta',
-      'bn': 'প্রতিটি ট্যাপ এবং লক্ষ্য সম্পূর্ণ হলে শব্দ বাজান',
-      'hi': 'हर टैप पर और लक्ष्य पूरा होने पर ध्वनि चलाएं',
-    },
     'hapticFeedback': {
       'en': 'Haptic feedback',
       'tr': 'Titreşim geri bildirimi',
@@ -756,14 +748,6 @@ class S {
       'es': 'Vibración táctil',
       'bn': 'হ্যাপটিক প্রতিক্রিয়া',
       'hi': 'हैप्टिक फीडबैक',
-    },
-    'hapticFeedbackSubtitle': {
-      'en': 'Vibrate on each tap and when a goal is completed',
-      'tr': 'Her dokunuşta ve hedef tamamlandığında titreşim ver',
-      'ar': 'الاهتزاز عند كل نقرة وعند إتمام الهدف',
-      'es': 'Vibra en cada toque y al completar una meta',
-      'bn': 'প্রতিটি ট্যাপ এবং লক্ষ্য সম্পূর্ণ হলে কম্পন করুন',
-      'hi': 'हर टैप पर और लक्ष्य पूरा होने पर वाइब्रेट करें',
     },
     'edit': {
       'en': 'Edit',
