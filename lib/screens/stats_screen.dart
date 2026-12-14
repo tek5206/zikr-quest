@@ -7,6 +7,7 @@ import '../l10n/content_translations.dart';
 import '../l10n/strings.dart';
 import '../models/dhikr.dart';
 import '../state/locale_provider.dart';
+import '../state/providers.dart';
 import '../state/stats_providers.dart';
 import '../theme/app_theme.dart';
 
@@ -81,7 +82,11 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           const SizedBox(height: 24),
           _SectionLabel(S.t(lang, 'topDhikrsTitle')),
           const SizedBox(height: 10),
-          _TopDhikrsCard(entries: stats.topDhikrs, lang: lang),
+          _TopDhikrsCard(
+            entries: stats.topDhikrs,
+            catalog: ref.watch(dhikrListProvider),
+            lang: lang,
+          ),
           const SizedBox(height: 16),
         ],
       ),
@@ -454,8 +459,9 @@ class _SimpleBarChart extends StatelessWidget {
 
 class _TopDhikrsCard extends StatelessWidget {
   final List<MapEntry<String, int>> entries;
+  final List<Dhikr> catalog;
   final AppLanguage lang;
-  const _TopDhikrsCard({required this.entries, required this.lang});
+  const _TopDhikrsCard({required this.entries, required this.catalog, required this.lang});
 
   @override
   Widget build(BuildContext context) {
@@ -486,7 +492,17 @@ class _TopDhikrsCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: _TopDhikrRow(
-                  dhikr: builtInDhikrs.firstWhere((d) => d.id == entry.key),
+                  dhikr: catalog.firstWhere(
+                    (d) => d.id == entry.key,
+                    orElse: () => Dhikr(
+                      id: entry.key,
+                      arabic: '',
+                      transliteration: entry.key,
+                      meaning: '',
+                      targetPresets: const [33],
+                      defaultTarget: 33,
+                    ),
+                  ),
                   count: entry.value,
                   fraction: maxVal == 0 ? 0 : entry.value / maxVal,
                   color: barColor,

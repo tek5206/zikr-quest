@@ -10,9 +10,11 @@ import '../models/dhikr.dart';
 import '../models/dhikr_topic.dart';
 import '../state/locale_provider.dart';
 import '../state/providers.dart';
+import '../theme/app_theme.dart';
 import '../widgets/topic_filter_bar.dart';
 import '../widgets/topic_tag_chips.dart';
 import 'counter_screen.dart';
+import 'custom_dhikr_screen.dart';
 
 /// Dhikr selection screen: the user taps a dhikr to move to its counter.
 /// Has a search field and a "Ne için?" topic filter bar, like the 99 Names
@@ -63,6 +65,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(S.t(lang, 'appTitle')),
+        actions: [
+          IconButton(
+            tooltip: S.t(lang, 'addCustomDhikr'),
+            icon: const Icon(Icons.add_circle_outline),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const CustomDhikrScreen()),
+            ),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -118,7 +129,39 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       final dhikr = results[index];
                       final total = repo.totalFor(dhikr.id);
                       final today = repo.todayFor(dhikr.id);
-                      return _DhikrCard(dhikr: dhikr, total: total, today: today, lang: lang);
+                      final isCustom = dhikr.id.startsWith('custom_');
+                      return _DhikrCard(
+                        dhikr: dhikr,
+                        total: total,
+                        today: today,
+                        lang: lang,
+                        onDelete: isCustom
+                            ? () async {
+                                final confirmed = await showDialog<bool>(
+                                  context: context,
+                                  builder: (ctx) => AlertDialog(
+                                    title: Text(S.t(lang, 'deleteCustomDhikr')),
+                                    content: Text(S.t(lang, 'deleteCustomDhikrConfirmBody')),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () => Navigator.of(ctx).pop(false),
+                                        child: Text(S.t(lang, 'cancel')),
+                                      ),
+                                      FilledButton(
+                                        onPressed: () => Navigator.of(ctx).pop(true),
+                                        child: Text(S.t(lang, 'deleteCustomDhikr')),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                                if (confirmed == true) {
+                                  await ref
+                                      .read(customDhikrsProvider.notifier)
+                                      .delete(dhikr.id);
+                                }
+                              }
+                            : null,
+                      );
                     },
                   ),
           ),
@@ -133,12 +176,14 @@ class _DhikrCard extends StatelessWidget {
   final int total;
   final int today;
   final AppLanguage lang;
+  final VoidCallback? onDelete;
 
   const _DhikrCard({
     required this.dhikr,
     required this.total,
     required this.today,
     required this.lang,
+    this.onDelete,
   });
 
   @override
@@ -161,15 +206,38 @@ class _DhikrCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      ContentTranslations.dhikrTransliteration(dhikr, lang).isEmpty
-                          ? dhikr.arabic
-                          : ContentTranslations.dhikrTransliteration(dhikr, lang),
-                      style: Theme.of(context).textTheme.titleMedium,
-                      textDirection:
-                          ContentTranslations.dhikrTransliteration(dhikr, lang).isEmpty
-                              ? TextDirection.rtl
-                              : TextDirection.ltr,
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            ContentTranslations.dhikrTransliteration(dhikr, lang).isEmpty
+                                ? dhikr.arabic
+                                : ContentTranslations.dhikrTransliteration(dhikr, lang),
+                            style: Theme.of(context).textTheme.titleMedium,
+                            textDirection:
+                                ContentTranslations.dhikrTransliteration(dhikr, lang).isEmpty
+                                    ? TextDirection.rtl
+                                    : TextDirection.ltr,
+                          ),
+                        ),
+                        if (onDelete != null) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: AppTheme.gold.withAlpha(41),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              S.t(lang, 'customDhikrBadge'),
+                              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    color: AppTheme.gold,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                     const SizedBox(height: 2),
                     Text(ContentTranslations.dhikrMeaning(dhikr, lang)),
@@ -190,6 +258,18 @@ class _DhikrCard extends StatelessWidget {
                     '${S.t(lang, 'total')}: $total',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
+                  if (onDelete != null)
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      icon: Icon(
+                        Icons.delete_outline,
+                        size: 18,
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                      onPressed: onDelete,
+                    ),
                 ],
               ),
             ],

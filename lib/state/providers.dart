@@ -9,8 +9,50 @@ final dhikrRepositoryProvider = Provider<DhikrRepository>((ref) {
   throw UnimplementedError('main.dart içinde override edilmeli');
 });
 
-/// Katalogdaki sabit zikir listesi.
-final dhikrListProvider = Provider<List<Dhikr>>((ref) => builtInDhikrs);
+/// Kullanıcının kendi oluşturduğu zikirler — [DhikrRepository] üzerinden
+/// kalıcı, hafızada bir [List] olarak tutulur ki eklenince/silinince her
+/// yerde (ana liste, arama, "zikri değiştir" sayfası) anında güncellensin.
+class CustomDhikrsNotifier extends StateNotifier<List<Dhikr>> {
+  CustomDhikrsNotifier(this._ref)
+      : super(_ref.read(dhikrRepositoryProvider).customDhikrs);
+
+  final Ref _ref;
+
+  Future<Dhikr> add({
+    required String transliteration,
+    required String meaning,
+    String arabic = '',
+    required int defaultTarget,
+  }) async {
+    final repo = _ref.read(dhikrRepositoryProvider);
+    final dhikr = await repo.addCustomDhikr(
+      transliteration: transliteration,
+      meaning: meaning,
+      arabic: arabic,
+      defaultTarget: defaultTarget,
+    );
+    state = repo.customDhikrs;
+    return dhikr;
+  }
+
+  Future<void> delete(String id) async {
+    final repo = _ref.read(dhikrRepositoryProvider);
+    await repo.deleteCustomDhikr(id);
+    state = repo.customDhikrs;
+  }
+}
+
+final customDhikrsProvider =
+    StateNotifierProvider<CustomDhikrsNotifier, List<Dhikr>>((ref) {
+  return CustomDhikrsNotifier(ref);
+});
+
+/// Katalogdaki zikir listesi: yerleşik zikirler + kullanıcının eklediği
+/// özel zikirler.
+final dhikrListProvider = Provider<List<Dhikr>>((ref) {
+  final custom = ref.watch(customDhikrsProvider);
+  return [...builtInDhikrs, ...custom];
+});
 
 /// Güncel seri bilgisini okumak için (ekran her tamamlanmada invalidate edilir).
 final streakProvider = Provider<({int current, int longest})>((ref) {

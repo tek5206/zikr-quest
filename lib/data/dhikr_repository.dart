@@ -68,7 +68,7 @@ class DhikrRepository {
   /// Şimdiye kadar çekilen TÜM zikirlerin toplamı (tüm zikir türleri dahil).
   int get totalAllTime {
     var sum = 0;
-    for (final d in builtInDhikrs) {
+    for (final d in allDhikrs) {
       sum += totalFor(d.id);
     }
     return sum;
@@ -78,7 +78,7 @@ class DhikrRepository {
   int totalForAllOn(DateTime date) {
     final key = _dayFormat.format(date);
     var sum = 0;
-    for (final d in builtInDhikrs) {
+    for (final d in allDhikrs) {
       sum += dailyBox.get('${d.id}_$key', defaultValue: 0)!;
     }
     return sum;
@@ -172,7 +172,7 @@ class DhikrRepository {
   /// (hiç çekilmemiş olanlar listeye girmez).
   List<MapEntry<String, int>> topDhikrTotals({int topN = 5}) {
     final entries = [
-      for (final d in builtInDhikrs) MapEntry(d.id, totalFor(d.id)),
+      for (final d in allDhikrs) MapEntry(d.id, totalFor(d.id)),
     ].where((e) => e.value > 0).toList()
       ..sort((a, b) => b.value.compareTo(a.value));
     return entries.take(topN).toList();
@@ -225,6 +225,84 @@ class DhikrRepository {
 
   Future<void> setSoundEnabled(bool value) => _metaBox.put('soundEnabled', value);
   Future<void> setHapticEnabled(bool value) => _metaBox.put('hapticEnabled', value);
+
+  // ---- Özel (kullanıcı tanımlı) zikirler ----
+
+  /// Kullanıcının kendi oluşturduğu zikirler — [builtInDhikrs]'e ek olarak
+  /// katalogda görünürler. `id` her zaman `custom_` ile başlar, böylece
+  /// yerleşik zikirlerle asla çakışmaz.
+  List<Dhikr> get customDhikrs {
+    final raw =
+        (_metaBox.get('customDhikrs', defaultValue: const <Map>[]) as List).cast<Map>();
+    return raw.map(_customDhikrFromMap).toList();
+  }
+
+  /// Yerleşik + kullanıcı tanımlı tüm zikirler — toplu istatistikler
+  /// (toplam, günlük/haftalık/aylık seriler, en çok çekilenler) bu listeyi
+  /// kullanır, böylece özel bir zikir de tüm sayımlara dahil olur.
+  List<Dhikr> get allDhikrs => [...builtInDhikrs, ...customDhikrs];
+
+  static List<int> _presetsFor(int target) {
+    final set = <int>{if (target > 0) target, 33, 100};
+    final list = set.toList()..sort();
+    return list.take(3).toList();
+  }
+
+  Map<String, dynamic> _customDhikrToMap(Dhikr d) => {
+        'id': d.id,
+        'arabic': d.arabic,
+        'transliteration': d.transliteration,
+        'meaning': d.meaning,
+        'targetPresets': d.targetPresets,
+        'defaultTarget': d.defaultTarget,
+      };
+
+  Dhikr _customDhikrFromMap(Map m) => Dhikr(
+        id: m['id'] as String,
+        arabic: (m['arabic'] as String?) ?? '',
+        transliteration: (m['transliteration'] as String?) ?? '',
+        meaning: (m['meaning'] as String?) ?? '',
+        targetPresets: ((m['targetPresets'] as List?) ?? const [33, 100, 1000]).cast<int>(),
+        defaultTarget: (m['defaultTarget'] as int?) ?? 33,
+      );
+
+  /// Yeni bir özel zikir ekler ve onu geri döndürür.
+  Future<Dhikr> addCustomDhikr({
+    required String transliteration,
+    required String meaning,
+    String arabic = '',
+    required int defaultTarget,
+  }) async {
+    final id = 'custom_${DateTime.now().microsecondsSinceEpoch}';
+    final dhikr = Dhikr(
+      id: id,
+      arabic: arabic.trim().isEmpty ? transliteration.trim() : arabic.trim(),
+      transliteration: transliteration.trim(),
+      meaning: meaning.trim(),
+      targetPresets: _presetsFor(defaultTarget),
+      defaultTarget: defaultTarget,
+    );
+    final current = customDhikrs.map(_customDhikrToMap).toList()
+      ..add(_customDhikrToMap(dhikr));
+    await _metaBox.put('customDhikrs', current);
+    return dhikr;
+  }
+
+  /// Bir özel zikri; kaydını, bugünkü sayacını ve favori durumunu birlikte
+  /// kaldırır. Yerleşik zikirler üzerinde çağrılması no-op'tur (listede
+  /// bulunamaz).
+  Future<void> deleteCustomDhikr(String id) async {
+    final current = customDhikrs.where((d) => d.id != id).map(_customDhikrToMap).toList();
+    await _metaBox.put('customDhikrs', current);
+
+    await progressBox.delete(id);
+    final dailyKeysToRemove =
+        dailyBox.keys.map((k) => k as String).where((k) => k.startsWith('${id}_')).toList();
+    for (final key in dailyKeysToRemove) {
+      await dailyBox.delete(key);
+    }
+    if (isFavorite(id)) await toggleFavorite(id);
+  }
 
   // ---- Favoriler (favorites) ----
 

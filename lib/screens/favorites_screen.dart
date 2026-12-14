@@ -5,11 +5,11 @@ import '../l10n/app_language.dart';
 import '../l10n/content_translations.dart';
 import '../l10n/dua_translations.dart';
 import '../l10n/strings.dart';
-import '../models/dhikr.dart';
 import '../models/divine_name.dart';
 import '../models/dua.dart';
 import '../state/favorites_provider.dart';
 import '../state/locale_provider.dart';
+import '../state/providers.dart';
 import '../theme/app_theme.dart';
 import 'counter_screen.dart';
 import 'dua_category_screen.dart';
@@ -108,7 +108,8 @@ class _FavoriteTile extends ConsumerWidget {
       );
     }
 
-    final dhikrMatches = builtInDhikrs.where((d) => d.id == id);
+    final catalog = ref.watch(dhikrListProvider);
+    final dhikrMatches = catalog.where((d) => d.id == id);
     if (dhikrMatches.isNotEmpty) {
       final dhikr = dhikrMatches.first;
       final translit = ContentTranslations.dhikrTransliteration(dhikr, lang);
