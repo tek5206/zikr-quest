@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,37 +7,78 @@ import '../models/reminder.dart';
 import '../state/locale_provider.dart';
 import '../state/reminders_provider.dart';
 
-/// Kullanıcının kendi ekleyip kaldırabildiği günlük hatırlatma saatleri.
-/// Her saat ayrı bir yerel bildirim olarak kurulur (bkz. NotificationService).
-class RemindersScreen extends ConsumerWidget {
+String _formatTime(int hour, int minute) =>
+    '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+
+/// Kullanıcının kendi ekleyip kaldırabildiği günlük hatırlatma saatleri —
+/// iOS'un Saat uygulamasındaki alarm listesine benzer bir düzen: üstte
+/// Düzenle/Tamam ile silme modu, her satıra dokununca o saati değiştiren
+/// bir saat tekerleği (CupertinoDatePicker) açılıyor.
+class RemindersScreen extends ConsumerStatefulWidget {
   const RemindersScreen({super.key});
 
-  Future<void> _addReminder(BuildContext context, WidgetRef ref) async {
+  @override
+  ConsumerState<RemindersScreen> createState() => _RemindersScreenState();
+}
+
+class _RemindersScreenState extends ConsumerState<RemindersScreen> {
+  bool _editing = false;
+
+  void _showSnack(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _openEditor({Reminder? existing}) async {
     final lang = ref.read(languageProvider);
-    final picked = await showTimePicker(
+    final initialHour = existing?.hour ?? TimeOfDay.now().hour;
+    final initialMinute = existing?.minute ?? TimeOfDay.now().minute;
+
+    final picked = await showModalBottomSheet<(int, int)>(
       context: context,
-      initialTime: TimeOfDay.now(),
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => _TimeEditorSheet(
+        title: existing == null ? S.t(lang, 'addReminder') : S.t(lang, 'editReminder'),
+        initialHour: initialHour,
+        initialMinute: initialMinute,
+      ),
     );
     if (picked == null) return;
+    final (hour, minute) = picked;
 
-    final granted = await ref
-        .read(remindersProvider.notifier)
-        .addReminder(picked.hour, picked.minute);
-
-    if (!granted && context.mounted) {
-      ScaffoldMessenger.of(context)
-        ..clearSnackBars()
-        ..showSnackBar(SnackBar(content: Text(S.t(lang, 'notificationPermissionDenied'))));
+    if (existing == null) {
+      final granted = await ref.read(remindersProvider.notifier).addReminder(hour, minute);
+      if (!granted) _showSnack(S.t(lang, 'notificationPermissionDenied'));
+    } else {
+      ref.read(remindersProvider.notifier).updateTime(existing.id, hour, minute);
     }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final lang = ref.watch(languageProvider);
     final reminders = ref.watch(remindersProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(S.t(lang, 'reminders'))),
+      appBar: AppBar(
+        title: Text(S.t(lang, 'reminders')),
+        actions: [
+          if (reminders.isNotEmpty)
+            TextButton(
+              onPressed: () => setState(() => _editing = !_editing),
+              child: Text(S.t(lang, _editing ? 'done' : 'edit')),
+            ),
+          IconButton(
+            icon: const Icon(Icons.add),
+            onPressed: () => _openEditor(),
+          ),
+        ],
+      ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -62,21 +104,24 @@ class RemindersScreen extends ConsumerWidget {
                       ),
                     ),
                   )
-                : ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                    children: [
-                      for (final reminder in reminders)
-                        _ReminderTile(reminder: reminder),
-                    ],
+                : ListView.separated(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    itemCount: reminders.length,
+                    separatorBuilder: (_, __) => const Divider(height: 1, indent: 20),
+                    itemBuilder: (context, index) {
+                      final reminder = reminders[index];
+                      return _ReminderRow(
+                        reminder: reminder,
+                        reminderLabel: S.t(lang, 'reminderLabel'),
+                        editing: _editing,
+                        onTap: () => _openEditor(existing: reminder),
+                        onDelete: () =>
+                            ref.read(remindersProvider.notifier).removeReminder(reminder.id),
+                        onToggle: (value) =>
+                            ref.read(remindersProvider.notifier).setEnabled(reminder.id, value),
+                      );
+                    },
                   ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: FilledButton.icon(
-              onPressed: () => _addReminder(context, ref),
-              icon: const Icon(Icons.add_alarm),
-              label: Text(S.t(lang, 'addReminder')),
-            ),
           ),
         ],
       ),
@@ -84,34 +129,147 @@ class RemindersScreen extends ConsumerWidget {
   }
 }
 
-class _ReminderTile extends ConsumerWidget {
+class _ReminderRow extends StatelessWidget {
   final Reminder reminder;
-  const _ReminderTile({required this.reminder});
+  final String reminderLabel;
+  final bool editing;
+  final VoidCallback onTap;
+  final VoidCallback onDelete;
+  final ValueChanged<bool> onToggle;
+
+  const _ReminderRow({
+    required this.reminder,
+    required this.reminderLabel,
+    required this.editing,
+    required this.onTap,
+    required this.onDelete,
+    required this.onToggle,
+  });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final time = TimeOfDay(hour: reminder.hour, minute: reminder.minute);
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      margin: const EdgeInsets.only(bottom: 10),
-      child: ListTile(
-        leading: const Icon(Icons.notifications_active_outlined),
-        title: Text(
-          time.format(context),
-          style: Theme.of(context).textTheme.titleMedium,
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Row(
+          children: [
+            if (editing) ...[
+              IconButton(
+                icon: const Icon(Icons.remove_circle, color: Colors.redAccent),
+                onPressed: onDelete,
+                visualDensity: VisualDensity.compact,
+              ),
+              const SizedBox(width: 4),
+            ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _formatTime(reminder.hour, reminder.minute),
+                    style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                          fontWeight: FontWeight.w300,
+                          color: reminder.enabled
+                              ? Theme.of(context).colorScheme.onSurface
+                              : Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                  ),
+                  Text(
+                    reminderLabel,
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodySmall
+                        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  ),
+                ],
+              ),
+            ),
+            if (editing)
+              const Icon(Icons.chevron_right)
+            else
+              Switch(value: reminder.enabled, onChanged: onToggle),
+          ],
         ),
-        trailing: Row(
+      ),
+    );
+  }
+}
+
+/// iOS Saat uygulamasının "Edit Alarm" ekranına benzer: üstte kapat (X) /
+/// kaydet (✓) düğmeleri, altında 24 saatlik iki sütunlu bir saat tekerleği.
+class _TimeEditorSheet extends StatefulWidget {
+  final String title;
+  final int initialHour;
+  final int initialMinute;
+
+  const _TimeEditorSheet({
+    required this.title,
+    required this.initialHour,
+    required this.initialMinute,
+  });
+
+  @override
+  State<_TimeEditorSheet> createState() => _TimeEditorSheetState();
+}
+
+class _TimeEditorSheetState extends State<_TimeEditorSheet> {
+  late DateTime _selected;
+
+  @override
+  void initState() {
+    super.initState();
+    _selected = DateTime(2024, 1, 1, widget.initialHour, widget.initialMinute);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Switch(
-              value: reminder.enabled,
-              onChanged: (value) =>
-                  ref.read(remindersProvider.notifier).setEnabled(reminder.id, value),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                  Text(widget.title, style: Theme.of(context).textTheme.titleMedium),
+                  IconButton(
+                    icon: Icon(Icons.check_circle, color: Theme.of(context).colorScheme.primary, size: 32),
+                    onPressed: () =>
+                        Navigator.of(context).pop((_selected.hour, _selected.minute)),
+                  ),
+                ],
+              ),
             ),
-            IconButton(
-              icon: const Icon(Icons.delete_outline),
-              onPressed: () => ref.read(remindersProvider.notifier).removeReminder(reminder.id),
+            SizedBox(
+              height: 220,
+              child: CupertinoTheme(
+                data: CupertinoThemeData(
+                  brightness: Theme.of(context).brightness,
+                  textTheme: CupertinoTextThemeData(
+                    dateTimePickerTextStyle: Theme.of(context)
+                        .textTheme
+                        .headlineSmall
+                        ?.copyWith(color: Theme.of(context).colorScheme.onSurface),
+                  ),
+                ),
+                child: CupertinoDatePicker(
+                  mode: CupertinoDatePickerMode.time,
+                  use24hFormat: true,
+                  initialDateTime: _selected,
+                  onDateTimeChanged: (value) => _selected = value,
+                ),
+              ),
             ),
+            const SizedBox(height: 12),
           ],
         ),
       ),

@@ -49,6 +49,16 @@ class RemindersNotifier extends StateNotifier<List<Reminder>> {
     return true;
   }
 
+  /// Var olan bir hatırlatmanın saatini değiştirir (açık/kapalı durumu
+  /// korunur).
+  void updateTime(String id, int hour, int minute) {
+    state = [
+      for (final r in state)
+        r.id == id ? Reminder(id: r.id, hour: hour, minute: minute, enabled: r.enabled) : r,
+    ]..sort((a, b) => a.minuteOfDay.compareTo(b.minuteOfDay));
+    _persistAndReschedule();
+  }
+
   void removeReminder(String id) {
     state = state.where((r) => r.id != id).toList();
     _persistAndReschedule();
