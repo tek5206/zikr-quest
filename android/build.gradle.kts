@@ -15,19 +15,18 @@ subprojects {
     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 
-    // Bazı eski eklentiler (ör. flutter_timezone) kendi Kotlin derleme
-    // hedefini (1.8) bırakıyor; bu da Android Gradle Plugin'in o modül
-    // için kullandığı Java hedefinden (varsayılan: 11) farklı olduğundan
-    // "Inconsistent JVM Target Compatibility" hatasına yol açıyor.
-    //
-    // ÖNEMLİ: burada Java tarafına DOKUNMUYORUZ — JavaCompile görevinin
-    // sourceCompatibility/targetCompatibility'sini elle "17" gibi bir
-    // değere zorlamak denendi ama AGP'nin o görev için özel olarak
-    // kurduğu Android bootclasspath'ini (android.jar) bozdu ve "package
-    // android.app does not exist" gibi bambaşka bir hataya yol açtı.
-    // Bunun yerine sadece Kotlin tarafını, AGP'nin zaten kullandığı Java
-    // hedefiyle (11) eşleştiriyoruz — Java'nın kendi varsayılan/doğru
-    // yapılandırmasına hiç dokunmadan.
+    // Bazı eski eklentiler kendi Kotlin derleme hedefini (1.8) bırakıyor;
+    // bu da Android Gradle Plugin'in o modül için kullandığı Java
+    // hedefinden farklı olduğundan "Inconsistent JVM Target Compatibility"
+    // hatasına yol açıyor. Ayrıca bu Java hedefi eklentiden eklentiye
+    // DEĞİŞKEN (ör. flutter_timezone 11, audioplayers_android 17
+    // kullanıyor) — bu yüzden sabit bir sayı zorlamak yerine, her alt
+    // projenin KENDİ gerçek Java hedefini (zaten doğru kurulmuş olan,
+    // AGP'nin Android bootclasspath'iyle uyumlu hali) okuyup Kotlin'i
+    // ona eşitliyoruz. Java tarafına hiç dokunmuyoruz — elle "17" gibi
+    // bir değere zorlamak denendi ama AGP'nin android.jar bootclasspath
+    // bağlantısını bozup "package android.app does not exist" gibi
+    // bambaşka bir hataya yol açmıştı.
     //
     // NOT: bu, aşağıdaki evaluationDependsOn(":app") satırından ÖNCE
     // kaydedilmeli — o satır çağrıldığı an ":app" projesini hemen
@@ -42,18 +41,19 @@ subprojects {
     // jvmTarget'ı tekrar 1.8'e döndürüyor. İçteki afterEvaluate çağrısı,
     // dıştaki çalışırken kuyruğun SONUNA yeni bir eylem ekliyor; Gradle bu
     // kuyruğu boşalana kadar işlemeye devam ettiğinden, içteki kod garanti
-    // şekilde en son çalışıp bizim 11 değerimizi kalıcı kılıyor.
-    // :app kendi build.gradle.kts'inde Java ve Kotlin'i tutarlı şekilde
-    // zaten 17'ye ayarlıyor (sourceCompatibility/targetCompatibility ve
-    // kotlin.compilerOptions.jvmTarget) — burada onu 11'e zorlarsak bu
-    // sefer :app için Java=17/Kotlin=11 uyuşmazlığı yaratırız. Bu yüzden
-    // bu düzeltme yalnızca diğer alt-projelere (üçüncü parti eklentilere)
-    // uygulanıyor.
+    // şekilde en son çalışıp bizim değerimizi kalıcı kılıyor.
+    // :app kendi build.gradle.kts'inde Java ve Kotlin'i zaten tutarlı
+    // şekilde (17/17) ayarlıyor, bu yüzden ona dokunmuyoruz.
     if (path != ":app") {
         afterEvaluate {
             afterEvaluate {
-                tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-                    compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+                val javaTarget = tasks.withType<JavaCompile>().firstOrNull()?.targetCompatibility
+                if (javaTarget != null) {
+                    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+                        compilerOptions.jvmTarget.set(
+                            org.jetbrains.kotlin.gradle.dsl.JvmTarget.fromTarget(javaTarget)
+                        )
+                    }
                 }
             }
         }
