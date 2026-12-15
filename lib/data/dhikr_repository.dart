@@ -25,15 +25,26 @@ class DhikrRepository {
 
   static final _dayFormat = DateFormat('yyyy-MM-dd');
 
+  /// iOS tarafında ana uygulama ile widget extension'ının aynı verileri
+  /// paylaşabilmesi için kullandığı App Group kimliği. Bu kimlik Xcode'da
+  /// hem Runner hem de widget extension hedefinin "Signing & Capabilities"
+  /// sekmesinde App Groups özelliğine BİREBİR AYNI şekilde eklenmeli
+  /// (bkz. README'deki iOS kurulum adımları). Android'de karşılığı yok,
+  /// setAppGroupId çağrısı o platformda zaten no-op.
+  static const _iosAppGroupId = 'group.com.enes.zikrquest.zikrQuest.widget';
+
   Future<void> init() async {
     await Hive.initFlutter();
     progressBox = await Hive.openBox<int>(_progressBoxName);
     dailyBox = await Hive.openBox<int>(_dailyBoxName);
     _metaBox = await Hive.openBox(_metaBoxName);
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      await HomeWidget.setAppGroupId(_iosAppGroupId);
+    }
     // Uygulama her açıldığında ana ekran widget'ını da güncel veriyle
     // senkronize et (ör. widget telefona yeni eklendiğinde veya gece
     // yarısını geçip "bugün" sıfırlandığında doğru değeri göstersin diye).
-    await _syncAndroidWidget();
+    await _syncHomeWidget();
   }
 
   /// En son hangi zikrin sayıldığı — ana ekran widget'ına dokunulduğunda
@@ -41,18 +52,24 @@ class DhikrRepository {
   String? get lastActiveDhikrId => _metaBox.get('lastActiveDhikrId') as String?;
 
   /// Ana ekran widget'ının verisini (bugünkü toplam + güncel seri) native
-  /// tarafa yazar ve widget'ı yeniden çizmesi için uyarır. Yalnızca
-  /// Android'de anlamlı (home_widget App Group gerektiren iOS tarafı henüz
-  /// kurulmadı), bu yüzden diğer platformlarda sessizce atlanır. Widget
-  /// henüz eklenmemiş olsa bile home_widget çağrıları hata fırlatmaz, ama
-  /// olası bir platform-kanalı sorunu uygulamanın ana akışını bozmasın diye
-  /// yine de try/catch ile sarılıyor.
-  Future<void> _syncAndroidWidget() async {
-    if (defaultTargetPlatform != TargetPlatform.android) return;
+  /// tarafa yazar ve widget'ı yeniden çizmesi için uyarır. Android'de ve
+  /// (App Group + widget extension kurulduktan sonra) iOS'ta çalışır;
+  /// başka platformlarda sessizce atlanır. Widget henüz eklenmemiş olsa
+  /// bile home_widget çağrıları hata fırlatmaz, ama olası bir
+  /// platform-kanalı sorunu uygulamanın ana akışını bozmasın diye yine de
+  /// try/catch ile sarılıyor.
+  Future<void> _syncHomeWidget() async {
+    if (defaultTargetPlatform != TargetPlatform.android &&
+        defaultTargetPlatform != TargetPlatform.iOS) {
+      return;
+    }
     try {
       await HomeWidget.saveWidgetData<String>('today_count', todayTotalAll.toString());
       await HomeWidget.saveWidgetData<String>('current_streak', currentStreak.toString());
-      await HomeWidget.updateWidget(androidName: 'ZikrHomeWidgetProvider');
+      await HomeWidget.updateWidget(
+        androidName: 'ZikrHomeWidgetProvider',
+        iOSName: 'ZikrHomeWidget',
+      );
     } catch (_) {
       // Widget henüz eklenmemiş ya da platform kanalı hazır değil olabilir;
       // bu durumda sessizce yok sayıyoruz.
@@ -75,7 +92,7 @@ class DhikrRepository {
     await dailyBox.put(_todayKey(dhikrId), newToday);
     await _metaBox.put('lastActiveDhikrId', dhikrId);
     await _touchStreak();
-    await _syncAndroidWidget();
+    await _syncHomeWidget();
     return newTotal;
   }
 
@@ -92,7 +109,7 @@ class DhikrRepository {
     final newToday = (todayFor(dhikrId) + delta).clamp(0, 1 << 31);
     await progressBox.put(dhikrId, newTotal);
     await dailyBox.put(_todayKey(dhikrId), newToday);
-    await _syncAndroidWidget();
+    await _syncHomeWidget();
   }
 
   // ---- Toplu istatistikler (tüm zikirler birleşik, hedef/rozet takibi için) ----

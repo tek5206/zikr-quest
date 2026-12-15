@@ -36,6 +36,18 @@
 				<string>com.googleusercontent.apps.371188059697-acnojq36g2u0vn4u3j7th4ai7nntjb8s</string>
 			</array>
 		</dict>
+		<dict>
+			<!-- Ana ekran widget'ına dokunulduğunda açılan deep link için
+			     (bkz. home_widget paketi ve lib/app.dart'taki
+			     HomeWidget.widgetClicked dinleyicisi). Android tarafında
+			     aynı "zikrquest://widget" URI'si zaten kullanılıyordu. -->
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>zikrquest</string>
+			</array>
+		</dict>
 	</array>
 	<key>GIDClientID</key>
 	<string>371188059697-acnojq36g2u0vn4u3j7th4ai7nntjb8s.apps.googleusercontent.com</string>
