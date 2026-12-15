@@ -1,25 +1,81 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:home_widget/home_widget.dart';
 
 import 'l10n/app_language.dart';
+import 'models/dhikr.dart';
 import 'screens/auth/auth_gate.dart';
+import 'screens/counter_screen.dart';
 import 'state/locale_provider.dart';
+import 'state/providers.dart';
 import 'state/reminders_provider.dart';
 import 'state/theme_mode_provider.dart';
 import 'theme/app_theme.dart';
 
-class ZikrQuestApp extends ConsumerWidget {
+/// Ana ekran widget'ına dokunulduğunda, henüz hiçbir ekranın
+/// BuildContext'ine bağlı olmadan sayaç ekranına geçebilmek için global
+/// navigator anahtarı (bkz. [_ZikrQuestAppState._openFromHomeWidget]).
+final navigatorKey = GlobalKey<NavigatorState>();
+
+class ZikrQuestApp extends ConsumerStatefulWidget {
   const ZikrQuestApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ZikrQuestApp> createState() => _ZikrQuestAppState();
+}
+
+class _ZikrQuestAppState extends ConsumerState<ZikrQuestApp> {
+  StreamSubscription<Uri?>? _widgetClickSub;
+
+  @override
+  void initState() {
+    super.initState();
+    // Uygulama widget'a dokunularak soğuk başlatıldıysa (cold start):
+    HomeWidget.initiallyLaunchedFromHomeWidget().then(_openFromHomeWidget);
+    // Uygulama zaten açıkken widget'a dokunulduysa (warm start):
+    _widgetClickSub = HomeWidget.widgetClicked.listen(_openFromHomeWidget);
+  }
+
+  void _openFromHomeWidget(Uri? uri) {
+    if (uri == null || uri.host != 'widget') return;
+    // İlk frame'in (ve AuthGate'in) yerleşmesini bekle ki push, uygulamanın
+    // kendi açılış navigasyonuyla yarışmasın.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final repo = ref.read(dhikrRepositoryProvider);
+      final lastId = repo.lastActiveDhikrId;
+      if (lastId == null) return;
+      Dhikr? match;
+      for (final d in ref.read(dhikrListProvider)) {
+        if (d.id == lastId) {
+          match = d;
+          break;
+        }
+      }
+      if (match == null) return;
+      navigatorKey.currentState?.push(
+        MaterialPageRoute(builder: (_) => CounterScreen(dhikr: match!)),
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _widgetClickSub?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final language = ref.watch(languageProvider);
     final themeMode = ref.watch(appThemeModeProvider);
     // Sadece bir kez okunması (provider'ı canlı tutup kayıtlı hatırlatmaları
     // her açılışta yeniden kurması) için — ekranda bir şey göstermiyor.
     ref.watch(remindersProvider);
     return MaterialApp(
+      navigatorKey: navigatorKey,
       title: 'Zikr Quest',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),

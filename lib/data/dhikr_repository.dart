@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:home_widget/home_widget.dart';
 import 'package:intl/intl.dart';
 
 import '../models/dhikr.dart';
@@ -28,6 +30,33 @@ class DhikrRepository {
     progressBox = await Hive.openBox<int>(_progressBoxName);
     dailyBox = await Hive.openBox<int>(_dailyBoxName);
     _metaBox = await Hive.openBox(_metaBoxName);
+    // Uygulama her açıldığında ana ekran widget'ını da güncel veriyle
+    // senkronize et (ör. widget telefona yeni eklendiğinde veya gece
+    // yarısını geçip "bugün" sıfırlandığında doğru değeri göstersin diye).
+    await _syncAndroidWidget();
+  }
+
+  /// En son hangi zikrin sayıldığı — ana ekran widget'ına dokunulduğunda
+  /// uygulamanın hangi sayaç ekranına açılacağını belirlemek için kullanılır.
+  String? get lastActiveDhikrId => _metaBox.get('lastActiveDhikrId') as String?;
+
+  /// Ana ekran widget'ının verisini (bugünkü toplam + güncel seri) native
+  /// tarafa yazar ve widget'ı yeniden çizmesi için uyarır. Yalnızca
+  /// Android'de anlamlı (home_widget App Group gerektiren iOS tarafı henüz
+  /// kurulmadı), bu yüzden diğer platformlarda sessizce atlanır. Widget
+  /// henüz eklenmemiş olsa bile home_widget çağrıları hata fırlatmaz, ama
+  /// olası bir platform-kanalı sorunu uygulamanın ana akışını bozmasın diye
+  /// yine de try/catch ile sarılıyor.
+  Future<void> _syncAndroidWidget() async {
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      await HomeWidget.saveWidgetData<String>('today_count', todayTotalAll.toString());
+      await HomeWidget.saveWidgetData<String>('current_streak', currentStreak.toString());
+      await HomeWidget.updateWidget(androidName: 'ZikrHomeWidgetProvider');
+    } catch (_) {
+      // Widget henüz eklenmemiş ya da platform kanalı hazır değil olabilir;
+      // bu durumda sessizce yok sayıyoruz.
+    }
   }
 
   String _todayKey(String dhikrId) =>
@@ -44,7 +73,9 @@ class DhikrRepository {
     final newToday = todayFor(dhikrId) + amount;
     await progressBox.put(dhikrId, newTotal);
     await dailyBox.put(_todayKey(dhikrId), newToday);
+    await _metaBox.put('lastActiveDhikrId', dhikrId);
     await _touchStreak();
+    await _syncAndroidWidget();
     return newTotal;
   }
 
@@ -61,6 +92,7 @@ class DhikrRepository {
     final newToday = (todayFor(dhikrId) + delta).clamp(0, 1 << 31);
     await progressBox.put(dhikrId, newTotal);
     await dailyBox.put(_todayKey(dhikrId), newToday);
+    await _syncAndroidWidget();
   }
 
   // ---- Toplu istatistikler (tüm zikirler birleşik, hedef/rozet takibi için) ----

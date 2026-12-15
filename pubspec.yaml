@@ -56,6 +56,10 @@ dependencies:
   share_plus: ^10.1.2
   path_provider: ^2.1.4
 
+  # Ana ekran widget'ı (Android App Widget): bugünkü zikir sayısı/seri
+  # verisini native tarafa taşır ve widget'a dokununca uygulamayı açar
+  home_widget: ^0.9.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
