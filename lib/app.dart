@@ -40,12 +40,16 @@ class _ZikrQuestAppState extends ConsumerState<ZikrQuestApp> {
   }
 
   void _openFromHomeWidget(Uri? uri) {
+    // GEÇİCİ DEBUG: iOS'ta widget dokunmasının neden sayaç ekranına
+    // gitmediğini teşhis etmek için. Sorun çözülünce kaldırılacak.
+    debugPrint('[widget-tap] uri=$uri host=${uri?.host}');
     if (uri == null || uri.host != 'widget') return;
     // İlk frame'in (ve AuthGate'in) yerleşmesini bekle ki push, uygulamanın
     // kendi açılış navigasyonuyla yarışmasın.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final repo = ref.read(dhikrRepositoryProvider);
       final lastId = repo.lastActiveDhikrId;
+      debugPrint('[widget-tap] lastActiveDhikrId=$lastId');
       if (lastId == null) return;
       Dhikr? match;
       for (final d in ref.read(dhikrListProvider)) {
@@ -54,6 +58,7 @@ class _ZikrQuestAppState extends ConsumerState<ZikrQuestApp> {
           break;
         }
       }
+      debugPrint('[widget-tap] match=${match?.id}');
       if (match == null) return;
       navigatorKey.currentState?.push(
         MaterialPageRoute(builder: (_) => CounterScreen(dhikr: match!)),
