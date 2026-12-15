@@ -29,13 +29,25 @@ subprojects {
     // (senkron olarak) değerlendirip tamamlıyor, bu yüzden afterEvaluate
     // kaydı ondan sonra gelirse ":app" için "already evaluated" hatası
     // alınıyor.
+    //
+    // İKİ KATMANLI afterEvaluate (kasıtlı): dıştaki afterEvaluate bu
+    // noktada (root script çalışırken) kuyruğa ilk giren oluyor, ama
+    // Android/Kotlin eklentilerinin KENDİ afterEvaluate'leri alt projenin
+    // build.gradle'ı çalışırken daha SONRA kuyruğa giriyor — yani onlar
+    // bizden sonra çalışıp sourceCompatibility'yi tekrar 11'e döndürüyor.
+    // İçteki afterEvaluate çağrısı, dıştaki çalışırken kuyruğun SONUNA
+    // yeni bir eylem ekliyor; Gradle bu kuyruğu boşalana kadar işlemeye
+    // devam ettiğinden, içteki kod garanti şekilde en son (AGP'den sonra)
+    // çalışıp bizim 17 değerimizi kalıcı kılıyor.
     afterEvaluate {
-        tasks.withType<JavaCompile>().configureEach {
-            sourceCompatibility = "17"
-            targetCompatibility = "17"
-        }
-        tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-            compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        afterEvaluate {
+            tasks.withType<JavaCompile>().configureEach {
+                sourceCompatibility = "17"
+                targetCompatibility = "17"
+            }
+            tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+                compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+            }
         }
     }
 }
