@@ -62,6 +62,16 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/zikr_home_widget_info"/>
         </receiver>
+        <!-- Bazı eski/düşük GPU sürücülü Android emülatörlerinde Impeller
+             (OpenGLES yedek yolu) ilk kareyi hiç çizmiyor ve uygulama
+             açılış ekranında sonsuza kadar takılı kalıyor. Skia'ya
+             dönerek bu emülatör uyumluluk sorununu aşıyoruz; gerçek
+             cihazlarda Impeller zaten varsayılan olarak daha hızlı ve
+             sorunsuz çalışıyordu, bu sadece emülatör arızasına karşı bir
+             güvenlik önlemi. -->
+        <meta-data
+            android:name="io.flutter.embedding.android.EnableImpeller"
+            android:value="false" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and
