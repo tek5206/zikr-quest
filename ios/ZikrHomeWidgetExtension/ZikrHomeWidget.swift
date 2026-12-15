@@ -2,46 +2,12 @@
 //  ZikrHomeWidget.swift
 //  ZikrHomeWidgetExtension
 //
-//  REFERENCE DOSYASI — henüz Xcode projesine bağlı değil.
-//
-//  Bu dosya, "Ana Ekran widget'ı" özelliğinin iOS tarafı için hazırlanmış
-//  başlangıç koduydu. Xcode projesi (.pbxproj) bu ortamda (macOS/Xcode
-//  olmadan) script'lenemediği için, önce Mac'inizde Xcode'da şu adımları
-//  yapmanız gerekiyor:
-//
-//  1. `open ios/Runner.xcworkspace` ile projeyi Xcode'da açın.
-//  2. File > New > Target... > Widget Extension seçin.
-//     - Product Name: ZikrHomeWidgetExtension
-//     - "Include Configuration Intent" kutusunu İŞARETLEMEYİN (basit,
-//       statik bir widget istiyoruz).
-//     - "Activate" sorulursa iptal edebilirsiniz (ana scheme'i
-//       değiştirmesine gerek yok).
-//  3. Hem Runner hem de yeni ZikrHomeWidgetExtension hedefinde:
-//     Signing & Capabilities > + Capability > App Groups > ekleyin:
-//       group.com.enes.zikrquest.zikrQuest.widget
-//     (Bu, lib/data/dhikr_repository.dart içindeki _iosAppGroupId ile
-//     BİREBİR AYNI olmalı.)
-//  4. Xcode'un oluşturduğu varsayılan .swift dosyasının içeriğini bu
-//     dosyadaki kodla DEĞİŞTİRİN (ya da bu dosyayı yeni hedefin klasörüne
-//     kopyalayıp varsayılanı silin).
-//  5. ios/Podfile'a widget extension hedefi için bir target bloğu eklemeniz
-//     gerekebilir (home_widget'ın native Swift yardımcılarına erişmek
-//     isterseniz), örnek:
-//       target 'ZikrHomeWidgetExtension' do
-//         use_frameworks!
-//         use_modular_headers!
-//         pod 'home_widget', :path => '.symlinks/plugins/home_widget/ios'
-//       end
-//     Aşağıdaki kod home_widget'ın Swift tarafını import ETMİYOR (sade
-//     UserDefaults okuması yapıyor), bu yüzden bu adım şart değil — ama
-//     ileride home_widget'ın kendi yardımcı sınıflarını kullanmak
-//     isterseniz gerekebilir.
-//  6. `cd ios && pod install` çalıştırıp tekrar `flutter run` deneyin.
-//
-//  Flutter tarafı (App Group kimliği, veri yazma, widget güncelleme ve
-//  dokununca uygulamayı açma) zaten hazır: bkz.
-//  lib/data/dhikr_repository.dart (_syncHomeWidget) ve lib/app.dart
-//  (HomeWidget.widgetClicked dinleyicisi).
+//  Ana ekran widget'ının iOS tarafı: bugünkü zikir sayısı + güncel seri.
+//  Veriyi lib/data/dhikr_repository.dart (_syncHomeWidget) App Group
+//  üzerinden paylaşılan UserDefaults'a yazıyor, bu dosya da onu okuyup
+//  gösteriyor. Widget'a dokununca zikrquest://widget URL'i ile uygulama
+//  açılıyor; lib/app.dart bunu yakalayıp son aktif zikrin sayaç ekranına
+//  yönlendiriyor (Android ile birebir aynı akış).
 //
 
 import WidgetKit
@@ -105,10 +71,6 @@ struct ZikrHomeWidgetEntryView: View {
             }
             .padding()
         }
-        // Widget'ın herhangi bir yerine dokunulduğunda bu URI ile uygulama
-        // açılır; lib/app.dart'taki HomeWidget.widgetClicked /
-        // initiallyLaunchedFromHomeWidget bunu yakalayıp son aktif zikrin
-        // sayaç ekranına yönlendiriyor (Android ile birebir aynı akış).
         .widgetURL(URL(string: "zikrquest://widget"))
     }
 }
