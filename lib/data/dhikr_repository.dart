@@ -338,6 +338,15 @@ class DhikrRepository {
 
   Future<void> setThemeModeCode(String code) => _metaBox.put('themeMode', code);
 
+  // ---- Tespih boncuğu deseni (bead skin) ----
+
+  /// Persisted bead-skin choice (a [BeadSkin]'s stable `.code`) for the
+  /// counter screen's tasbih ring — a country flag or mosque photo "worn"
+  /// on every bead, or null for the original colored glass beads.
+  String? get beadSkinCode => _metaBox.get('beadSkin') as String?;
+
+  Future<void> setBeadSkinCode(String code) => _metaBox.put('beadSkin', code);
+
   // ---- Hatırlatmalar (reminders) ----
 
   /// Kullanıcının eklediği günlük hatırlatma saatleri, en erkenden en geç

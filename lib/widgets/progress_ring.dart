@@ -1,5 +1,29 @@
 import 'dart:math';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/painting.dart' show applyBoxFit;
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../models/bead_skin.dart';
+import '../state/bead_skin_provider.dart';
+
+/// Decodes and caches the [BeadSkin] images used to "skin" the tasbih
+/// beads, so switching screens or rebuilding never re-decodes the same
+/// asset twice. Keyed by asset path; shared process-wide.
+class _BeadSkinImageCache {
+  static final Map<String, Future<ui.Image>> _cache = {};
+
+  static Future<ui.Image> load(String assetPath) {
+    return _cache.putIfAbsent(assetPath, () async {
+      final data = await rootBundle.load(assetPath);
+      final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+      final frame = await codec.getNextFrame();
+      return frame.image;
+    });
+  }
+}
 
 /// Tesbih (prayer-beads) temalı ilerleme göstergesi.
 ///
@@ -11,7 +35,7 @@ import 'package:flutter/material.dart';
 /// çevirmek gibi). Boncukların içinde, gerçek hedefe (count/target) göre
 /// dolan ayrı bir altın ilerleme yayı bulunur — 10 hedefte 10'da, 100
 /// hedefte 100'de tam dolar.
-class ProgressRing extends StatefulWidget {
+class ProgressRing extends ConsumerStatefulWidget {
   final double progress; // 0..1
   final int count;
   final int target;
@@ -41,12 +65,34 @@ class ProgressRing extends StatefulWidget {
   static const _beadCount = 33;
 
   @override
-  State<ProgressRing> createState() => _ProgressRingState();
+  ConsumerState<ProgressRing> createState() => _ProgressRingState();
 }
 
-class _ProgressRingState extends State<ProgressRing> with SingleTickerProviderStateMixin {
+class _ProgressRingState extends ConsumerState<ProgressRing> with SingleTickerProviderStateMixin {
   late final AnimationController _swingController;
   late final Animation<double> _swingAnimation;
+
+  // The currently selected bead skin's decoded image, once loaded — null
+  // while loading (falls back to the classic colored beads meanwhile) or
+  // when [BeadSkin.classic] is selected. [_loadedSkin] guards against a
+  // slow-finishing load for a skin the user has since switched away from
+  // overwriting a newer one.
+  ui.Image? _beadImage;
+  BeadSkin? _loadedSkin;
+
+  void _loadBeadImage(BeadSkin skin) {
+    _loadedSkin = skin;
+    final asset = skin.assetPath;
+    if (asset == null) {
+      _beadImage = null;
+      return;
+    }
+    _BeadSkinImageCache.load(asset).then((img) {
+      if (mounted && _loadedSkin == skin) {
+        setState(() => _beadImage = img);
+      }
+    });
+  }
 
   @override
   void initState() {
@@ -64,6 +110,7 @@ class _ProgressRingState extends State<ProgressRing> with SingleTickerProviderSt
       TweenSequenceItem(tween: Tween(begin: 0.10, end: -0.04), weight: 20),
       TweenSequenceItem(tween: Tween(begin: -0.04, end: 0.0), weight: 18),
     ]).animate(CurvedAnimation(parent: _swingController, curve: Curves.easeOut));
+    _loadBeadImage(ref.read(beadSkinProvider));
   }
 
   @override
@@ -86,6 +133,15 @@ class _ProgressRingState extends State<ProgressRing> with SingleTickerProviderSt
     final scheme = Theme.of(context).colorScheme;
     final textColor = widget.textColorOverride;
     final size = widget.size;
+    final beadSkin = ref.watch(beadSkinProvider);
+    // The skin changed since the image we have (or lack) was loaded for —
+    // kick off loading the new one (or clear back to the classic colored
+    // beads). The AnimatedBuilder below still repaints every animation
+    // tick using whatever `_beadImage` currently holds; this only updates
+    // which image that is, via the later `setState` in [_loadBeadImage].
+    if (_loadedSkin != beadSkin) {
+      _loadBeadImage(beadSkin);
+    }
     return SizedBox(
       width: size,
       height: size + size * 0.16, // altta sarkan püskül için ekstra boşluk
@@ -106,6 +162,7 @@ class _ProgressRingState extends State<ProgressRing> with SingleTickerProviderSt
                   beadColor: _ProgressRingPalette.beadBase,
                   litColor: widget.progressColorOverride ?? scheme.primary,
                   tasselSwingAngle: _swingAnimation.value,
+                  beadImage: _beadImage,
                 ),
               ),
             ),
@@ -181,6 +238,10 @@ class _TasbihPainter extends CustomPainter {
   /// salınımla 0'dan başlatılıp 0'a döndürülür.
   final double tasselSwingAngle;
 
+  /// Seçili boncuk deseni (bir bayrak veya cami fotoğrafı) varsa onun
+  /// çözülmüş görseli — null ise klasik renkli/camsı boncuklar çizilir.
+  final ui.Image? beadImage;
+
   _TasbihPainter({
     required this.count,
     required this.target,
@@ -189,6 +250,7 @@ class _TasbihPainter extends CustomPainter {
     required this.beadColor,
     required this.litColor,
     this.tasselSwingAngle = 0,
+    this.beadImage,
   });
 
   static Color _mix(Color a, Color b, double t) => Color.lerp(a, b, t)!;
@@ -241,6 +303,52 @@ class _TasbihPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = max(1.0, radius * 0.09),
     );
+  }
+
+  /// Seçili bayrak/cami deseniyle bir boncuk çizer: görsel daireye kırpılıp
+  /// "cover" ile sığdırılır; henüz "yanmamış" (sayılmamış) boncuklar
+  /// yarı saydam koyu bir örtüyle soldurulur ki ilerleme hâlâ okunur
+  /// kalsın, "yanmış" olanlar tam parlaklıkta ve ince altın bir halkayla
+  /// vurgulanır. Kenar çizgisi, klasik boncuklarla tutarlı kalsın diye
+  /// aynı şekilde çiziliyor.
+  void _paintBeadImage(
+    Canvas canvas,
+    Offset center,
+    double radius,
+    ui.Image image, {
+    required bool isLit,
+  }) {
+    final rect = Rect.fromCircle(center: center, radius: radius);
+    canvas.save();
+    canvas.clipPath(Path()..addOval(rect));
+    final srcSize = Size(image.width.toDouble(), image.height.toDouble());
+    final fitted = applyBoxFit(BoxFit.cover, srcSize, rect.size);
+    final srcRect = Alignment.center.inscribe(fitted.source, Offset.zero & srcSize);
+    canvas.drawImageRect(image, srcRect, rect, Paint());
+    if (!isLit) {
+      canvas.drawRect(rect, Paint()..color = Colors.black.withAlpha(140));
+    }
+    canvas.restore();
+
+    if (isLit) {
+      canvas.drawCircle(
+        center,
+        radius - max(0.5, radius * 0.06),
+        Paint()
+          ..color = litColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = max(1.2, radius * 0.11),
+      );
+    } else {
+      canvas.drawCircle(
+        center,
+        radius - max(0.5, radius * 0.045),
+        Paint()
+          ..color = Colors.black.withAlpha(140)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = max(1.0, radius * 0.09),
+      );
+    }
   }
 
   void _paintTassel(Canvas canvas, Offset beadCenter, double beadRadius, Color base) {
@@ -382,7 +490,12 @@ class _TasbihPainter extends CustomPainter {
       final r = isMarker ? beadRadius * 1.32 : beadRadius;
       final color = isLit ? litColor : beadColor;
 
-      _paintBead(canvas, beadCenter, r, color);
+      final image = beadImage;
+      if (image != null) {
+        _paintBeadImage(canvas, beadCenter, r, image, isLit: isLit);
+      } else {
+        _paintBead(canvas, beadCenter, r, color);
+      }
 
       if (i == bottomIndex) {
         tasselAnchor = beadCenter;
@@ -411,5 +524,6 @@ class _TasbihPainter extends CustomPainter {
       oldDelegate.frameColor != frameColor ||
       oldDelegate.beadColor != beadColor ||
       oldDelegate.litColor != litColor ||
-      oldDelegate.tasselSwingAngle != tasselSwingAngle;
+      oldDelegate.tasselSwingAngle != tasselSwingAngle ||
+      oldDelegate.beadImage != beadImage;
 }

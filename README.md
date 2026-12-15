@@ -30,6 +30,14 @@ rozetlerle genişletilmiş hâli — artık tek ekranlık bir sayaç değil.
   metin, okunuş, anlam ve kaynağıyla birlikte, sesli okuma destekli.
 - **Favoriler** (`FavoritesScreen`) — zikir, Esma ve dua favorileri tek
   listede.
+- **Boncuk deseni özelleştirme** (Ayarlar → "Boncuk deseni",
+  `BeadSkinScreen`) — sayaç ekranındaki tespihin 33 boncuğuna, klasik
+  camsı boncuk yerine bir ülke bayrağı veya cami fotoğrafı (Ayasofya,
+  Sultanahmet, Süleymaniye + 13 ülke bayrağı) "giydirilebiliyor"
+  (`lib/models/bead_skin.dart`, `lib/state/bead_skin_provider.dart`);
+  seçim Hive'a kalıcı kaydediliyor ve `ProgressRing` içindeki
+  `_TasbihPainter` her boncuğu seçili görselle (yanmamışsa soldurarak,
+  yanmışsa altın bir halkayla) çiziyor.
 - **Hedefler** (`GoalsScreen`) — günlük/haftalık/aylık zikir hedefleri,
   Firestore'a senkronize (`lib/models/goal_targets.dart`).
 - **Rozetler** (`BadgesScreen`) — 9 rozet: toplam 100/1.000/10.000 zikir,

@@ -5,6 +5,7 @@ import '../l10n/app_language.dart';
 import '../l10n/strings.dart';
 import '../models/app_badge.dart';
 import '../state/auth_providers.dart';
+import '../state/bead_skin_provider.dart';
 import '../state/favorites_provider.dart';
 import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
@@ -16,6 +17,7 @@ import '../theme/app_theme.dart';
 import 'about_screen.dart';
 import 'auth/login_screen.dart';
 import 'badges_screen.dart';
+import 'bead_skin_screen.dart';
 import 'favorites_screen.dart';
 import 'goals_screen.dart';
 import 'privacy_screen.dart';
@@ -90,6 +92,7 @@ class SettingsScreen extends ConsumerWidget {
     final themeMode = ref.watch(appThemeModeProvider);
     final soundEnabled = ref.watch(soundEnabledProvider);
     final hapticEnabled = ref.watch(hapticEnabledProvider);
+    final beadSkin = ref.watch(beadSkinProvider);
     final stats = ref.watch(badgeStatsProvider);
     final earnedAsync = ref.watch(earnedBadgesProvider);
     final earnedCount = earnedAsync.asData?.value.length ?? 0;
@@ -169,6 +172,16 @@ class SettingsScreen extends ConsumerWidget {
                 title: S.t(lang, 'hapticFeedback'),
                 value: hapticEnabled,
                 onChanged: (value) => ref.read(hapticEnabledProvider.notifier).setEnabled(value),
+              ),
+              const _SettingsDivider(),
+              _SettingsTile(
+                icon: Icons.auto_awesome_mosaic_rounded,
+                color: Colors.brown,
+                title: S.t(lang, 'beadSkinTitle'),
+                trailingText: S.t(lang, beadSkin.labelKey),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const BeadSkinScreen()),
+                ),
               ),
             ],
           ),

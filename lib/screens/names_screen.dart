@@ -27,10 +27,6 @@ class NamesScreen extends ConsumerStatefulWidget {
   ConsumerState<NamesScreen> createState() => _NamesScreenState();
 }
 
-/// Fixed per-row height the infinite wheel uses (ListWheelScrollView
-/// requires a constant item extent).
-const double _wheelItemExtent = 126;
-
 class _NamesScreenState extends ConsumerState<NamesScreen> {
   final _searchCtrl = TextEditingController();
   String _query = '';
@@ -124,8 +120,6 @@ class _NamesScreenState extends ConsumerState<NamesScreen> {
     return results;
   }
 
-  bool get _filtering => _query.trim().isNotEmpty || _selectedTopic != null;
-
   @override
   Widget build(BuildContext context) {
     final results = _filtered;
@@ -181,53 +175,29 @@ class _NamesScreenState extends ConsumerState<NamesScreen> {
           ),
           const SizedBox(height: 8),
           Expanded(
-            child: _filtering
-                ? (results.isEmpty
-                    ? Center(child: Text(S.t(lang, 'noMatchingName')))
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                        itemCount: results.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
-                        itemBuilder: (context, index) {
-                          final name = results[index];
-                          return _NameCard(
-                            name: name,
-                            isSpeaking: _speakingNumber == name.number,
-                            onSpeak: () => _speak(name),
-                            lang: lang,
-                          );
-                        },
-                      ))
-                // No search active: a vertical wheel through all 99 Names
-                // that stops at Allah at the top and As-Sabur at the
-                // bottom — it no longer loops back around. The name
-                // nearest the centre magnifies into focus, like a picker
-                // settling on a choice.
-                : ListWheelScrollView.useDelegate(
-                    itemExtent: _wheelItemExtent,
-                    diameterRatio: 6,
-                    perspective: 0.0012,
-                    useMagnifier: true,
-                    magnification: 1.14,
-                    overAndUnderCenterOpacity: 0.55,
-                    physics: const FixedExtentScrollPhysics(),
-                    childDelegate: ListWheelChildListDelegate(
-                      children: [
-                        for (final name in divineNames)
-                          Center(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                              child: _NameCard(
-                                name: name,
-                                isSpeaking: _speakingNumber == name.number,
-                                onSpeak: () => _speak(name),
-                                height: _wheelItemExtent - 12,
-                                lang: lang,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
+            // A plain scrollable list for all 99 Names (filtered or not).
+            // This used to be a 3D "wheel" (ListWheelScrollView) that
+            // centered the selected item vertically — fine while it
+            // looped infinitely, but once the loop was removed (so it
+            // stops at Allah / As-Sabur) that centering left a large,
+            // permanently empty gap above the first item and below the
+            // last. A regular list has no such notion of a centered
+            // "current" item, so there's no gap at either end.
+            child: results.isEmpty
+                ? Center(child: Text(S.t(lang, 'noMatchingName')))
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                    itemCount: results.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final name = results[index];
+                      return _NameCard(
+                        name: name,
+                        isSpeaking: _speakingNumber == name.number,
+                        onSpeak: () => _speak(name),
+                        lang: lang,
+                      );
+                    },
                   ),
           ),
         ],
@@ -242,17 +212,11 @@ class _NameCard extends StatelessWidget {
   final VoidCallback onSpeak;
   final AppLanguage lang;
 
-  /// Fixed height for use inside the infinite wheel (where every row must
-  /// be the same height); left null for the natural, wrap-content size
-  /// used in search results.
-  final double? height;
-
   const _NameCard({
     required this.name,
     required this.isSpeaking,
     required this.onSpeak,
     required this.lang,
-    this.height,
   });
 
   @override
@@ -262,7 +226,6 @@ class _NameCard extends StatelessWidget {
     final nameColor = isDark ? Colors.white : AppTheme.charcoalNavy;
     final arabicColor = isDark ? AppTheme.gold : AppTheme.navy;
     return Container(
-      height: height,
       decoration: BoxDecoration(
         color: scheme.surface,
         borderRadius: BorderRadius.circular(18),
@@ -379,12 +342,11 @@ class _NameCard extends StatelessWidget {
                             ],
                           ),
                         ),
-                        if (height == null)
-                          TopicTagChips(
-                            topics: topicsFor('esma_${name.number}'),
-                            lang: lang,
-                            maxTags: 2,
-                          ),
+                        TopicTagChips(
+                          topics: topicsFor('esma_${name.number}'),
+                          lang: lang,
+                          maxTags: 2,
+                        ),
                       ],
                     ),
                   ],
