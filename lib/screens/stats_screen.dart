@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +12,71 @@ import '../state/locale_provider.dart';
 import '../state/providers.dart';
 import '../state/stats_providers.dart';
 import '../theme/app_theme.dart';
+
+/// A "nice", round step between y-axis gridlines (1/2/5/10 × a power of
+/// ten) for roughly [targetDivisions] gridlines across the chart — the
+/// standard approach so axis labels read as 20/40/60 rather than an
+/// arbitrary 23/46/69.
+double _niceAxisInterval(num maxValue, {int targetDivisions = 4}) {
+  final raw = maxValue <= 0 ? 1.0 : maxValue / targetDivisions;
+  final magnitude = math.pow(10, (math.log(raw) / math.ln10).floor()).toDouble();
+  final residual = raw / magnitude;
+  double step;
+  if (residual <= 1) {
+    step = 1;
+  } else if (residual <= 2) {
+    step = 2;
+  } else if (residual <= 5) {
+    step = 5;
+  } else {
+    step = 10;
+  }
+  return step * magnitude;
+}
+
+/// Bundles the derived axis bounds a bar chart needs: a round [interval]
+/// between gridlines/labels and a [maxY] that is the next interval above
+/// the tallest bar, so the top gridline never clips it.
+({double interval, double maxY}) _axisBoundsFor(List<int> values) {
+  final maxVal = values.isEmpty ? 0 : values.reduce((a, b) => a > b ? a : b);
+  final interval = _niceAxisInterval(maxVal == 0 ? 4 : maxVal);
+  final topValue = maxVal == 0 ? interval * 3 : (maxVal / interval).ceil() * interval;
+  return (interval: interval, maxY: topValue + interval);
+}
+
+/// Shared left-axis (value) titles config — whole-number labels at each
+/// [interval], in a muted color so the bars stay the visual focus.
+AxisTitles _valueAxisTitles(BuildContext context, double interval) {
+  return AxisTitles(
+    sideTitles: SideTitles(
+      showTitles: true,
+      reservedSize: 34,
+      interval: interval,
+      getTitlesWidget: (value, meta) => Padding(
+        padding: const EdgeInsets.only(right: 6),
+        child: Text(
+          value.round().toString(),
+          textAlign: TextAlign.right,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Shared horizontal gridline config, drawn at each [interval] — subtle so
+/// it reads as structure, not clutter, in both light and dark themes.
+FlGridData _gridFor(BuildContext context, double interval) {
+  final lineColor = Theme.of(context).colorScheme.outline.withAlpha(40);
+  return FlGridData(
+    show: true,
+    drawVerticalLine: false,
+    horizontalInterval: interval,
+    getDrawingHorizontalLine: (_) => FlLine(color: lineColor, strokeWidth: 1),
+  );
+}
 
 /// A professional-looking analytics screen: summary cards (all-time total,
 /// streaks, active days), three bar charts (daily / weekly / monthly dhikr
@@ -278,13 +345,12 @@ class _DailyBarChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final barColor = isDark ? AppTheme.gold : AppTheme.navy;
-    final maxVal = values.isEmpty ? 0 : values.reduce((a, b) => a > b ? a : b);
-    final maxY = maxVal == 0 ? 5.0 : maxVal * 1.25;
+    final bounds = _axisBoundsFor(values);
     final now = DateTime.now();
 
     return BarChart(
       BarChartData(
-        maxY: maxY,
+        maxY: bounds.maxY,
         alignment: BarChartAlignment.spaceAround,
         barTouchData: BarTouchData(
           touchTooltipData: BarTouchTooltipData(
@@ -295,7 +361,7 @@ class _DailyBarChart extends StatelessWidget {
         titlesData: FlTitlesData(
           topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
           rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          leftTitles: _valueAxisTitles(context, bounds.interval),
           bottomTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
@@ -316,7 +382,7 @@ class _DailyBarChart extends StatelessWidget {
           ),
         ),
         borderData: FlBorderData(show: false),
-        gridData: const FlGridData(show: false),
+        gridData: _gridFor(context, bounds.interval),
         barGroups: [
           for (var i = 0; i < values.length; i++)
             BarChartGroupData(
@@ -347,13 +413,12 @@ class _MonthlyBarChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final barColor = isDark ? AppTheme.gold : AppTheme.navy;
-    final maxVal = values.isEmpty ? 0 : values.reduce((a, b) => a > b ? a : b);
-    final maxY = maxVal == 0 ? 5.0 : maxVal * 1.25;
+    final bounds = _axisBoundsFor(values);
     final now = DateTime.now();
 
     return BarChart(
       BarChartData(
-        maxY: maxY,
+        maxY: bounds.maxY,
         alignment: BarChartAlignment.spaceAround,
         barTouchData: BarTouchData(
           touchTooltipData: BarTouchTooltipData(
@@ -364,7 +429,7 @@ class _MonthlyBarChart extends StatelessWidget {
         titlesData: FlTitlesData(
           topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
           rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          leftTitles: _valueAxisTitles(context, bounds.interval),
           bottomTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
@@ -386,7 +451,7 @@ class _MonthlyBarChart extends StatelessWidget {
           ),
         ),
         borderData: FlBorderData(show: false),
-        gridData: const FlGridData(show: false),
+        gridData: _gridFor(context, bounds.interval),
         barGroups: [
           for (var i = 0; i < values.length; i++)
             BarChartGroupData(
@@ -417,12 +482,11 @@ class _SimpleBarChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final barColor = isDark ? AppTheme.gold : AppTheme.navy;
-    final maxVal = values.isEmpty ? 0 : values.reduce((a, b) => a > b ? a : b);
-    final maxY = maxVal == 0 ? 5.0 : maxVal * 1.25;
+    final bounds = _axisBoundsFor(values);
 
     return BarChart(
       BarChartData(
-        maxY: maxY,
+        maxY: bounds.maxY,
         alignment: BarChartAlignment.spaceAround,
         barTouchData: BarTouchData(
           touchTooltipData: BarTouchTooltipData(
@@ -430,14 +494,14 @@ class _SimpleBarChart extends StatelessWidget {
                 BarTooltipItem('${rod.toY.round()}', const TextStyle(color: Colors.white)),
           ),
         ),
-        titlesData: const FlTitlesData(
-          topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        titlesData: FlTitlesData(
+          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          leftTitles: _valueAxisTitles(context, bounds.interval),
+          bottomTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
         ),
         borderData: FlBorderData(show: false),
-        gridData: const FlGridData(show: false),
+        gridData: _gridFor(context, bounds.interval),
         barGroups: [
           for (var i = 0; i < values.length; i++)
             BarChartGroupData(
