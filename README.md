@@ -38,12 +38,17 @@ rozetlerle genişletilmiş hâli — artık tek ekranlık bir sayaç değil.
   seçim Hive'a kalıcı kaydediliyor ve `ProgressRing` içindeki
   `_TasbihPainter` her boncuğu seçili görselle (yanmamışsa soldurarak,
   yanmışsa altın bir halkayla) çiziyor.
-- **Ana ekran widget'ı** (Android) — bugünkü toplam zikir sayısı ve güncel
-  seriyi gösteren bir App Widget (`home_widget` paketi,
-  `ZikrHomeWidgetProvider.kt`, `res/layout/zikr_home_widget.xml`); veri her
-  sayımda `DhikrRepository._syncAndroidWidget` ile senkronize ediliyor,
-  widget'a dokununca uygulama en son sayılan zikrin sayaç ekranında açılıyor
+- **Ana ekran widget'ı** — bugünkü toplam zikir sayısı ve güncel seriyi
+  gösteren bir Home Screen widget (`home_widget` paketi); veri her sayımda
+  `DhikrRepository._syncHomeWidget` ile senkronize ediliyor, widget'a
+  dokununca uygulama en son sayılan zikrin sayaç ekranında açılıyor
   (`lib/app.dart`'taki `HomeWidget.widgetClicked` dinleyicisi).
+  - **Android**: tamamlandı ve gerçek cihaz/emülatörde doğrulandı
+    (`ZikrHomeWidgetProvider.kt`, `res/layout/zikr_home_widget.xml`).
+  - **iOS**: Flutter tarafı hazır (App Group kurulumu, `zikrquest://widget`
+    URL şeması), ama Widget Extension Xcode hedefi henüz manuel olarak
+    oluşturulmadı — bkz. `ios/ZikrHomeWidgetExtension/ZikrHomeWidget.swift`
+    içindeki adım adım kurulum notları ve referans Swift kodu.
 - **Hedefler** (`GoalsScreen`) — günlük/haftalık/aylık zikir hedefleri,
   Firestore'a senkronize (`lib/models/goal_targets.dart`).
 - **Rozetler** (`BadgesScreen`) — 9 rozet: toplam 100/1.000/10.000 zikir,
