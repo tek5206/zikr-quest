@@ -5,6 +5,7 @@ import '../l10n/app_language.dart';
 import '../l10n/strings.dart';
 import '../models/app_badge.dart';
 import '../state/auth_providers.dart';
+import '../models/bead_skin.dart';
 import '../state/bead_skin_provider.dart';
 import '../state/favorites_provider.dart';
 import '../state/locale_provider.dart';
