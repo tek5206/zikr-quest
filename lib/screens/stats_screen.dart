@@ -138,7 +138,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           _WeekChangeBadge(percent: stats.weekChangePercent, lang: lang),
           const SizedBox(height: 10),
           _ChartCard(
-            child: _SimpleBarChart(values: stats.weekly),
+            child: _SimpleBarChart(values: stats.weekly, lang: lang),
           ),
           const SizedBox(height: 24),
           _SectionLabel(S.t(lang, 'monthlyChartTitle')),
@@ -471,18 +471,21 @@ class _MonthlyBarChart extends StatelessWidget {
   }
 }
 
-/// A plain bar chart with no per-bar date label — used for the weekly
-/// buckets, where "8 hafta önce … bu hafta" is already conveyed by the
-/// section title; the most recent (current) week's bar is highlighted gold.
+/// Bar chart for the last 8 rolling 7-day buckets (see
+/// `DhikrRepository.weeklyTotalsSeries`) — each bar labelled with the date
+/// its 7-day window ends on, matching the series' own grouping exactly;
+/// the most recent (current) bucket's bar is highlighted gold.
 class _SimpleBarChart extends StatelessWidget {
   final List<int> values;
-  const _SimpleBarChart({required this.values});
+  final AppLanguage lang;
+  const _SimpleBarChart({required this.values, required this.lang});
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final barColor = isDark ? AppTheme.gold : AppTheme.navy;
     final bounds = _axisBoundsFor(values);
+    final now = DateTime.now();
 
     return BarChart(
       BarChartData(
@@ -498,7 +501,27 @@ class _SimpleBarChart extends StatelessWidget {
           topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
           rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
           leftTitles: _valueAxisTitles(context, bounds.interval),
-          bottomTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 24,
+              getTitlesWidget: (value, meta) {
+                final i = value.toInt();
+                if (i < 0 || i >= values.length) return const SizedBox.shrink();
+                // Mirrors weeklyTotalsSeries' own bucketing: index i's
+                // 7-day window ends `weeksAgo * 7` days before today.
+                final weeksAgo = values.length - 1 - i;
+                final endDate = now.subtract(Duration(days: weeksAgo * 7));
+                return Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    '${endDate.day} ${S.t(lang, 'mo_${endDate.month}')}',
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(fontSize: 9),
+                  ),
+                );
+              },
+            ),
+          ),
         ),
         borderData: FlBorderData(show: false),
         gridData: _gridFor(context, bounds.interval),
