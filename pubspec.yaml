@@ -32,7 +32,7 @@ dependencies:
   lottie: ^3.1.2
 
   # Haptik geri bildirim (Android/iOS native haptics)
-  vibration: ^2.0.1
+  vibration: ^3.1.5
 
   # Tarih/sayı biçimlendirme
   intl: ^0.20.3

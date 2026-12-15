@@ -15,39 +15,17 @@ subprojects {
     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 
-    // Bazı eski eklentiler (ör. vibration) kendi compileSdk'lerini düşük bir
-    // sürüme (33) sabitliyor, ama bağımlılıkları (androidx.fragment,
-    // androidx.window vb.) en az 34 istiyor — bu da "requires ... to
-    // compile against version 34 or later" hatasına yol açıyor. Her
-    // alt-projenin compileSdk'sini, :app'in zaten kullandığı güncel
-    // sürüme (36) zorluyoruz.
-    //
-    // plugins.withId ile ANINDA uygulamak işe yaramadı: eklentiler kendi
-    // build.gradle'larında compileSdk'yi (ör. 33) bizim atamamızdan SONRA,
-    // kendi android {} bloğu içinde tekrar elle yazıyor — bu yüzden bizim
-    // değerimiz o eklentinin kendi script'i tamamlanmadan önce ezilip
-    // gidiyordu. afterEvaluate, eklentinin kendi android {}
-    // bloğu (ve içindeki sabit compileSdk ataması) tamamen çalışıp
-    // bittikten SONRA tetiklendiğinden burada tek seviye afterEvaluate
-    // yeterli — JVM-target düzeltmesindeki gibi başka bir eklentinin
-    // KENDİ afterEvaluate'iyle yarışmıyoruz, çünkü compileSdk bir daha
-    // geç bir afterEvaluate'te değiştirilmiyor.
-    if (path != ":app") {
-        plugins.withId("com.android.library") {
-            afterEvaluate {
-                extensions.configure(com.android.build.api.dsl.LibraryExtension::class.java) {
-                    compileSdk = 36
-                }
-            }
-        }
-        plugins.withId("com.android.application") {
-            afterEvaluate {
-                extensions.configure(com.android.build.api.dsl.ApplicationExtension::class.java) {
-                    compileSdk = 36
-                }
-            }
-        }
-    }
+    // NOT: Bir ara burada her alt-projenin compileSdk'sini kök build
+    // script'inden zorla 36'ya çekmeye çalışan bir blok vardı (vibration
+    // paketinin eski sürümü compileSdk 33'te sabitlenmişti). Bu yaklaşım
+    // terk edildi: AGP bazı modüllerde (ör. cloud_firestore) compileSdk
+    // değerini afterEvaluate'ten ÖNCE okuyup kilitliyor ("It is too late
+    // to set compileSdk" hatası), bazılarında ise (vibration) modülün
+    // kendi android {} bloğu bizim erken atamamızı eziyor — yani tutarlı
+    // tek bir zamanlama noktası yok. Gerçek çözüm, sorunlu paketin kendi
+    // sürümünü güncellemek: vibration 3.1.3+ compileSdk gereksinimini
+    // zaten 34'e indirdi (bkz. pubspec.yaml), bu yüzden burada bir
+    // Gradle zorlamasına gerek kalmadı.
 
     // Bazı eski eklentiler kendi Kotlin derleme hedefini (1.8) bırakıyor;
     // bu da Android Gradle Plugin'in o modül için kullandığı Java
