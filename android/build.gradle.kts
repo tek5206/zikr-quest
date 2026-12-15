@@ -15,6 +15,29 @@ subprojects {
     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 
+    // Bazı eski eklentiler (ör. vibration) kendi compileSdk'lerini düşük bir
+    // sürüme (33) sabitliyor, ama bağımlılıkları (androidx.fragment,
+    // androidx.window vb.) en az 34 istiyor — bu da "requires ... to
+    // compile against version 34 or later" hatasına yol açıyor. Her
+    // alt-projenin compileSdk'sini, :app'in zaten kullandığı güncel
+    // sürüme (36) zorluyoruz. plugins.withId ile eklenti kendi Android
+    // bloğunu çalıştırmadan HEMEN ÖNCE devreye giriyor, bu yüzden
+    // JVM-target düzeltmesindeki gibi bir afterEvaluate yarışına gerek
+    // yok — bizim değerimiz zaten eklentinin kendi varsayılanından önce
+    // uygulanmış oluyor.
+    if (path != ":app") {
+        plugins.withId("com.android.library") {
+            extensions.configure(com.android.build.api.dsl.LibraryExtension::class.java) {
+                compileSdk = 36
+            }
+        }
+        plugins.withId("com.android.application") {
+            extensions.configure(com.android.build.api.dsl.ApplicationExtension::class.java) {
+                compileSdk = 36
+            }
+        }
+    }
+
     // Bazı eski eklentiler kendi Kotlin derleme hedefini (1.8) bırakıyor;
     // bu da Android Gradle Plugin'in o modül için kullandığı Java
     // hedefinden farklı olduğundan "Inconsistent JVM Target Compatibility"
