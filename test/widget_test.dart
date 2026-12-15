@@ -1,30 +1,54 @@
-// This is a basic Flutter widget test.
+// Widget-level smoke test for TopicTagChips (lib/widgets/topic_tag_chips.dart).
 //
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+// This file previously held the default `flutter create` counter-app test
+// (it imported a non-existent `MyApp` from main.dart and a package,
+// `material_ui`, that isn't even a dependency — it never compiled). The app
+// itself is `ZikrQuestApp` (lib/app.dart), but pumping the whole app needs
+// Firebase + Hive native plugins that aren't available under `flutter test`,
+// so this test instead exercises a small, dependency-free widget directly —
+// real coverage, without needing to fake the whole platform.
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
-import 'package:zikr_quest/main.dart';
+import 'package:zikr_quest/l10n/app_language.dart';
+import 'package:zikr_quest/l10n/strings.dart';
+import 'package:zikr_quest/models/dhikr_topic.dart';
+import 'package:zikr_quest/widgets/topic_tag_chips.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('TopicTagChips renders nothing for an empty topic list',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: TopicTagChips(topics: [], lang: AppLanguage.en),
+        ),
+      ),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    // The non-empty branch is the only place a Wrap is built.
+    expect(find.byType(Wrap), findsNothing);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('TopicTagChips shows a chip per topic, up to maxTags',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: TopicTagChips(
+            topics: [DhikrTopic.healing, DhikrTopic.peace, DhikrTopic.mercy],
+            lang: AppLanguage.en,
+            maxTags: 2,
+          ),
+        ),
+      ),
+    );
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.byType(Wrap), findsOneWidget);
+    expect(find.text(S.t(AppLanguage.en, 'topic_healing')), findsOneWidget);
+    expect(find.text(S.t(AppLanguage.en, 'topic_peace')), findsOneWidget);
+    // The third topic is cut off by maxTags: 2.
+    expect(find.text(S.t(AppLanguage.en, 'topic_mercy')), findsNothing);
   });
 }

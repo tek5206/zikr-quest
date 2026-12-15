@@ -109,9 +109,23 @@ rozetlerle genişletilmiş hâli — artık tek ekranlık bir sayaç değil.
   `assets/lottie/` klasörü repoda duruyor ama kullanılmıyor.
 - **Tema sadece açık/koyu** — `ThemeMode.system` enum'da var ama ayarlar
   ekranında yalnızca açık/koyu arasında geçiş yapan tek bir anahtar var.
-- `test/widget_test.dart` hâlâ `flutter create` şablonundan kalma varsayılan
-  sayaç testi; bu uygulamayı (`ZikrQuestApp`) test etmiyor ve çalışmaz
-  durumda (olmayan bir `material_ui` paketini ve `MyApp`'i import ediyor).
+
+## Testler ve CI
+
+`test/` altında Firebase/Hive gerektirmeyen, salt Dart/widget testleri var:
+
+- `dhikr_catalog_test.dart` — yerleşik zikir kataloğunda tekrarlanan id,
+  boş alan vb. veri hatalarını yakalar.
+- `counter_state_test.dart` — sayaç ekranının ilerleme/tamamlanma mantığı
+  (`CounterState`).
+- `widget_test.dart` — `TopicTagChips` widget'ının temel render testi
+  (önceki hali `flutter create` şablonundan kalma, derlenmeyen varsayılan
+  sayaç testiydi).
+
+`flutter test` ile lokal çalıştırılabilir. `.github/workflows/ci.yml`,
+`main`'e her push/PR'da `flutter pub get` → `flutter analyze` →
+`flutter test` çalıştırıyor (format kontrolü sadece bilgilendirme amaçlı,
+mevcut kod hiç `dart format`'tan geçmediği için CI'ı kırmıyor).
 
 ## Geliştirme
 
