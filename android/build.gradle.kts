@@ -19,6 +19,22 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+// Bazı eski eklentiler (ör. flutter_timezone) kendi Kotlin derleme
+// hedefini (1.8) güncel Android Gradle Plugin'in beklediği Java
+// hedefinden (11/17) farklı bırakıyor; bu da "Inconsistent JVM Target
+// Compatibility" hatasına yol açıyor. Her alt-projenin Java ve Kotlin
+// derleme görevlerini aynı (17) hedefe zorlayarak bunu önlüyoruz —
+// uygulamamızın kendi app/build.gradle.kts'indeki JVM_17 ayarıyla tutarlı.
+subprojects {
+    tasks.withType<JavaCompile>().configureEach {
+        sourceCompatibility = "17"
+        targetCompatibility = "17"
+    }
+    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+        compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
