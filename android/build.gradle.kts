@@ -16,14 +16,19 @@ subprojects {
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 
     // Bazı eski eklentiler (ör. flutter_timezone) kendi Kotlin derleme
-    // hedefini (1.8) güncel Android Gradle Plugin'in beklediği Java
-    // hedefinden (11/17) farklı bırakıyor; bu da "Inconsistent JVM Target
-    // Compatibility" hatasına yol açıyor. Her alt-projenin Java ve Kotlin
-    // derleme görevlerini aynı (17) hedefe zorlayarak bunu önlüyoruz —
-    // uygulamamızın kendi app/build.gradle.kts'indeki JVM_17 ayarıyla
-    // tutarlı. afterEvaluate içinde yapılıyor ki Android Gradle Plugin'in
-    // kendi compileOptions ayarını uyguladığı andan SONRA çalışıp onu
-    // geçersiz kılsın (aksi halde AGP bizim ayarımızı üzerine yazıyor).
+    // hedefini (1.8) bırakıyor; bu da Android Gradle Plugin'in o modül
+    // için kullandığı Java hedefinden (varsayılan: 11) farklı olduğundan
+    // "Inconsistent JVM Target Compatibility" hatasına yol açıyor.
+    //
+    // ÖNEMLİ: burada Java tarafına DOKUNMUYORUZ — JavaCompile görevinin
+    // sourceCompatibility/targetCompatibility'sini elle "17" gibi bir
+    // değere zorlamak denendi ama AGP'nin o görev için özel olarak
+    // kurduğu Android bootclasspath'ini (android.jar) bozdu ve "package
+    // android.app does not exist" gibi bambaşka bir hataya yol açtı.
+    // Bunun yerine sadece Kotlin tarafını, AGP'nin zaten kullandığı Java
+    // hedefiyle (11) eşleştiriyoruz — Java'nın kendi varsayılan/doğru
+    // yapılandırmasına hiç dokunmadan.
+    //
     // NOT: bu, aşağıdaki evaluationDependsOn(":app") satırından ÖNCE
     // kaydedilmeli — o satır çağrıldığı an ":app" projesini hemen
     // (senkron olarak) değerlendirip tamamlıyor, bu yüzden afterEvaluate
@@ -32,21 +37,24 @@ subprojects {
     //
     // İKİ KATMANLI afterEvaluate (kasıtlı): dıştaki afterEvaluate bu
     // noktada (root script çalışırken) kuyruğa ilk giren oluyor, ama
-    // Android/Kotlin eklentilerinin KENDİ afterEvaluate'leri alt projenin
-    // build.gradle'ı çalışırken daha SONRA kuyruğa giriyor — yani onlar
-    // bizden sonra çalışıp sourceCompatibility'yi tekrar 11'e döndürüyor.
-    // İçteki afterEvaluate çağrısı, dıştaki çalışırken kuyruğun SONUNA
-    // yeni bir eylem ekliyor; Gradle bu kuyruğu boşalana kadar işlemeye
-    // devam ettiğinden, içteki kod garanti şekilde en son (AGP'den sonra)
-    // çalışıp bizim 17 değerimizi kalıcı kılıyor.
-    afterEvaluate {
+    // Kotlin eklentisinin KENDİ afterEvaluate'i alt projenin build.gradle'ı
+    // çalışırken daha SONRA kuyruğa giriyor — yani o bizden sonra çalışıp
+    // jvmTarget'ı tekrar 1.8'e döndürüyor. İçteki afterEvaluate çağrısı,
+    // dıştaki çalışırken kuyruğun SONUNA yeni bir eylem ekliyor; Gradle bu
+    // kuyruğu boşalana kadar işlemeye devam ettiğinden, içteki kod garanti
+    // şekilde en son çalışıp bizim 11 değerimizi kalıcı kılıyor.
+    // :app kendi build.gradle.kts'inde Java ve Kotlin'i tutarlı şekilde
+    // zaten 17'ye ayarlıyor (sourceCompatibility/targetCompatibility ve
+    // kotlin.compilerOptions.jvmTarget) — burada onu 11'e zorlarsak bu
+    // sefer :app için Java=17/Kotlin=11 uyuşmazlığı yaratırız. Bu yüzden
+    // bu düzeltme yalnızca diğer alt-projelere (üçüncü parti eklentilere)
+    // uygulanıyor.
+    if (path != ":app") {
         afterEvaluate {
-            tasks.withType<JavaCompile>().configureEach {
-                sourceCompatibility = "17"
-                targetCompatibility = "17"
-            }
-            tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-                compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+            afterEvaluate {
+                tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+                    compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+                }
             }
         }
     }
