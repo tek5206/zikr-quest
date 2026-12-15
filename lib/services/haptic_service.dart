@@ -20,7 +20,7 @@ class HapticService {
   Future<void> tap() => HapticFeedback.lightImpact();
 
   Future<void> complete() async {
-    _hasVibrator ??= await Vibration.hasVibrator() ?? false;
+    _hasVibrator ??= await Vibration.hasVibrator();
     if (_hasVibrator == true) {
       // Kısa - durak - uzun: hedefin tamamlandığını hissettiren çift vuruş.
       unawaited(Vibration.vibrate(pattern: const [0, 60, 80, 140]));

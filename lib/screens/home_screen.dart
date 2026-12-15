@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/dhikr_repository.dart';
 import '../data/dhikr_topics.dart';
 import '../l10n/app_language.dart';
 import '../l10n/content_translations.dart';
