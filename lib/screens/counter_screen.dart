@@ -702,34 +702,22 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                   ),
                 ),
                 const SizedBox(height: 12),
-                // ---- Target row ----
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      S.t(lang, 'targetLabel', {'n': '${state.target}'}),
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Colors.white.withAlpha(220),
-                          ),
-                    ),
-                    if (dhikr.targetPresets.length > 1) ...[
-                      const SizedBox(width: 8),
-                      Text('·', style: TextStyle(color: Colors.white.withAlpha(140))),
-                      const SizedBox(width: 8),
-                      GestureDetector(
-                        onTap: () => _showTargetPicker(context, notifier, dhikr, lang),
-                        child: Text(
-                          S.t(lang, 'changeLabel'),
-                          style: const TextStyle(
-                            color: AppTheme.gold,
-                            fontWeight: FontWeight.w700,
-                            decoration: TextDecoration.underline,
-                          ),
-                        ),
+                // ---- Change-target link ----
+                // The target count itself is already shown in the ring above
+                // (e.g. "3/33"), so it isn't repeated here — only the link
+                // to change it, when the dhikr has more than one preset.
+                if (dhikr.targetPresets.length > 1)
+                  GestureDetector(
+                    onTap: () => _showTargetPicker(context, notifier, dhikr, lang),
+                    child: Text(
+                      S.t(lang, 'changeLabel'),
+                      style: const TextStyle(
+                        color: AppTheme.gold,
+                        fontWeight: FontWeight.w700,
+                        decoration: TextDecoration.underline,
                       ),
-                    ],
-                  ],
-                ),
+                    ),
+                  ),
                 const SizedBox(height: 16),
                 // ---- Bottom stats bar: remaining / today / total + quick
                 // actions (decrease by one, reset this round) ----

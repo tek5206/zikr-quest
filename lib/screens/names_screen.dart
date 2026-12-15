@@ -198,11 +198,11 @@ class _NamesScreenState extends ConsumerState<NamesScreen> {
                           );
                         },
                       ))
-                // No search active: a genuinely infinite, looping vertical
-                // wheel through all 99 Names — scroll past As-Sabur and it
-                // simply continues from Allah again, in either direction.
-                // The name nearest the centre magnifies into focus, like a
-                // picker settling on a choice.
+                // No search active: a vertical wheel through all 99 Names
+                // that stops at Allah at the top and As-Sabur at the
+                // bottom — it no longer loops back around. The name
+                // nearest the centre magnifies into focus, like a picker
+                // settling on a choice.
                 : ListWheelScrollView.useDelegate(
                     itemExtent: _wheelItemExtent,
                     diameterRatio: 6,
@@ -211,7 +211,7 @@ class _NamesScreenState extends ConsumerState<NamesScreen> {
                     magnification: 1.14,
                     overAndUnderCenterOpacity: 0.55,
                     physics: const FixedExtentScrollPhysics(),
-                    childDelegate: ListWheelChildLoopingListDelegate(
+                    childDelegate: ListWheelChildListDelegate(
                       children: [
                         for (final name in divineNames)
                           Center(

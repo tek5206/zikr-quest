@@ -11,7 +11,7 @@ import 'package:flutter/material.dart';
 /// çevirmek gibi). Boncukların içinde, gerçek hedefe (count/target) göre
 /// dolan ayrı bir altın ilerleme yayı bulunur — 10 hedefte 10'da, 100
 /// hedefte 100'de tam dolar.
-class ProgressRing extends StatelessWidget {
+class ProgressRing extends StatefulWidget {
   final double progress; // 0..1
   final int count;
   final int target;
@@ -41,9 +41,51 @@ class ProgressRing extends StatelessWidget {
   static const _beadCount = 33;
 
   @override
+  State<ProgressRing> createState() => _ProgressRingState();
+}
+
+class _ProgressRingState extends State<ProgressRing> with SingleTickerProviderStateMixin {
+  late final AnimationController _swingController;
+  late final Animation<double> _swingAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _swingController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 550),
+    );
+    // Gerçek bir tesbih püskülü gibi: ilk tık sertçe bir yöne sallar, sonra
+    // sönümlenerek birkaç kez geri sallanıp durur.
+    _swingAnimation = TweenSequence<double>([
+      TweenSequenceItem(tween: Tween(begin: 0.0, end: 0.34), weight: 18),
+      TweenSequenceItem(tween: Tween(begin: 0.34, end: -0.20), weight: 22),
+      TweenSequenceItem(tween: Tween(begin: -0.20, end: 0.10), weight: 22),
+      TweenSequenceItem(tween: Tween(begin: 0.10, end: -0.04), weight: 20),
+      TweenSequenceItem(tween: Tween(begin: -0.04, end: 0.0), weight: 18),
+    ]).animate(CurvedAnimation(parent: _swingController, curve: Curves.easeOut));
+  }
+
+  @override
+  void didUpdateWidget(covariant ProgressRing oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Her dokunuşta (sayaç değiştiğinde) püskülü yeniden salla.
+    if (widget.count != oldWidget.count) {
+      _swingController.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _swingController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final textColor = textColorOverride;
+    final textColor = widget.textColorOverride;
+    final size = widget.size;
     return SizedBox(
       width: size,
       height: size + size * 0.16, // altta sarkan püskül için ekstra boşluk
@@ -53,14 +95,18 @@ class ProgressRing extends StatelessWidget {
           SizedBox(
             width: size,
             height: size + size * 0.16,
-            child: CustomPaint(
-              painter: _TasbihPainter(
-                count: count,
-                target: target,
-                beadCount: _beadCount,
-                frameColor: trackColorOverride ?? scheme.surfaceContainerHighest,
-                beadColor: _ProgressRingPalette.beadBase,
-                litColor: progressColorOverride ?? scheme.primary,
+            child: AnimatedBuilder(
+              animation: _swingAnimation,
+              builder: (context, _) => CustomPaint(
+                painter: _TasbihPainter(
+                  count: widget.count,
+                  target: widget.target,
+                  beadCount: ProgressRing._beadCount,
+                  frameColor: widget.trackColorOverride ?? scheme.surfaceContainerHighest,
+                  beadColor: _ProgressRingPalette.beadBase,
+                  litColor: widget.progressColorOverride ?? scheme.primary,
+                  tasselSwingAngle: _swingAnimation.value,
+                ),
               ),
             ),
           ),
@@ -73,7 +119,7 @@ class ProgressRing extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Text(
-                    '$count',
+                    '${widget.count}',
                     style: Theme.of(context).textTheme.displaySmall?.copyWith(
                           fontWeight: FontWeight.w800,
                           color: textColor ?? _ProgressRingPalette.mint,
@@ -92,7 +138,7 @@ class ProgressRing extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                   Text(
-                    '$target',
+                    '${widget.target}',
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           color: textColor != null
                               ? textColor.withAlpha(191)
@@ -130,6 +176,11 @@ class _TasbihPainter extends CustomPainter {
   final Color beadColor;
   final Color litColor;
 
+  /// Alttaki ayraç/püskül boncuğunun o anki sallanma açısı (radyan) —
+  /// her dokunuşta [_ProgressRingState] tarafından kısa, sönümlenen bir
+  /// salınımla 0'dan başlatılıp 0'a döndürülür.
+  final double tasselSwingAngle;
+
   _TasbihPainter({
     required this.count,
     required this.target,
@@ -137,6 +188,7 @@ class _TasbihPainter extends CustomPainter {
     required this.frameColor,
     required this.beadColor,
     required this.litColor,
+    this.tasselSwingAngle = 0,
   });
 
   static Color _mix(Color a, Color b, double t) => Color.lerp(a, b, t)!;
@@ -174,6 +226,20 @@ class _TasbihPainter extends CustomPainter {
       center + Offset(-radius * 0.32, -radius * 0.34),
       radius * 0.22,
       highlight,
+    );
+
+    // Belirgin dış kenar — boncukların birbirinden ve arka plandan net
+    // ayrışması için; gradyanın koyu ucundan biraz daha koyu, ince bir
+    // çizgi (her iki temada da görünür kalsın diye siyaha değil, boncuğun
+    // kendi rengine göre karartılmış bir tona dayanıyor).
+    final edge = _mix(base, Colors.black, 0.55);
+    canvas.drawCircle(
+      center,
+      radius - max(0.5, radius * 0.045),
+      Paint()
+        ..color = edge
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = max(1.0, radius * 0.09),
     );
   }
 
@@ -325,7 +391,15 @@ class _TasbihPainter extends CustomPainter {
     }
 
     if (tasselAnchor != null) {
+      // Püskülü, bağlandığı boncuğun merkezi etrafında kısa bir sarkaç gibi
+      // sallıyoruz — gerçek bir tesbihte her dokunuşta ayraç boncuğun
+      // oynaması gibi.
+      canvas.save();
+      canvas.translate(tasselAnchor.dx, tasselAnchor.dy);
+      canvas.rotate(tasselSwingAngle);
+      canvas.translate(-tasselAnchor.dx, -tasselAnchor.dy);
       _paintTassel(canvas, tasselAnchor, tasselBeadRadius, beadColor);
+      canvas.restore();
     }
   }
 
@@ -336,5 +410,6 @@ class _TasbihPainter extends CustomPainter {
       oldDelegate.beadCount != beadCount ||
       oldDelegate.frameColor != frameColor ||
       oldDelegate.beadColor != beadColor ||
-      oldDelegate.litColor != litColor;
+      oldDelegate.litColor != litColor ||
+      oldDelegate.tasselSwingAngle != tasselSwingAngle;
 }

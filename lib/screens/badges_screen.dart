@@ -110,7 +110,11 @@ class _BadgeTile extends StatelessWidget {
                 badge.iconAsset,
                 width: earned ? 44 : 34,
                 height: earned ? 44 : 34,
-                color: earned ? AppTheme.gold : AppTheme.charcoalNavy,
+                // Locked badges used a hardcoded charcoalNavy tint, which
+                // is also this app's dark-theme background color — so on
+                // dark mode the icon vanished into the card. A theme-aware
+                // muted color stays visible (and dim) in both themes.
+                color: earned ? AppTheme.gold : Theme.of(context).colorScheme.onSurfaceVariant,
                 colorBlendMode: BlendMode.srcIn,
               ),
               const SizedBox(height: 6),
