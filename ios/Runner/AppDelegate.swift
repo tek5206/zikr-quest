@@ -19,4 +19,15 @@ import UserNotifications
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
   }
+
+  // GEÇİCİ DEBUG: widget dokunmasının (zikrquest://widget) bu metodu
+  // tetikleyip tetiklemediğini görmek için. Sorun çözülünce kaldırılacak.
+  override func application(
+    _ app: UIApplication,
+    open url: URL,
+    options: [UIApplication.OpenURLOptionsKey: Any] = [:]
+  ) -> Bool {
+    NSLog("[widget-tap-native] application(open:) called with url=\(url.absoluteString)")
+    return super.application(app, open: url, options: options)
+  }
 }
