@@ -25,13 +25,18 @@ subprojects {
 // Compatibility" hatasına yol açıyor. Her alt-projenin Java ve Kotlin
 // derleme görevlerini aynı (17) hedefe zorlayarak bunu önlüyoruz —
 // uygulamamızın kendi app/build.gradle.kts'indeki JVM_17 ayarıyla tutarlı.
+// afterEvaluate içinde yapılıyor ki Android Gradle Plugin'in kendi
+// compileOptions ayarını uyguladığı andan SONRA çalışıp onu geçersiz
+// kılsın (aksi halde AGP bizim ayarımızı tekrar üzerine yazıyor).
 subprojects {
-    tasks.withType<JavaCompile>().configureEach {
-        sourceCompatibility = "17"
-        targetCompatibility = "17"
-    }
-    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-        compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    afterEvaluate {
+        tasks.withType<JavaCompile>().configureEach {
+            sourceCompatibility = "17"
+            targetCompatibility = "17"
+        }
+        tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+            compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        }
     }
 }
 
