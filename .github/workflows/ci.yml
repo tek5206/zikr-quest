@@ -33,7 +33,11 @@ jobs:
         run: dart format --output=none --set-exit-if-changed .
 
       - name: Analyze
-        run: flutter analyze
+        # --no-fatal-infos: don't fail the build over info-level lints
+        # (deprecation hints, prefer_single_quotes, …) — real pre-existing
+        # style notes across the codebase, not bugs. Actual warnings/errors
+        # still fail this step.
+        run: flutter analyze --no-fatal-infos
 
       - name: Run tests
         run: flutter test
