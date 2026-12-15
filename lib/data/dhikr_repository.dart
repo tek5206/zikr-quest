@@ -39,7 +39,17 @@ class DhikrRepository {
     dailyBox = await Hive.openBox<int>(_dailyBoxName);
     _metaBox = await Hive.openBox(_metaBoxName);
     if (defaultTargetPlatform == TargetPlatform.iOS) {
-      await HomeWidget.setAppGroupId(_iosAppGroupId);
+      // try/catch + timeout: widget extension hedefi henüz doğru
+      // kurulmamışsa (App Group eksik/yanlış ya da native taraf plugin'i
+      // kayıt etmemişse) bu native çağrı hiç yanıt vermeyip await'i
+      // sonsuza kadar bekletebilir — bu da ilk frame'in hiç çizilmemesine
+      // (uygulamanın açılış ekranında donmasına) yol açar. Bir zaman
+      // aşımıyla bu riski ortadan kaldırıyoruz; uygulamanın geri kalanı
+      // widget verisi senkronize olmasa bile normal çalışmaya devam eder.
+      try {
+        await HomeWidget.setAppGroupId(_iosAppGroupId)
+            .timeout(const Duration(seconds: 3));
+      } catch (_) {}
     }
     // Uygulama her açıldığında ana ekran widget'ını da güncel veriyle
     // senkronize et (ör. widget telefona yeni eklendiğinde veya gece
@@ -56,23 +66,27 @@ class DhikrRepository {
   /// (App Group + widget extension kurulduktan sonra) iOS'ta çalışır;
   /// başka platformlarda sessizce atlanır. Widget henüz eklenmemiş olsa
   /// bile home_widget çağrıları hata fırlatmaz, ama olası bir
-  /// platform-kanalı sorunu uygulamanın ana akışını bozmasın diye yine de
-  /// try/catch ile sarılıyor.
+  /// platform-kanalı sorunu (native taraf yanıt vermezse await sonsuza
+  /// kadar bekleyip uygulamanın geri kalanını bloke edebilir) uygulamanın
+  /// ana akışını bozmasın diye try/catch + zaman aşımıyla sarılıyor.
   Future<void> _syncHomeWidget() async {
     if (defaultTargetPlatform != TargetPlatform.android &&
         defaultTargetPlatform != TargetPlatform.iOS) {
       return;
     }
+    const timeout = Duration(seconds: 3);
     try {
-      await HomeWidget.saveWidgetData<String>('today_count', todayTotalAll.toString());
-      await HomeWidget.saveWidgetData<String>('current_streak', currentStreak.toString());
+      await HomeWidget.saveWidgetData<String>('today_count', todayTotalAll.toString())
+          .timeout(timeout);
+      await HomeWidget.saveWidgetData<String>('current_streak', currentStreak.toString())
+          .timeout(timeout);
       await HomeWidget.updateWidget(
         androidName: 'ZikrHomeWidgetProvider',
         iOSName: 'ZikrHomeWidget',
-      );
+      ).timeout(timeout);
     } catch (_) {
-      // Widget henüz eklenmemiş ya da platform kanalı hazır değil olabilir;
-      // bu durumda sessizce yok sayıyoruz.
+      // Widget henüz eklenmemiş, platform kanalı hazır değil olabilir ya da
+      // zaman aşımına uğradı; bu durumda sessizce yok sayıyoruz.
     }
   }
 
