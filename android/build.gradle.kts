@@ -20,20 +20,31 @@ subprojects {
     // androidx.window vb.) en az 34 istiyor — bu da "requires ... to
     // compile against version 34 or later" hatasına yol açıyor. Her
     // alt-projenin compileSdk'sini, :app'in zaten kullandığı güncel
-    // sürüme (36) zorluyoruz. plugins.withId ile eklenti kendi Android
-    // bloğunu çalıştırmadan HEMEN ÖNCE devreye giriyor, bu yüzden
-    // JVM-target düzeltmesindeki gibi bir afterEvaluate yarışına gerek
-    // yok — bizim değerimiz zaten eklentinin kendi varsayılanından önce
-    // uygulanmış oluyor.
+    // sürüme (36) zorluyoruz.
+    //
+    // plugins.withId ile ANINDA uygulamak işe yaramadı: eklentiler kendi
+    // build.gradle'larında compileSdk'yi (ör. 33) bizim atamamızdan SONRA,
+    // kendi android {} bloğu içinde tekrar elle yazıyor — bu yüzden bizim
+    // değerimiz o eklentinin kendi script'i tamamlanmadan önce ezilip
+    // gidiyordu. afterEvaluate, eklentinin kendi android {}
+    // bloğu (ve içindeki sabit compileSdk ataması) tamamen çalışıp
+    // bittikten SONRA tetiklendiğinden burada tek seviye afterEvaluate
+    // yeterli — JVM-target düzeltmesindeki gibi başka bir eklentinin
+    // KENDİ afterEvaluate'iyle yarışmıyoruz, çünkü compileSdk bir daha
+    // geç bir afterEvaluate'te değiştirilmiyor.
     if (path != ":app") {
         plugins.withId("com.android.library") {
-            extensions.configure(com.android.build.api.dsl.LibraryExtension::class.java) {
-                compileSdk = 36
+            afterEvaluate {
+                extensions.configure(com.android.build.api.dsl.LibraryExtension::class.java) {
+                    compileSdk = 36
+                }
             }
         }
         plugins.withId("com.android.application") {
-            extensions.configure(com.android.build.api.dsl.ApplicationExtension::class.java) {
-                compileSdk = 36
+            afterEvaluate {
+                extensions.configure(com.android.build.api.dsl.ApplicationExtension::class.java) {
+                    compileSdk = 36
+                }
             }
         }
     }
