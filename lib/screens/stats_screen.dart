@@ -44,10 +44,26 @@ double _niceAxisInterval(num maxValue, {int targetDivisions = 4}) {
   return (interval: interval, maxY: topValue + interval);
 }
 
+/// A small, rotated axis-name label (e.g. "Dhikr count" on the y-axis),
+/// styled to read as a caption rather than competing with the value labels.
+Widget _axisNameLabel(BuildContext context, String text, {bool vertical = false}) {
+  final style = Theme.of(context).textTheme.labelSmall?.copyWith(
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+        fontWeight: FontWeight.w600,
+        fontSize: 9,
+      );
+  final label = Text(text, style: style, textAlign: TextAlign.center);
+  return vertical ? RotatedBox(quarterTurns: 3, child: label) : label;
+}
+
 /// Shared left-axis (value) titles config — whole-number labels at each
-/// [interval], in a muted color so the bars stay the visual focus.
-AxisTitles _valueAxisTitles(BuildContext context, double interval) {
+/// [interval], in a muted color so the bars stay the visual focus, plus a
+/// rotated axis-name caption (e.g. "Dhikr count") describing what the
+/// numbers mean.
+AxisTitles _valueAxisTitles(BuildContext context, double interval, AppLanguage lang) {
   return AxisTitles(
+    axisNameSize: 16,
+    axisNameWidget: _axisNameLabel(context, S.t(lang, 'chartAxisCount'), vertical: true),
     sideTitles: SideTitles(
       showTitles: true,
       reservedSize: 34,
@@ -191,7 +207,7 @@ class _ChartCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 18, 16, 10),
-        child: SizedBox(height: 180, child: child),
+        child: SizedBox(height: 200, child: child),
       ),
     );
   }
@@ -361,8 +377,10 @@ class _DailyBarChart extends StatelessWidget {
         titlesData: FlTitlesData(
           topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
           rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          leftTitles: _valueAxisTitles(context, bounds.interval),
+          leftTitles: _valueAxisTitles(context, bounds.interval, lang),
           bottomTitles: AxisTitles(
+            axisNameSize: 14,
+            axisNameWidget: _axisNameLabel(context, S.t(lang, 'chartAxisDay')),
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 24,
@@ -429,8 +447,10 @@ class _MonthlyBarChart extends StatelessWidget {
         titlesData: FlTitlesData(
           topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
           rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          leftTitles: _valueAxisTitles(context, bounds.interval),
+          leftTitles: _valueAxisTitles(context, bounds.interval, lang),
           bottomTitles: AxisTitles(
+            axisNameSize: 14,
+            axisNameWidget: _axisNameLabel(context, S.t(lang, 'chartAxisMonth')),
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 24,
@@ -500,8 +520,10 @@ class _SimpleBarChart extends StatelessWidget {
         titlesData: FlTitlesData(
           topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
           rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          leftTitles: _valueAxisTitles(context, bounds.interval),
+          leftTitles: _valueAxisTitles(context, bounds.interval, lang),
           bottomTitles: AxisTitles(
+            axisNameSize: 14,
+            axisNameWidget: _axisNameLabel(context, S.t(lang, 'chartAxisWeek')),
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 24,
