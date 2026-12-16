@@ -71,7 +71,10 @@ struct ZikrHomeWidgetEntryView: View {
             }
             .padding()
         }
-        .widgetURL(URL(string: "zikrquest://widget"))
+        // "homeWidget" query parametresi home_widget paketinin (bkz.
+        // isWidgetUrl) bu URL'i bir widget dokunuşu olarak tanıyabilmesi
+        // için ZORUNLUDUR; onsuz home_widget URL'i sessizce yok sayar.
+        .widgetURL(URL(string: "zikrquest://widget?homeWidget=true"))
     }
 }
 
