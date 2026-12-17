@@ -115,6 +115,21 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
   Timer? _autoTimer;
   bool get _autoPlaying => _autoTimer != null;
 
+  /// Auto-count speed, as a multiplier of the base 1-tap-per-second pace —
+  /// 0.5x ticks every 2s, 1.5x every ~667ms, and so on.
+  double _autoSpeed = 1.0;
+  static const List<double> _autoSpeedOptions = [0.25, 0.5, 1.0, 1.5];
+
+  String _autoSpeedLabel(double speed) {
+    final trimmed = speed == speed.roundToDouble()
+        ? speed.toStringAsFixed(0)
+        : speed.toStringAsFixed(2).replaceFirst(RegExp(r'0$'), '');
+    return '${trimmed}x';
+  }
+
+  Duration get _autoTickDuration =>
+      Duration(milliseconds: (1000 / _autoSpeed).round());
+
   @override
   void initState() {
     super.initState();
@@ -151,7 +166,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
     }
     if (state.isComplete) return;
     setState(() {
-      _autoTimer = Timer.periodic(const Duration(milliseconds: 1000), (_) {
+      _autoTimer = Timer.periodic(_autoTickDuration, (_) {
         final current = ref.read(counterProvider(dhikr));
         if (current.isComplete) {
           _stopAuto();
@@ -165,6 +180,30 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
   void _stopAuto() {
     _autoTimer?.cancel();
     if (mounted) setState(() => _autoTimer = null);
+  }
+
+  /// Changes the auto-count speed. If auto-count is already running, the
+  /// timer is restarted at the new pace (stays running, no flicker in the
+  /// play/stop icon) — picking a speed before pressing play just sets the
+  /// pace the next run will use.
+  void _setAutoSpeed(double speed) {
+    final wasPlaying = _autoPlaying;
+    final dhikr = widget.dhikr;
+    final notifier = ref.read(counterProvider(dhikr).notifier);
+    _autoTimer?.cancel();
+    setState(() {
+      _autoSpeed = speed;
+      if (wasPlaying) {
+        _autoTimer = Timer.periodic(_autoTickDuration, (_) {
+          final current = ref.read(counterProvider(dhikr));
+          if (current.isComplete) {
+            _stopAuto();
+            return;
+          }
+          _onTap(notifier, current);
+        });
+      }
+    });
   }
 
   Future<void> _speakArabic(String arabic) async {
@@ -602,10 +641,38 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
+        actions: [
+          PopupMenuButton<double>(
+            tooltip: S.t(lang, 'autoSpeedTooltip'),
+            initialValue: _autoSpeed,
+            onSelected: _setAutoSpeed,
+            itemBuilder: (context) => _autoSpeedOptions
+                .map((speed) => PopupMenuItem<double>(
+                      value: speed,
+                      child: Text(_autoSpeedLabel(speed)),
+                    ))
+                .toList(),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Center(
+                child: Text(
+                  _autoSpeedLabel(_autoSpeed),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: S.t(lang, _autoPlaying ? 'stopAutoCountTooltip' : 'autoCountTooltip'),
+            onPressed: state.isComplete ? null : () => _toggleAuto(dhikr, notifier, state),
+            icon: Icon(_autoPlaying ? Icons.stop_circle : Icons.play_circle_fill),
+          ),
+        ],
       ),
-      body: Stack(
-        children: [
-          DecoratedBox(
+      body: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -878,19 +945,6 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
             ),
           ),
         ),
-          ),
-          // Floating auto-count play/stop — sits above the quick-settings
-          // ("...") button, right-aligned with it.
-          Positioned(
-            right: 24,
-            bottom: 108,
-            child: _AutoCountButton(
-              isPlaying: _autoPlaying,
-              tooltip: S.t(lang, _autoPlaying ? 'stopAutoCountTooltip' : 'autoCountTooltip'),
-              onPressed: state.isComplete ? null : () => _toggleAuto(dhikr, notifier, state),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -949,40 +1003,6 @@ class _SquareIconButton extends StatelessWidget {
               color: onPressed == null
                   ? AppTheme.charcoalNavy.withAlpha(80)
                   : AppTheme.charcoalNavy,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Floating circular play/stop button for auto-count — sits on the navy
-/// gradient background (not a white card), so it gets its own small
-/// translucent-white circle rather than the gold-on-white styling used by
-/// [_SquareIconButton] in the bottom stats bar.
-class _AutoCountButton extends StatelessWidget {
-  final bool isPlaying;
-  final String tooltip;
-  final VoidCallback? onPressed;
-  const _AutoCountButton({required this.isPlaying, required this.tooltip, required this.onPressed});
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: Colors.white.withAlpha(onPressed == null ? 20 : 45),
-        shape: const CircleBorder(),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onPressed,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Icon(
-              isPlaying ? Icons.stop_circle : Icons.play_circle_fill,
-              size: 28,
-              color: onPressed == null ? Colors.white.withAlpha(90) : Colors.white,
             ),
           ),
         ),

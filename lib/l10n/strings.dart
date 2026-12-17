@@ -1301,6 +1301,14 @@ class S {
       'bn': 'স্বয়ংক্রিয় গণনা বন্ধ করুন',
       'hi': 'स्वचालित गणना रोकें',
     },
+    'autoSpeedTooltip': {
+      'en': 'Auto-count speed',
+      'tr': 'Otomatik sayma hızı',
+      'ar': 'سرعة العدّ التلقائي',
+      'es': 'Velocidad del conteo automático',
+      'bn': 'স্বয়ংক্রিয় গণনার গতি',
+      'hi': 'स्वचालित गणना की गति',
+    },
     'edit': {
       'en': 'Edit',
       'tr': 'Düzenle',
