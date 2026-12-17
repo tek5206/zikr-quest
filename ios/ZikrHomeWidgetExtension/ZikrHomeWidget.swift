@@ -94,14 +94,20 @@ struct ZikrHomeWidgetEntryView: View {
                     .foregroundColor(.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                // Seri ve toplam arasında net bir ayrım olsun diye nokta
-                // etrafında (ince boşluk yerine) belirgin bir boşluk
-                // bırakıyoruz.
-                Text("🔥 \(entry.streak)    ·    \(entry.labelTotal): \(entry.totalCount)")
-                    .font(.system(size: 12))
-                    .foregroundColor(zikrGold.opacity(0.85))
+                // Seri ve toplamı tek, sıkışık bir satıra sığdırmak yerine
+                // artık İKİ AYRI satıra bölüyoruz — her biri kendi tam satır
+                // genişliğini kullanabildiği için daha büyük punto ile de
+                // "..." şeklinde kesilmeden rahatça sığıyor.
+                Text("🔥 \(entry.streak)")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(zikrGold.opacity(0.9))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+                    .minimumScaleFactor(0.7)
+                Text("\(entry.labelTotal): \(entry.totalCount)")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(zikrGold.opacity(0.9))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
             }
             // Sütunu HStack içinde "esnek/doyurucu" taraf yapıyoruz ki asıl
             // genişlik bütçesi bu sütuna ayrılsın ve Text'lerin
