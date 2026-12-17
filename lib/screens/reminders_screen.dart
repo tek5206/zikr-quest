@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/strings.dart';
 import '../models/reminder.dart';
+import '../state/inactivity_reminder_provider.dart';
 import '../state/locale_provider.dart';
 import '../state/reminders_provider.dart';
 
@@ -59,10 +60,38 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
     }
   }
 
+  Future<void> _openInactivityTimeEditor() async {
+    final lang = ref.read(languageProvider);
+    final current = ref.read(inactivityReminderProvider);
+
+    final picked = await showModalBottomSheet<(int, int)>(
+      context: context,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => _TimeEditorSheet(
+        title: S.t(lang, 'inactivityReminderSettingTitle'),
+        initialHour: current.hour,
+        initialMinute: current.minute,
+      ),
+    );
+    if (picked == null) return;
+    final (hour, minute) = picked;
+    ref.read(inactivityReminderProvider.notifier).setTime(hour, minute);
+  }
+
+  Future<void> _toggleInactivityReminder(bool value) async {
+    final lang = ref.read(languageProvider);
+    final granted = await ref.read(inactivityReminderProvider.notifier).setEnabled(value);
+    if (!granted) _showSnack(S.t(lang, 'notificationPermissionDenied'));
+  }
+
   @override
   Widget build(BuildContext context) {
     final lang = ref.watch(languageProvider);
     final reminders = ref.watch(remindersProvider);
+    final inactivitySettings = ref.watch(inactivityReminderProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -82,8 +111,85 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // "Hiç çekmediysen hatırlat" — kullanıcının aşağıda ekleyip
+          // çıkardığı sabit saatli hatırlatma listesinden ayrı, TEK bir
+          // ayar: varsayılan açık, o gün hiç zikir çekilmediyse seçilen
+          // saatte bildirim gönderir (gerçek mantık DhikrRepository'de).
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerHighest.withAlpha(120),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                S.t(lang, 'inactivityReminderSettingTitle'),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyLarge
+                                    ?.copyWith(fontWeight: FontWeight.w600),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                S.t(lang, 'inactivityReminderSettingSubtitle'),
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Switch(
+                          value: inactivitySettings.enabled,
+                          onChanged: _toggleInactivityReminder,
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (inactivitySettings.enabled) ...[
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                    InkWell(
+                      onTap: _openInactivityTimeEditor,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                S.t(lang, 'inactivityReminderTimeLabel'),
+                                style: Theme.of(context).textTheme.bodyMedium,
+                              ),
+                            ),
+                            Text(
+                              _formatTime(inactivitySettings.hour, inactivitySettings.minute),
+                              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    color: Theme.of(context).colorScheme.primary,
+                                  ),
+                            ),
+                            const SizedBox(width: 4),
+                            const Icon(Icons.chevron_right, size: 20),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
             child: Text(
               S.t(lang, 'remindersScreenSubtitle'),
               style: Theme.of(context).textTheme.bodyMedium,

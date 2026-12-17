@@ -21,6 +21,12 @@ class NotificationService {
   static const _channelName = 'Daily reminders';
   static const _channelDescription = 'Daily dhikr reminder notifications';
 
+  /// "Hiç zikir çekmediysen hatırlat" bildirimi için sabit, ayrı bir
+  /// notification id — kullanıcının kendi eklediği hatırlatmalardan
+  /// (bkz. [_notificationIdFor], reminder id'sinin hash'inden türetiliyor)
+  /// bağımsız, hep aynı tek bildirimi iptal edip yeniden kurabilmek için.
+  static const _inactivityNotificationId = 987654321;
+
   Future<void> init() async {
     if (_initialized) return;
     tz_data.initializeTimeZones();
@@ -121,5 +127,44 @@ class NotificationService {
       uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
       matchDateTimeComponents: DateTimeComponents.time,
     );
+  }
+
+  /// "O gün hiç zikir çekmediysen" hatırlatması — kullanıcının kendi
+  /// eklediği (günlük TEKRARLI) hatırlatmaların aksine bu TEK SEFERLİK bir
+  /// bildirim: her gün [DhikrRepository._syncInactivityReminder] tarafından
+  /// yeniden hesaplanıp kuruluyor. Kullanıcı o gün bir zikir çekerse çağıran
+  /// taraf bunu iptal edip ertesi güne kaydırıyor; hiç çekmezse bildirim
+  /// zaten planlandığı gibi (olduğu gibi) gösteriliyor. Bu yüzden burada
+  /// `matchDateTimeComponents` KULLANILMIYOR — o, OS'un kendi başına her gün
+  /// koşulsuz tekrarlamasına yol açar, ki tam önlemeye çalıştığımız şey bu.
+  Future<void> scheduleInactivityReminder(
+    DateTime target, {
+    required String title,
+    required String body,
+  }) async {
+    await init();
+    await _plugin.zonedSchedule(
+      _inactivityNotificationId,
+      title,
+      body,
+      tz.TZDateTime.from(target, tz.local),
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channelId,
+          _channelName,
+          channelDescription: _channelDescription,
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+        ),
+        iOS: DarwinNotificationDetails(),
+      ),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+    );
+  }
+
+  Future<void> cancelInactivityReminder() async {
+    await init();
+    await _plugin.cancel(_inactivityNotificationId);
   }
 }

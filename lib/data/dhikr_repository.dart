@@ -7,6 +7,7 @@ import '../l10n/app_language.dart';
 import '../l10n/strings.dart';
 import '../models/dhikr.dart';
 import '../models/reminder.dart';
+import '../services/notification_service.dart';
 
 /// Tüm kalıcı veriyi tek bir yerden yöneten basit depo.
 ///
@@ -57,6 +58,10 @@ class DhikrRepository {
     // senkronize et (ör. widget telefona yeni eklendiğinde veya gece
     // yarısını geçip "bugün" sıfırlandığında doğru değeri göstersin diye).
     await _syncHomeWidget();
+    // Uygulama her açıldığında (ör. birkaç gündür hiç açılmamışsa da)
+    // "hiç çekmediysen hatırlat" bildirimini güncel duruma göre yeniden
+    // hesaplayıp kurar.
+    await _syncInactivityReminder();
   }
 
   /// En son hangi zikrin sayıldığı — ana ekran widget'ına dokunulduğunda
@@ -104,6 +109,102 @@ class DhikrRepository {
     }
   }
 
+  // ---- "Hiç çekmediysen hatırlat" (inactivity reminder) ----
+  //
+  // Kullanıcının Ayarlar → Hatırlatmalar'dan ekleyip kaldırdığı sabit saatli
+  // hatırlatmaların (bkz. [Reminder]/[NotificationService.rescheduleAll],
+  // OS tarafında HER GÜN koşulsuz tekrarlanan bildirimler) aksine bu TEK bir
+  // ayardır: varsayılan AÇIK, varsayılan saat 21:00. Mantığı basit ve
+  // tamamen yerel/pilin dostu tutmak için OS'un "her gün tekrarla" özelliğini
+  // KULLANMIYORUZ — onun yerine her zikir çekişte ve her uygulama
+  // açılışında TEK SEFERLİK bir bildirimi yeniden hesaplayıp kuruyoruz:
+  //   - Bugün zaten en az bir zikir çekildiyse → bildirime gerek yok,
+  //     YARININ aynı saatine kurulur (yarın da unutursa diye).
+  //   - Bugün hiç çekilmediyse ve seçilen saat henüz geçmediyse → bugünün
+  //     o saatine kurulur; saat geçtiyse → yarının aynı saatine kurulur.
+  // Böylece kullanıcı o gün zaten zikir çektiyse bildirim hiç görünmez
+  // (sessizce ertelenir), çekmediyse tam planlandığı gibi gösterilir —
+  // arka planda sürekli çalışan bir kontrol mekanizması gerekmeden.
+
+  bool get inactivityReminderEnabled =>
+      _metaBox.get('inactivityReminderEnabled', defaultValue: true) as bool;
+
+  int get inactivityReminderHour =>
+      _metaBox.get('inactivityReminderHour', defaultValue: 21) as int;
+
+  int get inactivityReminderMinute =>
+      _metaBox.get('inactivityReminderMinute', defaultValue: 0) as int;
+
+  /// Açar/kapatır. Açarken bildirim izni istenir; izin verilmezse ayar
+  /// değiştirilmez ve false döner (çağıran taraf kullanıcıyı bilgilendirsin
+  /// diye) — [RemindersNotifier.addReminder] ile aynı desen.
+  Future<bool> setInactivityReminderEnabled(bool enabled) async {
+    if (enabled) {
+      final granted = await NotificationService.instance.requestPermission();
+      if (!granted) return false;
+    }
+    await _metaBox.put('inactivityReminderEnabled', enabled);
+    await _syncInactivityReminder();
+    return true;
+  }
+
+  Future<void> setInactivityReminderTime(int hour, int minute) async {
+    await _metaBox.put('inactivityReminderHour', hour);
+    await _metaBox.put('inactivityReminderMinute', minute);
+    await _syncInactivityReminder();
+  }
+
+  /// Kullanıcının kendi eklediği sabit hatırlatmalar değiştiğinde
+  /// [NotificationService.rescheduleAll] tüm bildirimleri (bu dahil)
+  /// `cancelAll()` ile sıfırlayıp yeniden kuruyor — bu yüzden
+  /// [RemindersNotifier] her reschedule'dan sonra bunu da çağırmalı.
+  Future<void> resyncInactivityReminder() => _syncInactivityReminder();
+
+  Future<void> _syncInactivityReminder() async {
+    if (defaultTargetPlatform != TargetPlatform.android &&
+        defaultTargetPlatform != TargetPlatform.iOS) {
+      return;
+    }
+    if (!inactivityReminderEnabled) {
+      try {
+        await NotificationService.instance
+            .cancelInactivityReminder()
+            .timeout(const Duration(seconds: 3));
+      } catch (_) {}
+      return;
+    }
+    try {
+      final hour = inactivityReminderHour;
+      final minute = inactivityReminderMinute;
+      final now = DateTime.now();
+      final DateTime target;
+      if (todayTotalAll > 0) {
+        // Bugün zaten çekilmiş — yarının aynı saatine kur.
+        final tomorrow = now.add(const Duration(days: 1));
+        target = DateTime(tomorrow.year, tomorrow.month, tomorrow.day, hour, minute);
+      } else {
+        final todayAt = DateTime(now.year, now.month, now.day, hour, minute);
+        if (todayAt.isAfter(now)) {
+          target = todayAt;
+        } else {
+          final tomorrow = now.add(const Duration(days: 1));
+          target = DateTime(tomorrow.year, tomorrow.month, tomorrow.day, hour, minute);
+        }
+      }
+      final lang = AppLanguage.fromCode(languageCode);
+      await NotificationService.instance
+          .scheduleInactivityReminder(
+            target,
+            title: S.t(lang, 'inactivityReminderTitle'),
+            body: S.t(lang, 'inactivityReminderBody'),
+          )
+          .timeout(const Duration(seconds: 3));
+    } catch (_) {
+      // Bildirim izni yok, platform kanalı hazır değil ya da zaman aşımı —
+      // sessizce yok say; bir sonraki senkronizasyonda tekrar denenecek.
+    }
+  }
+
   String _todayKey(String dhikrId) =>
       '${dhikrId}_${_dayFormat.format(DateTime.now())}';
 
@@ -121,6 +222,10 @@ class DhikrRepository {
     await _metaBox.put('lastActiveDhikrId', dhikrId);
     await _touchStreak();
     await _syncHomeWidget();
+    // Bugün en az bir zikir çekildi; "hiç çekmediysen hatırlat" bildirimini
+    // bu bilgiye göre yeniden hesapla (artık bugün için gerek kalmadı,
+    // yarının aynı saatine kayar).
+    await _syncInactivityReminder();
     return newTotal;
   }
 
@@ -411,6 +516,10 @@ class DhikrRepository {
     // kullanıcı uygulama içi dili değiştirir değiştirmez widget'ı da hemen
     // senkronize et — bir sonraki zikir dokunuşunu beklemesin.
     await _syncHomeWidget();
+    // "Hiç çekmediysen hatırlat" bildiriminin başlık/metni de dile göre
+    // gönderildiği için, zaten kurulu olan bildirimi yeni dildeki
+    // metinlerle yeniden planla.
+    await _syncInactivityReminder();
   }
 
   // ---- Görünüm (theme mode) ----

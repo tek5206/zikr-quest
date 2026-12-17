@@ -25,6 +25,9 @@ class RemindersNotifier extends StateNotifier<List<Reminder>> {
       title: S.t(lang, 'reminderNotifTitle'),
       body: S.t(lang, 'reminderNotifBody'),
     );
+    // rescheduleAll() içindeki cancelAll() "hiç çekmediysen hatırlat"
+    // bildirimini de siliyor; bu yüzden onu da hemen yeniden kuruyoruz.
+    await _ref.read(dhikrRepositoryProvider).resyncInactivityReminder();
   }
 
   void _persistAndReschedule() {
