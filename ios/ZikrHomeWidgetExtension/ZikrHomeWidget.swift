@@ -58,7 +58,6 @@ struct ZikrHomeWidgetEntryView: View {
 
     var body: some View {
         ZStack {
-            zikrNavy
             // Sağ kenarda dekoratif, tıklanamayan tesbih ikonu (altın dolgu +
             // beyaz kenarlıklı, kendi rengini taşıyan asset — bu yüzden
             // .renderingMode(.original) ve tint yok).
@@ -90,6 +89,29 @@ struct ZikrHomeWidgetEntryView: View {
         // isWidgetUrl) bu URL'i bir widget dokunuşu olarak tanıyabilmesi
         // için ZORUNLUDUR; onsuz home_widget URL'i sessizce yok sayar.
         .widgetURL(URL(string: "zikrquest://widget?homeWidget=true"))
+        // iOS 17+ widget'ları arka planını .containerBackground ile
+        // bildirmek ZORUNDA — yoksa sistem kendi varsayılan (beyaz)
+        // arka planını ekleyip içeriği içeri çekiyor, bu da kenarlarda/
+        // köşelerde beyaz boşluk olarak görünüyor. iOS 16 hedefi için de
+        // (deployment target 16.0) eski .background ile aynı rengi
+        // uyguluyoruz.
+        .modify {
+            if #available(iOS 17.0, *) {
+                $0.containerBackground(zikrNavy, for: .widget)
+            } else {
+                $0.background(zikrNavy)
+            }
+        }
+    }
+}
+
+/// `if #available` bloğunu bir modifier zinciri içinde (doğrudan `body`
+/// döndürmeden) kullanabilmek için küçük bir yardımcı — View'lara ek bir
+/// `.modify { ... }` noktası ekler.
+private extension View {
+    @ViewBuilder
+    func modify<Content: View>(@ViewBuilder _ transform: (Self) -> Content) -> Content {
+        transform(self)
     }
 }
 
