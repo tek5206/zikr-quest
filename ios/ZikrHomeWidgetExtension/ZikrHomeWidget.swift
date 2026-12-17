@@ -22,13 +22,15 @@ struct ZikrWidgetEntry: TimelineEntry {
     let todayCount: String
     let totalCount: String
     let streak: String
+    let labelToday: String
+    let labelTotal: String
 }
 
 struct ZikrWidgetProvider: TimelineProvider {
     private let appGroupId = "group.com.enes.zikrquest.zikrQuest.widget"
 
     func placeholder(in context: Context) -> ZikrWidgetEntry {
-        ZikrWidgetEntry(date: Date(), todayCount: "0", totalCount: "0", streak: "0")
+        ZikrWidgetEntry(date: Date(), todayCount: "0", totalCount: "0", streak: "0", labelToday: "BUGÜN", labelTotal: "Toplam")
     }
 
     func getSnapshot(in context: Context, completion: @escaping (ZikrWidgetEntry) -> Void) {
@@ -49,7 +51,20 @@ struct ZikrWidgetProvider: TimelineProvider {
         let today = defaults?.string(forKey: "today_count") ?? "0"
         let total = defaults?.string(forKey: "total_count") ?? "0"
         let streak = defaults?.string(forKey: "current_streak") ?? "0"
-        return ZikrWidgetEntry(date: Date(), todayCount: today, totalCount: total, streak: streak)
+        // Uygulamanın o anki dil tercihine göre Flutter tarafından (bkz.
+        // dhikr_repository.dart _syncHomeWidget) hazır-çevrilmiş gönderilen
+        // etiketler; burada sabit Türkçe metin yok, sadece etiketler henüz
+        // hiç gönderilmemişse (ör. çok eski bir widget verisi) varsayılan.
+        let labelToday = defaults?.string(forKey: "label_today") ?? "BUGÜN"
+        let labelTotal = defaults?.string(forKey: "label_total") ?? "Toplam"
+        return ZikrWidgetEntry(
+            date: Date(),
+            todayCount: today,
+            totalCount: total,
+            streak: streak,
+            labelToday: labelToday,
+            labelTotal: labelTotal
+        )
     }
 }
 
@@ -71,14 +86,14 @@ struct ZikrHomeWidgetEntryView: View {
                     .padding(.trailing, 12)
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text("BUGÜN")
+                Text(entry.labelToday)
                     .font(.caption)
                     .fontWeight(.bold)
                     .foregroundColor(zikrGold)
                 Text(entry.todayCount)
                     .font(.system(size: 30, weight: .bold))
                     .foregroundColor(.white)
-                Text("🔥 \(entry.streak) · Toplam: \(entry.totalCount)")
+                Text("🔥 \(entry.streak) · \(entry.labelTotal): \(entry.totalCount)")
                     .font(.caption2)
                     .foregroundColor(zikrGold.opacity(0.85))
                     .lineLimit(1)

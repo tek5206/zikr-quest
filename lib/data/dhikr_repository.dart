@@ -3,6 +3,8 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:intl/intl.dart';
 
+import '../l10n/app_language.dart';
+import '../l10n/strings.dart';
 import '../models/dhikr.dart';
 import '../models/reminder.dart';
 
@@ -76,6 +78,16 @@ class DhikrRepository {
     }
     const timeout = Duration(seconds: 3);
     try {
+      // Widget metinleri (ör. "BUGÜN" / "Toplam") native tarafta sabit
+      // yazılmak yerine, uygulamanın o anki dil tercihine göre buradan
+      // hazır-çevrilmiş string olarak gönderiliyor; böylece kullanıcı
+      // uygulama içi dili değiştirdiğinde widget da bir sonraki
+      // senkronizasyonda (uygulama açılışı veya yeni dokunuş) güncellenir.
+      final lang = AppLanguage.fromCode(languageCode);
+      await HomeWidget.saveWidgetData<String>('label_today', S.t(lang, 'today'))
+          .timeout(timeout);
+      await HomeWidget.saveWidgetData<String>('label_total', S.t(lang, 'total'))
+          .timeout(timeout);
       await HomeWidget.saveWidgetData<String>('today_count', todayTotalAll.toString())
           .timeout(timeout);
       await HomeWidget.saveWidgetData<String>('total_count', totalAllTime.toString())
@@ -393,7 +405,13 @@ class DhikrRepository {
   /// Null means "not chosen yet" (app falls back to device locale / English).
   String? get languageCode => _metaBox.get('languageCode') as String?;
 
-  Future<void> setLanguageCode(String code) => _metaBox.put('languageCode', code);
+  Future<void> setLanguageCode(String code) async {
+    await _metaBox.put('languageCode', code);
+    // Widget metinleri ("BUGÜN"/"Toplam" vb.) dile göre gönderildiği için,
+    // kullanıcı uygulama içi dili değiştirir değiştirmez widget'ı da hemen
+    // senkronize et — bir sonraki zikir dokunuşunu beklemesin.
+    await _syncHomeWidget();
+  }
 
   // ---- Görünüm (theme mode) ----
 

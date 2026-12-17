@@ -34,12 +34,20 @@ class ZikrHomeWidgetProvider : HomeWidgetProvider() {
         val todayCount = widgetData.getString("today_count", "0") ?: "0"
         val totalCount = widgetData.getString("total_count", "0") ?: "0"
         val streak = widgetData.getString("current_streak", "0") ?: "0"
+        // Uygulamanın o anki dil tercihine göre Flutter tarafından (bkz.
+        // dhikr_repository.dart _syncHomeWidget) hazır-çevrilmiş gönderilen
+        // etiketler; burada sabit Türkçe metin yok, sadece varsayılan
+        // (etiketler henüz hiç gönderilmemişse, ör. çok eski bir widget
+        // verisi) olarak Türkçesi kullanılıyor.
+        val labelToday = widgetData.getString("label_today", "BUGÜN") ?: "BUGÜN"
+        val labelTotal = widgetData.getString("label_total", "Toplam") ?: "Toplam"
 
         appWidgetIds.forEach { widgetId ->
             val views = RemoteViews(context.packageName, R.layout.zikr_home_widget).apply {
+                setTextViewText(R.id.widget_today_label, labelToday)
                 setTextViewText(R.id.widget_today_count, todayCount)
                 setTextViewText(R.id.widget_streak, "🔥 $streak")
-                setTextViewText(R.id.widget_total_count, "Toplam: $totalCount")
+                setTextViewText(R.id.widget_total_count, "$labelTotal: $totalCount")
 
                 val pendingIntent = HomeWidgetLaunchIntent.getActivity(
                     context,
