@@ -4,8 +4,10 @@
      yalnızca sınırlı bir görünüm kümesini destekler.
 
      Kök yatay: solda metin sütunu (BUGÜN/sayı/seri-toplam), sağda dekoratif
-     tesbih ikonu (assets/icons/tasbih.png'den kopyalanan
-     drawable-nodpi/widget_tasbih.png) — sadece görsel, tıklanabilir değil. -->
+     tesbih ikonu (assets/icons/tasbih.png işlenerek altın dolgulu/beyaz
+     kenarlıklı hale getirilmiş drawable-nodpi/widget_tasbih.png) — sadece
+     görsel, tıklanabilir değil; kendi rengini taşıdığı için ayrıca tint
+     uygulanmıyor. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -78,11 +80,11 @@
 
     <ImageView
         android:id="@+id/widget_tasbih_icon"
-        android:layout_width="34dp"
-        android:layout_height="34dp"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
         android:layout_marginStart="8dp"
+        android:layout_marginEnd="6dp"
         android:src="@drawable/widget_tasbih"
-        android:tint="@color/zikr_widget_gold_faint"
         android:contentDescription="@null" />
 
 </LinearLayout>
