@@ -230,17 +230,3 @@ klasörleri ve Firebase yapılandırma dosyaları (`google-services.json`,
 `GoogleService-Info.plist`, `lib/firebase_options.dart`, `firebase.json`,
 `firestore.rules`) depoya dahil — ayrıca `flutter create` çalıştırmaya
 gerek yok.
-
-## Mevcut eksikler / bilinen sınırlamalar
-
-- **Lottie animasyonu kullanılmıyor** — `lottie` paketi ve
-  `assets/lottie/` klasörü repoda duruyor ama sayaç ekranı artık düz bir
-  gradient arka plan kullanıyor.
-- **Tema sadece açık/koyu** — sistem temasını takip eden bir seçenek yok.
-- **Namaz vakti ve kıble bilinçli olarak yok** (bkz.
-  [Rakiplere karşı konumlandırma](#rakiplere-karşı-konumlandırma)).
-- **iOS ana ekran widget'ı**: Flutter tarafı hazır, Widget Extension Xcode
-  hedefi henüz oluşturulmadı (`ios/ZikrHomeWidgetExtension/` içindeki
-  kurulum notlarına bakın).
-- **App Store Connect / Google Play Console'da gerçek ürün ve uygulama
-  kaydı** henüz tamamlanmadı (Apple Developer Program'a kayıt bekleniyor).
