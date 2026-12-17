@@ -38,6 +38,13 @@ enum BeadSkin {
   sudan,
   turkey,
   uae,
+  // Yeni bayraklar — Filistin dışındakiler premium. Filistin, Mescid-i
+  // Haram/Nebevi gibi bilerek ücretsiz bırakıldı.
+  palestine,
+  jordan,
+  morocco,
+  oman,
+  tunisia,
 }
 
 extension BeadSkinX on BeadSkin {
@@ -99,6 +106,16 @@ extension BeadSkinX on BeadSkin {
         return 'assets/beads/turkey.png';
       case BeadSkin.uae:
         return 'assets/beads/uae.png';
+      case BeadSkin.palestine:
+        return 'assets/beads/palestine.png';
+      case BeadSkin.jordan:
+        return 'assets/beads/jordan.png';
+      case BeadSkin.morocco:
+        return 'assets/beads/morocco.png';
+      case BeadSkin.oman:
+        return 'assets/beads/oman.png';
+      case BeadSkin.tunisia:
+        return 'assets/beads/tunisia.png';
     }
   }
 
@@ -159,15 +176,24 @@ extension BeadSkinX on BeadSkin {
         return 'beadSkinTurkey';
       case BeadSkin.uae:
         return 'beadSkinUae';
+      case BeadSkin.palestine:
+        return 'beadSkinPalestine';
+      case BeadSkin.jordan:
+        return 'beadSkinJordan';
+      case BeadSkin.morocco:
+        return 'beadSkinMorocco';
+      case BeadSkin.oman:
+        return 'beadSkinOman';
+      case BeadSkin.tunisia:
+        return 'beadSkinTunisia';
     }
   }
 
   /// true ise bu tema "Destekle" satın alımıyla açılan premium bir temadır
   /// ([DhikrRepository.hasPremiumBeadSkins] false olduğu sürece seçilemez,
-  /// pickerda kilitli gösterilir). Hiçbir kutsal mekân (Mescid-i Haram,
-  /// Mescid-i Nebevi, Mescid-i Aksa, Kubbetü's-Sahra) ya da bayrak premium
-  /// DEĞİLDİR — bilerek: bunları parayla satmak dini açıdan sorunlu
-  /// algılanabilir.
+  /// pickerda kilitli gösterilir). Mescid-i Haram ve Mescid-i Nebevi ile
+  /// Filistin bayrağı bilerek ücretsiz bırakıldı; diğer tüm bayraklar ve
+  /// cami temaları premium.
   bool get isPremium {
     switch (this) {
       // Sadece Mescid-i Haram ve Mescid-i Nebevi ücretsiz kalır; Mescid-i
@@ -187,6 +213,13 @@ extension BeadSkinX on BeadSkin {
       case BeadSkin.putra:
       case BeadSkin.badshahi:
       case BeadSkin.jamaMasjidDelhi:
+        return true;
+      // Bayraklar — Filistin bilerek ücretsiz bırakıldı; Ürdün, Fas,
+      // Umman ve Tunus ise premium (yeni eklenen bayraklar).
+      case BeadSkin.jordan:
+      case BeadSkin.morocco:
+      case BeadSkin.oman:
+      case BeadSkin.tunisia:
         return true;
       default:
         return false;
