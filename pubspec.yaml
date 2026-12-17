@@ -60,6 +60,12 @@ dependencies:
   # verisini native tarafa taşır ve widget'a dokununca uygulamayı açar
   home_widget: ^0.9.1
 
+  # Premium "İstatistik PDF raporu": pdf ham PDF belgesini oluşturur,
+  # printing ise onu native paylaşım/kaydetme sayfasına (AirPrint'in
+  # arkasındaki aynı mekanizma) açar.
+  pdf: ^3.11.1
+  printing: ^5.13.4
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -75,3 +81,4 @@ flutter:
     - assets/sounds/
     - assets/icons/
     - assets/beads/
+    - assets/fonts/pdf/

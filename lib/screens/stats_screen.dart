@@ -8,6 +8,8 @@ import '../l10n/app_language.dart';
 import '../l10n/content_translations.dart';
 import '../l10n/strings.dart';
 import '../models/dhikr.dart';
+import '../services/pdf_report_service.dart';
+import '../state/bead_skin_provider.dart';
 import '../state/locale_provider.dart';
 import '../state/providers.dart';
 import '../state/stats_providers.dart';
@@ -94,6 +96,43 @@ class StatsScreen extends ConsumerStatefulWidget {
 }
 
 class _StatsScreenState extends ConsumerState<StatsScreen> {
+  bool _isGeneratingPdf = false;
+
+  Future<void> _exportPdf(AppLanguage lang, DhikrStats stats) async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (!(ref.read(premiumUnlockedProvider))) {
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(S.t(lang, 'statsPdfPremiumLocked'))));
+      return;
+    }
+    if (_isGeneratingPdf) return;
+    setState(() => _isGeneratingPdf = true);
+    messenger
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(S.t(lang, 'statsPdfGenerating'))));
+    try {
+      final catalog = ref.read(dhikrListProvider);
+      final bytes = await PdfReportService.buildReport(lang: lang, stats: stats, catalog: catalog);
+      final now = DateTime.now();
+      final stamp =
+          '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
+      await PdfReportService.shareReport(bytes, fileName: 'zikr_quest_rapor_$stamp.pdf');
+    } catch (_) {
+      // Rapor oluşturma/paylaşma başarısız olsa bile (ör. kullanıcı paylaşım
+      // sayfasını iptal etti, ya da fontlar yüklenemedi) uygulamanın geri
+      // kalanı etkilenmesin — kullanıcıya sessizce tekrar denemesi için
+      // butonu normal haline döndürmek yeterli.
+      if (mounted) {
+        messenger
+          ..clearSnackBars()
+          ..showSnackBar(SnackBar(content: Text(S.t(lang, 'genericErrorTryAgain'))));
+      }
+    } finally {
+      if (mounted) setState(() => _isGeneratingPdf = false);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -159,6 +198,13 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
             entries: stats.topDhikrs,
             catalog: ref.watch(dhikrListProvider),
             lang: lang,
+          ),
+          const SizedBox(height: 24),
+          _PdfExportButton(
+            isLocked: !ref.watch(premiumUnlockedProvider),
+            isLoading: _isGeneratingPdf,
+            label: S.t(lang, 'statsPdfExportButton'),
+            onTap: () => _exportPdf(lang, stats),
           ),
           const SizedBox(height: 16),
         ],
@@ -691,6 +737,58 @@ class _TopDhikrRow extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Premium "PDF rapor dışa aktar" butonu. Kilitliyken dokununca sadece bir
+/// bilgi mesajı gösterir (satın alma akışı henüz bağlı değil — bkz.
+/// [DhikrRepository.hasPremiumBeadSkins]); kilit açıkken rapor oluşturulup
+/// native paylaşım sayfasına gönderilirken küçük bir yükleniyor göstergesi
+/// gösterir.
+class _PdfExportButton extends StatelessWidget {
+  final bool isLocked;
+  final bool isLoading;
+  final String label;
+  final VoidCallback onTap;
+
+  const _PdfExportButton({
+    required this.isLocked,
+    required this.isLoading,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return OutlinedButton.icon(
+      onPressed: isLoading ? null : onTap,
+      style: OutlinedButton.styleFrom(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        side: BorderSide(color: isDark ? AppTheme.gold : AppTheme.navy),
+      ),
+      icon: isLoading
+          ? SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: isDark ? AppTheme.gold : AppTheme.navy,
+              ),
+            )
+          : Icon(
+              isLocked ? Icons.lock_outline : Icons.picture_as_pdf_outlined,
+              size: 18,
+              color: isDark ? AppTheme.gold : AppTheme.navy,
+            ),
+      label: Text(
+        label,
+        style: TextStyle(
+          color: isDark ? AppTheme.gold : AppTheme.navy,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
     );
   }
 }

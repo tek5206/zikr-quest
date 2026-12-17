@@ -1995,6 +1995,55 @@ class S {
       'hi': 'अभी तक कोई ज़िक्र नहीं पढ़ा गया — जैसे-जैसे आप आगे बढ़ेंगे, चार्ट भर जाएंगे।',
     },
 
+    'statsPdfExportButton': {
+      'en': 'Export PDF report',
+      'tr': 'PDF rapor dışa aktar',
+      'ar': 'تصدير تقرير PDF',
+      'es': 'Exportar informe en PDF',
+      'bn': 'পিডিএফ রিপোর্ট এক্সপোর্ট করুন',
+      'hi': 'पीडीएफ़ रिपोर्ट एक्सपोर्ट करें',
+    },
+    'statsPdfPremiumLocked': {
+      'en': "PDF export unlocks with Support — tap \u2764\ufe0f Support in Settings.",
+      'tr': 'PDF dışa aktarma "Destekle" satın alımıyla açılır — Ayarlar\'dan açabilirsin.',
+      'ar': 'يُفتح تصدير PDF بشراء "ادعم التطبيق" — من الإعدادات.',
+      'es': 'La exportación a PDF se desbloquea con "Apoyar" — hazlo desde Ajustes.',
+      'bn': 'পিডিএফ এক্সপোর্ট "সাপোর্ট করুন" কিনলে আনলক হয় — সেটিংস থেকে করুন।',
+      'hi': 'पीडीएफ़ एक्सपोर्ट "सपोर्ट करें" ख़रीदने पर अनलॉक होता है — सेटिंग्स से करें।',
+    },
+    'statsPdfGenerating': {
+      'en': 'Preparing your report…',
+      'tr': 'Raporun hazırlanıyor…',
+      'ar': 'يتم تجهيز تقريرك…',
+      'es': 'Preparando tu informe…',
+      'bn': 'আপনার রিপোর্ট তৈরি হচ্ছে…',
+      'hi': 'आपकी रिपोर्ट तैयार हो रही है…',
+    },
+    'statsPdfGeneratedOn': {
+      'en': 'Generated on {date}',
+      'tr': '{date} tarihinde oluşturuldu',
+      'ar': 'أُنشئ بتاريخ {date}',
+      'es': 'Generado el {date}',
+      'bn': '{date} তারিখে তৈরি',
+      'hi': '{date} को बनाया गया',
+    },
+    'genericErrorTryAgain': {
+      'en': 'Something went wrong. Please try again.',
+      'tr': 'Bir şeyler ters gitti. Lütfen tekrar dene.',
+      'ar': 'حدث خطأ ما. يرجى المحاولة مرة أخرى.',
+      'es': 'Algo salió mal. Inténtalo de nuevo.',
+      'bn': 'কিছু ভুল হয়েছে। আবার চেষ্টা করুন।',
+      'hi': 'कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।',
+    },
+    'statsPdfReportTitle': {
+      'en': 'Dhikr Report',
+      'tr': 'Zikir Raporu',
+      'ar': 'تقرير الأذكار',
+      'es': 'Informe de Dhikr',
+      'bn': 'জিকির রিপোর্ট',
+      'hi': 'ज़िक्र रिपोर्ट',
+    },
+
     // Short weekday abbreviations, keyed by DateTime.weekday (1 = Monday … 7
     // = Sunday), used under the daily chart's bars.
     'wd_1': {'en': 'Mon', 'tr': 'Pzt', 'ar': 'اث', 'es': 'Lun', 'bn': 'সোম', 'hi': 'सोम'},
