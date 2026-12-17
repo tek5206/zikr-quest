@@ -101,11 +101,15 @@ struct ZikrHomeWidgetEntryView: View {
                 // geri alıp (3 satıra indirerek) bu kırpılmayı ortadan
                 // kaldırıyoruz; üstüne biraz ekstra boşlukla aşağı kaydırıp
                 // "Bugün" sayısından net ayrışmasını sağlıyoruz.
-                Text("🔥 \(entry.streak)    ·    \(entry.labelTotal): \(entry.totalCount)")
-                    .font(.system(size: 13, weight: .semibold))
+                // Gerçek genişlik bütçesi çok dar (sağdaki ikon epey yer
+                // kaplıyor); bu yüzden ayraç etrafındaki boşlukları abartmak
+                // (önceki "    ·    ") metni "..." ile kesiyordu. Tek boşluk
+                // + minimumScaleFactor ile güvenle sığıyor.
+                Text("🔥 \(entry.streak) · \(entry.labelTotal): \(entry.totalCount)")
+                    .font(.system(size: 11.5, weight: .semibold))
                     .foregroundColor(zikrGold.opacity(0.9))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+                    .minimumScaleFactor(0.6)
                     .padding(.top, 4)
             }
             // Sütunu HStack içinde "esnek/doyurucu" taraf yapıyoruz ki asıl
@@ -113,17 +117,19 @@ struct ZikrHomeWidgetEntryView: View {
             // minimumScaleFactor'ü (satır kaydırmak yerine küçülme)
             // gerçekten devreye girebilsin.
             .frame(maxWidth: .infinity, alignment: .leading)
-            Spacer(minLength: 6)
+            Spacer(minLength: 4)
             // Dekoratif, tıklanamayan tesbih ikonu — uygulama içindeki
             // camsı boncuk halkasıyla (progress_ring.dart) aynı üslupta,
             // altın tonlarda, kendi rengini taşıyan bir asset (bu yüzden
             // tint uygulanmıyor). Sabit genişlik, metinle çakışmayı
-            // HStack'in kendisi önlüyor. Metin sütununa daha fazla yer
-            // bırakmak için ikon biraz küçültüldü.
+            // HStack'in kendisi önlüyor. Metin sütununa daha fazla yatay
+            // alan bırakmak için ikon biraz daha küçültüldü — alttaki
+            // seri/toplam satırının genişlik darlığından kesilmesinin asıl
+            // sebebi buydu.
             Image("WidgetTasbih")
                 .resizable()
                 .scaledToFit()
-                .frame(width: 46, height: 55)
+                .frame(width: 38, height: 46)
         }
         .padding(16)
         // "homeWidget" query parametresi home_widget paketinin (bkz.
