@@ -32,12 +32,14 @@ class ZikrHomeWidgetProvider : HomeWidgetProvider() {
         widgetData: SharedPreferences,
     ) {
         val todayCount = widgetData.getString("today_count", "0") ?: "0"
+        val totalCount = widgetData.getString("total_count", "0") ?: "0"
         val streak = widgetData.getString("current_streak", "0") ?: "0"
 
         appWidgetIds.forEach { widgetId ->
             val views = RemoteViews(context.packageName, R.layout.zikr_home_widget).apply {
                 setTextViewText(R.id.widget_today_count, todayCount)
                 setTextViewText(R.id.widget_streak, "🔥 $streak")
+                setTextViewText(R.id.widget_total_count, "Toplam: $totalCount")
 
                 val pendingIntent = HomeWidgetLaunchIntent.getActivity(
                     context,

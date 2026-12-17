@@ -20,6 +20,7 @@ private let zikrGold = Color(red: 1.0, green: 187 / 255, blue: 57 / 255)
 struct ZikrWidgetEntry: TimelineEntry {
     let date: Date
     let todayCount: String
+    let totalCount: String
     let streak: String
 }
 
@@ -27,7 +28,7 @@ struct ZikrWidgetProvider: TimelineProvider {
     private let appGroupId = "group.com.enes.zikrquest.zikrQuest.widget"
 
     func placeholder(in context: Context) -> ZikrWidgetEntry {
-        ZikrWidgetEntry(date: Date(), todayCount: "0", streak: "0")
+        ZikrWidgetEntry(date: Date(), todayCount: "0", totalCount: "0", streak: "0")
     }
 
     func getSnapshot(in context: Context, completion: @escaping (ZikrWidgetEntry) -> Void) {
@@ -46,8 +47,9 @@ struct ZikrWidgetProvider: TimelineProvider {
     private func currentEntry() -> ZikrWidgetEntry {
         let defaults = UserDefaults(suiteName: appGroupId)
         let today = defaults?.string(forKey: "today_count") ?? "0"
+        let total = defaults?.string(forKey: "total_count") ?? "0"
         let streak = defaults?.string(forKey: "current_streak") ?? "0"
-        return ZikrWidgetEntry(date: Date(), todayCount: today, streak: streak)
+        return ZikrWidgetEntry(date: Date(), todayCount: today, totalCount: total, streak: streak)
     }
 }
 
@@ -63,11 +65,13 @@ struct ZikrHomeWidgetEntryView: View {
                     .fontWeight(.bold)
                     .foregroundColor(zikrGold)
                 Text(entry.todayCount)
-                    .font(.system(size: 34, weight: .bold))
+                    .font(.system(size: 30, weight: .bold))
                     .foregroundColor(.white)
-                Text("🔥 \(entry.streak)")
-                    .font(.subheadline)
+                Text("🔥 \(entry.streak) · Toplam: \(entry.totalCount)")
+                    .font(.caption2)
                     .foregroundColor(zikrGold.opacity(0.85))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
             .padding()
         }

@@ -78,6 +78,8 @@ class DhikrRepository {
     try {
       await HomeWidget.saveWidgetData<String>('today_count', todayTotalAll.toString())
           .timeout(timeout);
+      await HomeWidget.saveWidgetData<String>('total_count', totalAllTime.toString())
+          .timeout(timeout);
       await HomeWidget.saveWidgetData<String>('current_streak', currentStreak.toString())
           .timeout(timeout);
       await HomeWidget.updateWidget(
