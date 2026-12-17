@@ -1,4 +1,4 @@
-# Zikr Quest
+# Daily Evrad
 
 Zikir çekerken oyunlaştırılmış, sayaçlı bir mobil uygulama (iOS + Android,
 Flutter). Hesap girişi, bulut senkronu, 99 Esma, dualar, hedefler ve

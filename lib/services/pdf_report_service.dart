@@ -188,7 +188,7 @@ class _Header extends pw.StatelessWidget {
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
               pw.Text(
-                'Zikr Quest',
+                'Daily Evrad',
                 style: pw.TextStyle(
                   color: PdfReportService._gold,
                   fontWeight: pw.FontWeight.bold,
@@ -227,7 +227,7 @@ class _Footer extends pw.StatelessWidget {
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
           pw.Text(
-            'Zikr Quest',
+            'Daily Evrad',
             style: const pw.TextStyle(color: PdfReportService._midGrey, fontSize: 8),
           ),
           pw.Text(

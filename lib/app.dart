@@ -115,7 +115,7 @@ class _ZikrQuestAppState extends ConsumerState<ZikrQuestApp> {
     ref.watch(remindersProvider);
     return MaterialApp(
       navigatorKey: navigatorKey,
-      title: 'Zikr Quest',
+      title: 'Daily Evrad',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),

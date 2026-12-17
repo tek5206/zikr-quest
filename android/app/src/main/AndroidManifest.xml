@@ -9,7 +9,7 @@
     <!-- Hedef tamamlandığında özel titreşim deseni için (vibration paketi). -->
     <uses-permission android:name="android.permission.VIBRATE"/>
     <application
-        android:label="zikr_quest"
+        android:label="Daily Evrad"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
