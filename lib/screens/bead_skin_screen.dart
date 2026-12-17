@@ -18,6 +18,7 @@ class BeadSkinScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final lang = ref.watch(languageProvider);
     final selected = ref.watch(beadSkinProvider);
+    final premiumUnlocked = ref.watch(premiumUnlockedProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(S.t(lang, 'beadSkinTitle'))),
@@ -32,11 +33,21 @@ class BeadSkinScreen extends ConsumerWidget {
         ),
         itemBuilder: (context, i) {
           final skin = BeadSkin.values[i];
+          final locked = skin.isPremium && !premiumUnlocked;
           return _SkinTile(
             skin: skin,
             isSelected: skin == selected,
+            locked: locked,
             label: S.t(lang, skin.labelKey),
-            onTap: () => ref.read(beadSkinProvider.notifier).setSkin(skin),
+            onTap: () {
+              if (locked) {
+                ScaffoldMessenger.of(context)
+                  ..clearSnackBars()
+                  ..showSnackBar(SnackBar(content: Text(S.t(lang, 'beadSkinPremiumLocked'))));
+                return;
+              }
+              ref.read(beadSkinProvider.notifier).setSkin(skin);
+            },
           );
         },
       ),
@@ -47,12 +58,14 @@ class BeadSkinScreen extends ConsumerWidget {
 class _SkinTile extends StatelessWidget {
   final BeadSkin skin;
   final bool isSelected;
+  final bool locked;
   final String label;
   final VoidCallback onTap;
 
   const _SkinTile({
     required this.skin,
     required this.isSelected,
+    required this.locked,
     required this.label,
     required this.onTap,
   });
@@ -82,7 +95,16 @@ class _SkinTile extends StatelessWidget {
                   ),
                   image: asset == null
                       ? null
-                      : DecorationImage(image: AssetImage(asset), fit: BoxFit.cover),
+                      : DecorationImage(
+                          image: AssetImage(asset),
+                          fit: BoxFit.cover,
+                          // Kilitli (henüz satın alınmamış premium) temalar
+                          // soluklaştırılıp üzerine kilit ikonu konuyor —
+                          // teşhir amaçlı ama seçilemez.
+                          colorFilter: locked
+                              ? ColorFilter.mode(Colors.black.withAlpha(110), BlendMode.darken)
+                              : null,
+                        ),
                   boxShadow: isSelected
                       ? [BoxShadow(color: AppTheme.gold.withAlpha(90), blurRadius: 10)]
                       : null,
@@ -100,7 +122,13 @@ class _SkinTile extends StatelessWidget {
                       )
                     : null,
               ),
-              if (isSelected)
+              if (locked)
+                const Positioned(
+                  right: -2,
+                  bottom: -2,
+                  child: _LockBadge(),
+                )
+              else if (isSelected)
                 Positioned(
                   right: -2,
                   bottom: -2,
@@ -125,6 +153,22 @@ class _SkinTile extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Henüz "Destekle" satın alımıyla açılmamış premium bir temanın sağ alt
+/// köşesine konan küçük kilit rozeti.
+class _LockBadge extends StatelessWidget {
+  const _LockBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 22,
+      height: 22,
+      decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
+      child: const Icon(Icons.lock, size: 12, color: Colors.white),
     );
   }
 }

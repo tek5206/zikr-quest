@@ -3,11 +3,28 @@
 /// a country flag / mosque photo "worn" on every bead.
 enum BeadSkin {
   classic,
-  // Mosques
+  // Mosques — ücretsiz, sembolik olarak kutsal kabul edilen üç mekân:
+  // Mescid-i Haram, Mescid-i Nebevi ve Mescid-i Aksa (+ Kubbetü's-Sahra).
+  // Bu dördü BİLEREK premium yapılmıyor — İslam'ın en kutsal mekânlarını
+  // parayla satılan bir "kozmetik ürün" haline getirmek yanlış algılanır.
+  masjidAlHaram,
+  masjidAnNabawi,
+  alAqsa,
+  domeOfTheRock,
+  // Mosques — premium (ücretli, "Destekle" satın alımıyla açılır). Bunlar
+  // kutsallık bakımından yukarıdakilerden farklı: tarihi/mimari olarak
+  // ikonik ama ibadetin kendisiyle özdeşleşmemiş yapılar, bu yüzden
+  // kozmetik bir ürün olarak satılmaları dini açıdan sorun teşkil etmiyor.
   ayasofya,
   blueMosque,
   suleymaniye,
-  // Country flags
+  sheikhZayed,
+  hassanII,
+  faisal,
+  putra,
+  badshahi,
+  jamaMasjidDelhi,
+  // Country flags — hepsi ücretsiz.
   algeria,
   bangladesh,
   egypt,
@@ -30,12 +47,32 @@ extension BeadSkinX on BeadSkin {
     switch (this) {
       case BeadSkin.classic:
         return null;
+      case BeadSkin.masjidAlHaram:
+        return 'assets/beads/masjid_al_haram.png';
+      case BeadSkin.masjidAnNabawi:
+        return 'assets/beads/masjid_an_nabawi.png';
+      case BeadSkin.alAqsa:
+        return 'assets/beads/al_aqsa.png';
+      case BeadSkin.domeOfTheRock:
+        return 'assets/beads/dome_of_the_rock.png';
       case BeadSkin.ayasofya:
         return 'assets/beads/ayasofya.png';
       case BeadSkin.blueMosque:
         return 'assets/beads/blue_mosque.png';
       case BeadSkin.suleymaniye:
         return 'assets/beads/suleymaniye.png';
+      case BeadSkin.sheikhZayed:
+        return 'assets/beads/sheikh_zayed.png';
+      case BeadSkin.hassanII:
+        return 'assets/beads/hassan_ii.png';
+      case BeadSkin.faisal:
+        return 'assets/beads/faisal.png';
+      case BeadSkin.putra:
+        return 'assets/beads/putra.png';
+      case BeadSkin.badshahi:
+        return 'assets/beads/badshahi.png';
+      case BeadSkin.jamaMasjidDelhi:
+        return 'assets/beads/jama_masjid_delhi.png';
       case BeadSkin.algeria:
         return 'assets/beads/algeria.png';
       case BeadSkin.bangladesh:
@@ -70,12 +107,32 @@ extension BeadSkinX on BeadSkin {
     switch (this) {
       case BeadSkin.classic:
         return 'beadSkinClassic';
+      case BeadSkin.masjidAlHaram:
+        return 'beadSkinMasjidAlHaram';
+      case BeadSkin.masjidAnNabawi:
+        return 'beadSkinMasjidAnNabawi';
+      case BeadSkin.alAqsa:
+        return 'beadSkinAlAqsa';
+      case BeadSkin.domeOfTheRock:
+        return 'beadSkinDomeOfTheRock';
       case BeadSkin.ayasofya:
         return 'beadSkinAyasofya';
       case BeadSkin.blueMosque:
         return 'beadSkinBlueMosque';
       case BeadSkin.suleymaniye:
         return 'beadSkinSuleymaniye';
+      case BeadSkin.sheikhZayed:
+        return 'beadSkinSheikhZayed';
+      case BeadSkin.hassanII:
+        return 'beadSkinHassanII';
+      case BeadSkin.faisal:
+        return 'beadSkinFaisal';
+      case BeadSkin.putra:
+        return 'beadSkinPutra';
+      case BeadSkin.badshahi:
+        return 'beadSkinBadshahi';
+      case BeadSkin.jamaMasjidDelhi:
+        return 'beadSkinJamaMasjidDelhi';
       case BeadSkin.algeria:
         return 'beadSkinAlgeria';
       case BeadSkin.bangladesh:
@@ -102,6 +159,29 @@ extension BeadSkinX on BeadSkin {
         return 'beadSkinTurkey';
       case BeadSkin.uae:
         return 'beadSkinUae';
+    }
+  }
+
+  /// true ise bu tema "Destekle" satın alımıyla açılan premium bir temadır
+  /// ([DhikrRepository.hasPremiumBeadSkins] false olduğu sürece seçilemez,
+  /// pickerda kilitli gösterilir). Hiçbir kutsal mekân (Mescid-i Haram,
+  /// Mescid-i Nebevi, Mescid-i Aksa, Kubbetü's-Sahra) ya da bayrak premium
+  /// DEĞİLDİR — bilerek: bunları parayla satmak dini açıdan sorunlu
+  /// algılanabilir.
+  bool get isPremium {
+    switch (this) {
+      case BeadSkin.ayasofya:
+      case BeadSkin.blueMosque:
+      case BeadSkin.suleymaniye:
+      case BeadSkin.sheikhZayed:
+      case BeadSkin.hassanII:
+      case BeadSkin.faisal:
+      case BeadSkin.putra:
+      case BeadSkin.badshahi:
+      case BeadSkin.jamaMasjidDelhi:
+        return true;
+      default:
+        return false;
     }
   }
 

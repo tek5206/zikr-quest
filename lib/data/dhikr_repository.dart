@@ -539,6 +539,14 @@ class DhikrRepository {
 
   Future<void> setBeadSkinCode(String code) => _metaBox.put('beadSkin', code);
 
+  /// Kullanıcı premium boncuk temalarını (bkz. [BeadSkinX.isPremium]) açan
+  /// "Destekle" satın alımını yaptı mı — varsayılan false. Gerçek satın
+  /// alma akışı (in_app_purchase) kurulduğunda, başarılı bir satın alma ya
+  /// da "Satın alımları geri yükle" sonrasında bu true'ya çekilecek.
+  bool get hasPremiumBeadSkins => _metaBox.get('hasPremiumBeadSkins', defaultValue: false) as bool;
+
+  Future<void> setHasPremiumBeadSkins(bool value) => _metaBox.put('hasPremiumBeadSkins', value);
+
   // ---- Hatırlatmalar (reminders) ----
 
   /// Kullanıcının eklediği günlük hatırlatma saatleri, en erkenden en geç

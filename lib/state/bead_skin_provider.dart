@@ -20,3 +20,24 @@ class BeadSkinNotifier extends StateNotifier<BeadSkin> {
 final beadSkinProvider = StateNotifierProvider<BeadSkinNotifier, BeadSkin>((ref) {
   return BeadSkinNotifier(ref);
 });
+
+/// Kullanıcının premium boncuk temalarını (bkz. [BeadSkinX.isPremium])
+/// "Destekle" satın alımıyla açıp açmadığı. Gerçek satın alma akışı
+/// kurulana kadar bunu değiştirmenin tek yolu [PremiumUnlockNotifier.unlock]
+/// — ileride bu, başarılı bir in_app_purchase satın alması/geri yüklemesi
+/// tarafından çağrılacak.
+class PremiumUnlockNotifier extends StateNotifier<bool> {
+  PremiumUnlockNotifier(this._ref)
+      : super(_ref.read(dhikrRepositoryProvider).hasPremiumBeadSkins);
+
+  final Ref _ref;
+
+  Future<void> unlock() async {
+    state = true;
+    await _ref.read(dhikrRepositoryProvider).setHasPremiumBeadSkins(true);
+  }
+}
+
+final premiumUnlockedProvider = StateNotifierProvider<PremiumUnlockNotifier, bool>((ref) {
+  return PremiumUnlockNotifier(ref);
+});
