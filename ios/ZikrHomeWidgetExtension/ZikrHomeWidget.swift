@@ -72,38 +72,40 @@ struct ZikrHomeWidgetEntryView: View {
     var entry: ZikrWidgetProvider.Entry
 
     var body: some View {
-        ZStack {
-            // Sağ kenarda dekoratif, tıklanamayan tesbih ikonu — uygulama
-            // içindeki camsı boncuk halkasıyla (progress_ring.dart) aynı
-            // üslupta, altın tonlarda, kendi rengini taşıyan bir asset
-            // (bu yüzden tint uygulanmıyor, .renderingMode(.original)).
-            HStack {
-                Spacer()
-                Image("WidgetTasbih")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 50, height: 60)
-                    .padding(.trailing, 12)
-            }
+        // ZStack+bağımsız HStack/VStack yerine TEK bir HStack: metin sütunu
+        // ve tesbih ikonu artık aynı yatay akışın gerçek üyeleri, bu yüzden
+        // ikon (özellikle sarkan püskülü) asla metnin (ör. "Toplam: 124")
+        // üzerine bindiremez — aralarında her zaman Spacer kadar net boşluk
+        // garanti ediliyor.
+        HStack(alignment: .center, spacing: 2) {
             VStack(alignment: .leading, spacing: 7) {
                 Text(entry.labelToday)
-                    .font(.caption)
-                    .fontWeight(.bold)
+                    .font(.system(size: 13, weight: .bold))
                     .foregroundColor(zikrGold)
                 Text(entry.todayCount)
-                    .font(.system(size: 30, weight: .bold))
+                    .font(.system(size: 34, weight: .bold))
                     .foregroundColor(.white)
                 // Seri ve toplam arasında net bir ayrım olsun diye nokta
                 // etrafında (ince boşluk yerine) belirgin bir boşluk
                 // bırakıyoruz.
                 Text("🔥 \(entry.streak)    ·    \(entry.labelTotal): \(entry.totalCount)")
-                    .font(.caption2)
+                    .font(.system(size: 12.5))
                     .foregroundColor(zikrGold.opacity(0.85))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.6)
             }
-            .padding(18)
+            Spacer(minLength: 6)
+            // Dekoratif, tıklanamayan tesbih ikonu — uygulama içindeki
+            // camsı boncuk halkasıyla (progress_ring.dart) aynı üslupta,
+            // altın tonlarda, kendi rengini taşıyan bir asset (bu yüzden
+            // tint uygulanmıyor). Sabit genişlik, metinle çakışmayı
+            // HStack'in kendisi önlüyor.
+            Image("WidgetTasbih")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 54, height: 64)
         }
+        .padding(16)
         // "homeWidget" query parametresi home_widget paketinin (bkz.
         // isWidgetUrl) bu URL'i bir widget dokunuşu olarak tanıyabilmesi
         // için ZORUNLUDUR; onsuz home_widget URL'i sessizce yok sayar.

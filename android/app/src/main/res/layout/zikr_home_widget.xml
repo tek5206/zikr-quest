@@ -31,7 +31,7 @@
             android:layout_height="wrap_content"
             android:text="BUGÜN"
             android:textColor="@color/zikr_widget_gold"
-            android:textSize="11sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
@@ -41,7 +41,7 @@
             android:layout_marginTop="4dp"
             android:text="0"
             android:textColor="#FFFFFFFF"
-            android:textSize="28sp"
+            android:textSize="32sp"
             android:textStyle="bold" />
 
         <!-- Seri ve toplam, dikey yer tasarrufu için yan yana tek satırda. -->
@@ -57,7 +57,7 @@
                 android:layout_height="wrap_content"
                 android:text="🔥 0"
                 android:textColor="@color/zikr_widget_gold_dim"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
 
             <!-- Seri ve toplam arasında net bir ayrım için nokta her iki
                  yanında da belirgin bir boşlukla. -->
@@ -68,7 +68,7 @@
                 android:layout_marginEnd="10dp"
                 android:text="·"
                 android:textColor="@color/zikr_widget_gold_dim"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/widget_total_count"
@@ -76,7 +76,7 @@
                 android:layout_height="wrap_content"
                 android:text="Toplam: 0"
                 android:textColor="@color/zikr_widget_gold_dim"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
 
         </LinearLayout>
 
@@ -84,8 +84,8 @@
 
     <ImageView
         android:id="@+id/widget_tasbih_icon"
-        android:layout_width="50dp"
-        android:layout_height="60dp"
+        android:layout_width="54dp"
+        android:layout_height="64dp"
         android:layout_marginStart="8dp"
         android:layout_marginEnd="6dp"
         android:src="@drawable/widget_tasbih"
