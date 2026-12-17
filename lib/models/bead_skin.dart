@@ -24,7 +24,7 @@ enum BeadSkin {
   putra,
   badshahi,
   jamaMasjidDelhi,
-  // Country flags — hepsi ücretsiz.
+  // Country flags — Filistin dışında hepsi premium (bkz. isPremium).
   algeria,
   bangladesh,
   egypt,
@@ -191,9 +191,9 @@ extension BeadSkinX on BeadSkin {
 
   /// true ise bu tema "Destekle" satın alımıyla açılan premium bir temadır
   /// ([DhikrRepository.hasPremiumBeadSkins] false olduğu sürece seçilemez,
-  /// pickerda kilitli gösterilir). Mescid-i Haram ve Mescid-i Nebevi ile
-  /// Filistin bayrağı bilerek ücretsiz bırakıldı; diğer tüm bayraklar ve
-  /// cami temaları premium.
+  /// pickerda kilitli gösterilir). Sadece Mescid-i Haram, Mescid-i Nebevi
+  /// ve Filistin bayrağı bilerek ücretsiz bırakıldı; geri kalan HER şey
+  /// (tüm bayraklar ve diğer cami temaları) premium.
   bool get isPremium {
     switch (this) {
       // Sadece Mescid-i Haram ve Mescid-i Nebevi ücretsiz kalır; Mescid-i
@@ -214,8 +214,21 @@ extension BeadSkinX on BeadSkin {
       case BeadSkin.badshahi:
       case BeadSkin.jamaMasjidDelhi:
         return true;
-      // Bayraklar — Filistin bilerek ücretsiz bırakıldı; Ürdün, Fas,
-      // Umman ve Tunus ise premium (yeni eklenen bayraklar).
+      // Bayraklar — Filistin bilerek ücretsiz bırakıldı; geri kalan TÜM
+      // bayraklar (eski + yeni) premium.
+      case BeadSkin.algeria:
+      case BeadSkin.bangladesh:
+      case BeadSkin.egypt:
+      case BeadSkin.india:
+      case BeadSkin.indonesia:
+      case BeadSkin.iran:
+      case BeadSkin.pakistan:
+      case BeadSkin.qatar:
+      case BeadSkin.saudiArabia:
+      case BeadSkin.spain:
+      case BeadSkin.sudan:
+      case BeadSkin.turkey:
+      case BeadSkin.uae:
       case BeadSkin.jordan:
       case BeadSkin.morocco:
       case BeadSkin.oman:
