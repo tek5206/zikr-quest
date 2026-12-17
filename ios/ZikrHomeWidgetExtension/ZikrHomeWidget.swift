@@ -83,31 +83,30 @@ struct ZikrHomeWidgetEntryView: View {
             // galeri önizlemesinin küçültülmüş ölçeğinde) metin SATIR
             // KAYDIRMAK yerine küçülerek sığsın — "Today" kelimesinin
             // "Tod/ay" diye ikiye bölünmesine yol açan sorun buydu.
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 5) {
                 Text(entry.labelToday)
                     .font(.system(size: 12, weight: .bold))
                     .foregroundColor(zikrGold)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 Text(entry.todayCount)
-                    .font(.system(size: 30, weight: .bold))
+                    .font(.system(size: 28, weight: .bold))
                     .foregroundColor(.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                // Seri ve toplamı tek, sıkışık bir satıra sığdırmak yerine
-                // artık İKİ AYRI satıra bölüyoruz — her biri kendi tam satır
-                // genişliğini kullanabildiği için daha büyük punto ile de
-                // "..." şeklinde kesilmeden rahatça sığıyor.
-                Text("🔥 \(entry.streak)")
-                    .font(.system(size: 15, weight: .semibold))
+                // Gerçek neden kesilmeydi: 4 ayrı satır (etiket + sayı +
+                // seri + toplam) küçük widget'ın dikey alanına sığmıyor,
+                // en alttaki satır (toplam) dikey olarak kırpılıyordu —
+                // "Total:..." öyle oluşuyordu. Seri ve toplamı TEK satıra
+                // geri alıp (3 satıra indirerek) bu kırpılmayı ortadan
+                // kaldırıyoruz; üstüne biraz ekstra boşlukla aşağı kaydırıp
+                // "Bugün" sayısından net ayrışmasını sağlıyoruz.
+                Text("🔥 \(entry.streak)    ·    \(entry.labelTotal): \(entry.totalCount)")
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(zikrGold.opacity(0.9))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Text("\(entry.labelTotal): \(entry.totalCount)")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(zikrGold.opacity(0.9))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.5)
+                    .padding(.top, 4)
             }
             // Sütunu HStack içinde "esnek/doyurucu" taraf yapıyoruz ki asıl
             // genişlik bütçesi bu sütuna ayrılsın ve Text'lerin
