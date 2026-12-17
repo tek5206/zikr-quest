@@ -1,0 +1,31 @@
+{
+  "identifier" : "DAILYEVRAD1",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "1.99",
+      "familyShareable" : false,
+      "internalID" : "DAILYEVRADSUPPORT1",
+      "localizations" : [
+        {
+          "description" : "A one-time purchase to support Daily Evrad's development. Unlocks premium bead-skin themes.",
+          "displayName" : "Support Daily Evrad",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.enes.zikrquest.support",
+      "referenceName" : "Support (Destekle)",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "0",
+    "_developerTeamID" : "0",
+    "_lastSynchronizedDate" : 0
+  },
+  "subscriptionGroups" : [],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}
