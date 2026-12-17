@@ -72,66 +72,41 @@ struct ZikrHomeWidgetEntryView: View {
     var entry: ZikrWidgetProvider.Entry
 
     var body: some View {
-        // ZStack+bağımsız HStack/VStack yerine TEK bir HStack: metin sütunu
-        // ve tesbih ikonu artık aynı yatay akışın gerçek üyeleri, bu yüzden
-        // ikon (özellikle sarkan püskülü) asla metnin (ör. "Toplam: 124")
-        // üzerine bindiremez — aralarında her zaman Spacer kadar net boşluk
-        // garanti ediliyor.
-        HStack(alignment: .center, spacing: 2) {
-            // Metin sütunu: her satıra lineLimit(1) + minimumScaleFactor
-            // ekliyoruz ki dar alanda (ör. uzun bir dil etiketinde veya
-            // galeri önizlemesinin küçültülmüş ölçeğinde) metin SATIR
-            // KAYDIRMAK yerine küçülerek sığsın — "Today" kelimesinin
-            // "Tod/ay" diye ikiye bölünmesine yol açan sorun buydu.
-            VStack(alignment: .leading, spacing: 5) {
-                Text(entry.labelToday)
-                    .font(.system(size: 12, weight: .bold))
-                    .foregroundColor(zikrGold)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                Text(entry.todayCount)
-                    .font(.system(size: 28, weight: .bold))
-                    .foregroundColor(.white)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                // Gerçek neden kesilmeydi: 4 ayrı satır (etiket + sayı +
-                // seri + toplam) küçük widget'ın dikey alanına sığmıyor,
-                // en alttaki satır (toplam) dikey olarak kırpılıyordu —
-                // "Total:..." öyle oluşuyordu. Seri ve toplamı TEK satıra
-                // geri alıp (3 satıra indirerek) bu kırpılmayı ortadan
-                // kaldırıyoruz; üstüne biraz ekstra boşlukla aşağı kaydırıp
-                // "Bugün" sayısından net ayrışmasını sağlıyoruz.
-                // Gerçek genişlik bütçesi çok dar (sağdaki ikon epey yer
-                // kaplıyor); bu yüzden ayraç etrafındaki boşlukları abartmak
-                // (önceki "    ·    ") metni "..." ile kesiyordu. Tek boşluk
-                // + minimumScaleFactor ile güvenle sığıyor.
-                Text("🔥 \(entry.streak) · \(entry.labelTotal): \(entry.totalCount)")
-                    .font(.system(size: 11.5, weight: .semibold))
-                    .foregroundColor(zikrGold.opacity(0.9))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .padding(.top, 4)
-            }
-            // Sütunu HStack içinde "esnek/doyurucu" taraf yapıyoruz ki asıl
-            // genişlik bütçesi bu sütuna ayrılsın ve Text'lerin
-            // minimumScaleFactor'ü (satır kaydırmak yerine küçülme)
-            // gerçekten devreye girebilsin.
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Spacer(minLength: 4)
-            // Dekoratif, tıklanamayan tesbih ikonu — uygulama içindeki
-            // camsı boncuk halkasıyla (progress_ring.dart) aynı üslupta,
-            // altın tonlarda, kendi rengini taşıyan bir asset (bu yüzden
-            // tint uygulanmıyor). Sabit genişlik, metinle çakışmayı
-            // HStack'in kendisi önlüyor. Metin sütununa daha fazla yatay
-            // alan bırakmak için ikon biraz daha küçültüldü — alttaki
-            // seri/toplam satırının genişlik darlığından kesilmesinin asıl
-            // sebebi buydu.
+        // Apple'ın kendi Calendar widget'ı gibi: tek bir dikey metin sütunu
+        // widget'ın TAM genişliğini kullanır (hiçbir satır bir ikonla
+        // yarışmaz), dekoratif tesbih ikonu ise ayrı bir katman olarak
+        // sadece sağ-üst köşeye iliştirilir — metnin genişlik bütçesini
+        // asla daraltmaz. Önceki sürümlerdeki tüm kesilme/taşma sorunlarının
+        // kök nedeni, ikonun metinle aynı satırda yer için yarışmasıydı.
+        ZStack(alignment: .topTrailing) {
             Image("WidgetTasbih")
                 .resizable()
                 .scaledToFit()
-                .frame(width: 38, height: 46)
+                .frame(width: 34, height: 40)
+                .padding(.top, 14)
+                .padding(.trailing, 14)
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text(entry.labelToday.uppercased())
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundColor(zikrGold)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Text(entry.todayCount)
+                    .font(.system(size: 36, weight: .bold))
+                    .foregroundColor(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Spacer(minLength: 2)
+                Text("🔥 \(entry.streak)  ·  \(entry.labelTotal): \(entry.totalCount)")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundColor(zikrGold.opacity(0.85))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
         }
-        .padding(16)
         // "homeWidget" query parametresi home_widget paketinin (bkz.
         // isWidgetUrl) bu URL'i bir widget dokunuşu olarak tanıyabilmesi
         // için ZORUNLUDUR; onsuz home_widget URL'i sessizce yok sayar.

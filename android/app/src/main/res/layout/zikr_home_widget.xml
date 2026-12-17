@@ -1,29 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Ana ekran widget'ının RemoteViews düzeni. Yalnızca temel görünümler
-     (LinearLayout/TextView/ImageView) kullanılıyor çünkü AppWidget RemoteViews
-     yalnızca sınırlı bir görünüm kümesini destekler.
+     (FrameLayout/LinearLayout/TextView/ImageView) kullanılıyor çünkü
+     AppWidget RemoteViews yalnızca sınırlı bir görünüm kümesini destekler.
 
-     Kök yatay: solda metin sütunu (BUGÜN/sayı/seri-toplam), sağda dekoratif
-     tesbih ikonu — uygulama içindeki camsı/parlak boncuk halkasıyla
-     (lib/widgets/progress_ring.dart) aynı üslupta, cairo ile üretilip
-     altın tonlarda PNG'ye gömülmüş (drawable-nodpi/widget_tasbih.png).
-     Sadece görsel, tıklanabilir değil; kendi rengini taşıdığı için
-     ayrıca tint uygulanmıyor. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     Apple'ın kendi Calendar widget'ı gibi: metin sütunu widget'ın TAM
+     genişliğini kullanır (hiçbir satır bir ikonla aynı satırda yer için
+     yarışmaz); dekoratif tesbih ikonu (uygulama içindeki camsı/parlak
+     boncuk halkasıyla — lib/widgets/progress_ring.dart — aynı üslupta,
+     cairo ile üretilip altın tonlarda PNG'ye gömülmüş,
+     drawable-nodpi/widget_tasbih.png) ayrı bir katman olarak sadece
+     sağ-üst köşeye iliştirilir. Eski yatay (LinearLayout + weight) düzende
+     ikon metinle aynı satırın genişlik bütçesini paylaşıyordu; bu da
+     iOS tarafında metnin "..." ile kesilmesine yol açan asıl sebepti
+     (bkz. ZikrHomeWidget.swift'teki açıklama) — FrameLayout'a geçilerek
+     Android'de de aynı kök sorun önlenmiş oluyor. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/zikr_widget_background"
-    android:orientation="horizontal"
-    android:gravity="center_vertical"
-    android:padding="16dp">
+    android:background="@drawable/zikr_widget_background">
 
     <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:orientation="vertical"
-        android:gravity="center_vertical">
+        android:gravity="center_vertical"
+        android:padding="16dp">
 
         <TextView
             android:id="@+id/widget_today_label"
@@ -31,7 +33,7 @@
             android:layout_height="wrap_content"
             android:text="BUGÜN"
             android:textColor="@color/zikr_widget_gold"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
         <TextView
@@ -41,14 +43,12 @@
             android:layout_marginTop="4dp"
             android:text="0"
             android:textColor="#FFFFFFFF"
-            android:textSize="32sp"
+            android:textSize="34sp"
             android:textStyle="bold" />
 
-        <!-- Seri ve toplam tek satırda yan yana — ayrı iki satıra bölmek
-             iOS tarafında dört satırın widget'ın dikey alanına sığmayıp
-             en alttaki satırın kırpılmasına yol açmıştı (bkz.
-             ZikrHomeWidget.swift'teki açıklama); Android'de de aynı tek
-             satır + biraz ekstra üst boşlukla tutarlı düzen kullanılıyor. -->
+        <!-- Seri ve toplam tek satırda yan yana; metin sütunu artık tam
+             genişliği kullandığı için (ikon ayrı bir köşe katmanında)
+             bu satır rahatça sığıyor. -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -67,8 +67,8 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:layout_marginEnd="10dp"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
                 android:text="·"
                 android:textColor="@color/zikr_widget_gold_dim"
                 android:textSize="13sp" />
@@ -86,14 +86,18 @@
 
     </LinearLayout>
 
+    <!-- Dekoratif, tıklanamayan tesbih ikonu — ayrı bir katman olarak
+         sadece sağ-üst köşeye iliştirilmiş; metin sütununun genişlik
+         bütçesini hiç etkilemiyor. -->
     <ImageView
         android:id="@+id/widget_tasbih_icon"
-        android:layout_width="54dp"
-        android:layout_height="64dp"
-        android:layout_marginStart="8dp"
-        android:layout_marginEnd="6dp"
+        android:layout_width="34dp"
+        android:layout_height="40dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="14dp"
+        android:layout_marginEnd="14dp"
         android:src="@drawable/widget_tasbih"
         android:scaleType="fitCenter"
         android:contentDescription="@null" />
 
-</LinearLayout>
+</FrameLayout>
