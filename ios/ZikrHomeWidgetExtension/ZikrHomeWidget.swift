@@ -66,7 +66,7 @@ struct ZikrHomeWidgetEntryView: View {
                 Image("WidgetTasbih")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 52, height: 52)
+                    .frame(width: 44, height: 44)
                     .padding(.trailing, 14)
             }
             VStack(alignment: .leading, spacing: 4) {
