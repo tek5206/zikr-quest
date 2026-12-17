@@ -78,32 +78,47 @@ struct ZikrHomeWidgetEntryView: View {
         // üzerine bindiremez — aralarında her zaman Spacer kadar net boşluk
         // garanti ediliyor.
         HStack(alignment: .center, spacing: 2) {
-            VStack(alignment: .leading, spacing: 7) {
+            // Metin sütunu: her satıra lineLimit(1) + minimumScaleFactor
+            // ekliyoruz ki dar alanda (ör. uzun bir dil etiketinde veya
+            // galeri önizlemesinin küçültülmüş ölçeğinde) metin SATIR
+            // KAYDIRMAK yerine küçülerek sığsın — "Today" kelimesinin
+            // "Tod/ay" diye ikiye bölünmesine yol açan sorun buydu.
+            VStack(alignment: .leading, spacing: 6) {
                 Text(entry.labelToday)
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.system(size: 12, weight: .bold))
                     .foregroundColor(zikrGold)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                 Text(entry.todayCount)
-                    .font(.system(size: 34, weight: .bold))
+                    .font(.system(size: 30, weight: .bold))
                     .foregroundColor(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                 // Seri ve toplam arasında net bir ayrım olsun diye nokta
                 // etrafında (ince boşluk yerine) belirgin bir boşluk
                 // bırakıyoruz.
                 Text("🔥 \(entry.streak)    ·    \(entry.labelTotal): \(entry.totalCount)")
-                    .font(.system(size: 12.5))
+                    .font(.system(size: 12))
                     .foregroundColor(zikrGold.opacity(0.85))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.5)
             }
+            // Sütunu HStack içinde "esnek/doyurucu" taraf yapıyoruz ki asıl
+            // genişlik bütçesi bu sütuna ayrılsın ve Text'lerin
+            // minimumScaleFactor'ü (satır kaydırmak yerine küçülme)
+            // gerçekten devreye girebilsin.
+            .frame(maxWidth: .infinity, alignment: .leading)
             Spacer(minLength: 6)
             // Dekoratif, tıklanamayan tesbih ikonu — uygulama içindeki
             // camsı boncuk halkasıyla (progress_ring.dart) aynı üslupta,
             // altın tonlarda, kendi rengini taşıyan bir asset (bu yüzden
             // tint uygulanmıyor). Sabit genişlik, metinle çakışmayı
-            // HStack'in kendisi önlüyor.
+            // HStack'in kendisi önlüyor. Metin sütununa daha fazla yer
+            // bırakmak için ikon biraz küçültüldü.
             Image("WidgetTasbih")
                 .resizable()
                 .scaledToFit()
-                .frame(width: 54, height: 64)
+                .frame(width: 46, height: 55)
         }
         .padding(16)
         // "homeWidget" query parametresi home_widget paketinin (bkz.
