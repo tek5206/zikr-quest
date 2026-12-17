@@ -4,10 +4,11 @@
      yalnızca sınırlı bir görünüm kümesini destekler.
 
      Kök yatay: solda metin sütunu (BUGÜN/sayı/seri-toplam), sağda dekoratif
-     tesbih ikonu (assets/icons/tasbih.png işlenerek altın dolgulu/beyaz
-     kenarlıklı hale getirilmiş drawable-nodpi/widget_tasbih.png) — sadece
-     görsel, tıklanabilir değil; kendi rengini taşıdığı için ayrıca tint
-     uygulanmıyor. -->
+     tesbih ikonu — uygulama içindeki camsı/parlak boncuk halkasıyla
+     (lib/widgets/progress_ring.dart) aynı üslupta, cairo ile üretilip
+     altın tonlarda PNG'ye gömülmüş (drawable-nodpi/widget_tasbih.png).
+     Sadece görsel, tıklanabilir değil; kendi rengini taşıdığı için
+     ayrıca tint uygulanmıyor. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -80,11 +81,12 @@
 
     <ImageView
         android:id="@+id/widget_tasbih_icon"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
+        android:layout_width="50dp"
+        android:layout_height="60dp"
         android:layout_marginStart="8dp"
         android:layout_marginEnd="6dp"
         android:src="@drawable/widget_tasbih"
+        android:scaleType="fitCenter"
         android:contentDescription="@null" />
 
 </LinearLayout>

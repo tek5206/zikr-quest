@@ -58,16 +58,17 @@ struct ZikrHomeWidgetEntryView: View {
 
     var body: some View {
         ZStack {
-            // Sağ kenarda dekoratif, tıklanamayan tesbih ikonu (altın dolgu +
-            // beyaz kenarlıklı, kendi rengini taşıyan asset — bu yüzden
-            // .renderingMode(.original) ve tint yok).
+            // Sağ kenarda dekoratif, tıklanamayan tesbih ikonu — uygulama
+            // içindeki camsı boncuk halkasıyla (progress_ring.dart) aynı
+            // üslupta, altın tonlarda, kendi rengini taşıyan bir asset
+            // (bu yüzden tint uygulanmıyor, .renderingMode(.original)).
             HStack {
                 Spacer()
                 Image("WidgetTasbih")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 44, height: 44)
-                    .padding(.trailing, 14)
+                    .frame(width: 50, height: 60)
+                    .padding(.trailing, 12)
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text("BUGÜN")
