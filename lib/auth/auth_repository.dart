@@ -87,7 +87,30 @@ class AuthRepository {
       rawNonce: rawNonce,
       accessToken: appleCredential.authorizationCode,
     );
-    return _linkOrFallback(credential, fallback: () => _auth.signInWithCredential(credential));
+    final result =
+        await _linkOrFallback(credential, fallback: () => _auth.signInWithCredential(credential));
+    await _applyAppleNameIfNeeded(appleCredential, result.user);
+    return result;
+  }
+
+  /// Apple only ever returns `givenName`/`familyName` on the very first
+  /// authorization a user grants this app (every later sign-in returns
+  /// null for both, by Apple's own design) — so this has to be captured and
+  /// stored right here, the one moment it's available, or it's lost for
+  /// good. Firebase Auth does not do this automatically for Sign in with
+  /// Apple the way it does for Google.
+  Future<void> _applyAppleNameIfNeeded(
+    AuthorizationCredentialAppleID appleCredential,
+    User? user,
+  ) async {
+    if (user == null) return;
+    if (user.displayName != null && user.displayName!.isNotEmpty) return;
+    final fullName = [appleCredential.givenName, appleCredential.familyName]
+        .where((part) => part != null && part.isNotEmpty)
+        .join(' ');
+    if (fullName.isEmpty) return;
+    await user.updateDisplayName(fullName);
+    await user.reload();
   }
 
   /// Links [credential] to the current anonymous user when possible, so the
@@ -162,7 +185,9 @@ class AuthRepository {
       accessToken: appleCredential.authorizationCode,
     );
 
-    return _auth.signInWithCredential(oauthCredential);
+    final result = await _auth.signInWithCredential(oauthCredential);
+    await _applyAppleNameIfNeeded(appleCredential, result.user);
+    return result;
   }
 
   Future<void> signOut() async {

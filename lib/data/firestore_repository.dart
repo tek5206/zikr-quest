@@ -34,14 +34,35 @@ class FirestoreRepository {
   CollectionReference<Map<String, dynamic>> get _profilesCol => _db.collection('profiles');
 
   /// Kullanıcı ilk defa giriş yaptığında profil dokümanını oluşturur
-  /// (zaten varsa dokunmaz).
+  /// (zaten varsa, createdAt/targets'a dokunmaz). Apple ile girişte ad/soyad
+  /// sadece ilk authorization anında gelir ve Firebase Auth tarafı bunu
+  /// senkron olmayan bir adımda (updateDisplayName + reload) işler; bu
+  /// yüzden doküman çoktan oluşmuş ama o sırada displayName henüz boşsa,
+  /// burada sonradan gelen adı eksiksiz şekilde yama (merge) olarak yazar —
+  /// aksi halde Firestore'daki kayıt, kullanıcının gerçek adını hiç
+  /// görmeyebilirdi.
   Future<void> ensureUserProfile({
     required String uid,
     String? email,
     String? displayName,
   }) async {
     final doc = await _userDoc(uid).get();
-    if (doc.exists) return;
+    if (doc.exists) {
+      final data = doc.data();
+      final hasName = (data?['displayName'] as String?)?.isNotEmpty == true;
+      final hasEmail = data?['email'] != null;
+      final patch = <String, dynamic>{};
+      if (!hasName && displayName != null && displayName.isNotEmpty) {
+        patch['displayName'] = displayName;
+      }
+      if (!hasEmail && email != null) {
+        patch['email'] = email;
+      }
+      if (patch.isNotEmpty) {
+        await _userDoc(uid).set(patch, SetOptions(merge: true));
+      }
+      return;
+    }
     await _userDoc(uid).set({
       'email': email,
       'displayName': displayName,
