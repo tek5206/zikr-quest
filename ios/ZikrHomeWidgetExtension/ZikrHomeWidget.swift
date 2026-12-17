@@ -59,6 +59,20 @@ struct ZikrHomeWidgetEntryView: View {
     var body: some View {
         ZStack {
             zikrNavy
+            // Sağ kenarda dekoratif, tıklanamayan tesbih ikonu (sadece
+            // görsel bir watermark — metnin okunurluğunu bozmaması için
+            // çok soluk ve metin sütununun arkasında/sağında kalacak
+            // şekilde hizalanmış).
+            HStack {
+                Spacer()
+                Image("WidgetTasbih")
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 34, height: 34)
+                    .foregroundColor(zikrGold.opacity(0.25))
+                    .padding(.trailing, 10)
+            }
             VStack(alignment: .leading, spacing: 4) {
                 Text("BUGÜN")
                     .font(.caption)

@@ -6,4 +6,6 @@
     <color name="zikr_widget_background">#FF083C5D</color>
     <color name="zikr_widget_gold">#FFFFBB39</color>
     <color name="zikr_widget_gold_dim">#CCFFBB39</color>
+    <!-- Sağdaki dekoratif tesbih ikonu için çok soluk, arka plana yakın ton. -->
+    <color name="zikr_widget_gold_faint">#40FFBB39</color>
 </resources>
