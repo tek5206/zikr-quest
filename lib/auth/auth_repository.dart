@@ -170,6 +170,76 @@ class AuthRepository {
     await _auth.signOut();
   }
 
+  /// Permanently deletes the signed-in Firebase Auth account. Firebase
+  /// requires a "recent" login for this; if the current session is old,
+  /// this transparently re-authenticates with the same provider (Google or
+  /// Apple) the user originally signed in with and retries once. For an
+  /// email/password account there is no silent way to do that, so it
+  /// rethrows a `requires-recent-login` error — the caller catches this and
+  /// asks the user to sign out and back in first.
+  ///
+  /// Call `FirestoreRepository.deleteAllUserData` with this user's uid
+  /// *before* calling this, so the cloud data is gone before the account
+  /// (and its auth token) stops being valid.
+  Future<void> deleteAccount() async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+    try {
+      await user.delete();
+    } on FirebaseAuthException catch (e) {
+      if (e.code != 'requires-recent-login') rethrow;
+      await _reauthenticate(user);
+      await user.delete();
+    }
+    await _googleSignIn.signOut();
+  }
+
+  Future<void> _reauthenticate(User user) async {
+    final providerId =
+        user.providerData.isNotEmpty ? user.providerData.first.providerId : null;
+    switch (providerId) {
+      case 'google.com':
+        final googleUser = await _googleSignIn.signIn();
+        if (googleUser == null) {
+          throw FirebaseAuthException(
+            code: 'reauth-cancelled',
+            message: 'Re-authentication was cancelled.',
+          );
+        }
+        final googleAuth = await googleUser.authentication;
+        final credential = GoogleAuthProvider.credential(
+          accessToken: googleAuth.accessToken,
+          idToken: googleAuth.idToken,
+        );
+        await user.reauthenticateWithCredential(credential);
+        break;
+      case 'apple.com':
+        final rawNonce = _generateNonce();
+        final hashedNonce = sha256.convert(utf8.encode(rawNonce)).toString();
+        final appleCredential = await SignInWithApple.getAppleIDCredential(
+          scopes: [
+            AppleIDAuthorizationScopes.email,
+            AppleIDAuthorizationScopes.fullName,
+          ],
+          nonce: hashedNonce,
+        );
+        final oauthCredential = OAuthProvider('apple.com').credential(
+          idToken: appleCredential.identityToken,
+          rawNonce: rawNonce,
+          accessToken: appleCredential.authorizationCode,
+        );
+        await user.reauthenticateWithCredential(oauthCredential);
+        break;
+      default:
+        // Email/password (or nothing we can silently redo) — surface the
+        // original error so the UI can ask the user to sign in again.
+        throw FirebaseAuthException(
+          code: 'requires-recent-login',
+          message: 'Please sign in again to confirm account deletion.',
+        );
+    }
+  }
+
   String _generateNonce([int length = 32]) {
     const charset =
         '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';

@@ -154,4 +154,30 @@ class FirestoreRepository {
     }
     return results;
   }
+
+  // ---- Account deletion ---------------------------------------------------
+
+  /// Deletes every piece of cloud data tied to [uid]: earned badges,
+  /// friends list, the private `users/{uid}` doc, and the public
+  /// `profiles/{uid}` leaderboard entry. Called right before deleting the
+  /// Firebase Auth account itself (see `AuthRepository.deleteAccount`), so
+  /// nothing is left behind once the sign-in is gone. Does not touch other
+  /// users' `friends/{uid}` subcollection entries that point at this uid —
+  /// those simply stop resolving to a public profile and quietly drop off
+  /// their leaderboard the next time it refreshes.
+  Future<void> deleteAllUserData(String uid) async {
+    final badgesSnap = await _badgesCol(uid).get();
+    final friendsSnap = await _friendsCol(uid).get();
+
+    final batch = _db.batch();
+    for (final doc in badgesSnap.docs) {
+      batch.delete(doc.reference);
+    }
+    for (final doc in friendsSnap.docs) {
+      batch.delete(doc.reference);
+    }
+    batch.delete(_userDoc(uid));
+    batch.delete(_profilesCol.doc(uid));
+    await batch.commit();
+  }
 }

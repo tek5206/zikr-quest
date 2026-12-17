@@ -17,6 +17,7 @@ import '../state/theme_mode_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_switch.dart';
 import 'about_screen.dart';
+import 'auth/delete_account_screen.dart';
 import 'auth/login_screen.dart';
 import 'badges_screen.dart';
 import 'bead_skin_screen.dart';
@@ -317,6 +318,19 @@ class SettingsScreen extends ConsumerWidget {
                     style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w600),
                   ),
                   onTap: () => _confirmLogout(context, ref, lang),
+                ),
+                const _SettingsDivider(),
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  leading: const _IconBadge(icon: Icons.delete_forever_rounded, color: Colors.redAccent),
+                  title: Text(
+                    S.t(lang, 'deleteAccountTitle'),
+                    style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Text(S.t(lang, 'deleteAccountRowSubtitle')),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const DeleteAccountScreen()),
+                  ),
                 ),
               ],
             ),

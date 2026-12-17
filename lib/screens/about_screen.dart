@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/strings.dart';
 import '../state/locale_provider.dart';
 import '../theme/app_theme.dart';
+import '../widgets/legal_links_card.dart';
 
 /// A short "About this app" screen: name, purpose, and version.
 class AboutScreen extends ConsumerWidget {
@@ -75,6 +76,8 @@ class AboutScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: 24),
+          LegalLinksCard(lang: lang),
           const SizedBox(height: 24),
           Center(
             child: Text(

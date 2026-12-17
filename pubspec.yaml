@@ -73,6 +73,10 @@ dependencies:
   # Google Play Console before a real purchase can succeed.
   in_app_purchase: ^3.2.0
 
+  # Privacy Policy / Terms of Use / Contact links (Settings → About, Privacy)
+  # open in the device's browser.
+  url_launcher: ^6.3.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
