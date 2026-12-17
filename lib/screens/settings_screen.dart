@@ -23,7 +23,6 @@ import 'badges_screen.dart';
 import 'bead_skin_screen.dart';
 import 'favorites_screen.dart';
 import 'goals_screen.dart';
-import 'privacy_screen.dart';
 import 'profile_edit_screen.dart';
 import 'reminders_screen.dart';
 import 'social_screen.dart';
@@ -279,15 +278,6 @@ class SettingsScreen extends ConsumerWidget {
                 title: S.t(lang, 'aboutApp'),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const AboutScreen()),
-                ),
-              ),
-              const _SettingsDivider(),
-              _SettingsTile(
-                icon: Icons.privacy_tip_rounded,
-                color: Colors.blueGrey,
-                title: S.t(lang, 'privacy'),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const PrivacyScreen()),
                 ),
               ),
             ],

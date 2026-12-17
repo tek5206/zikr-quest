@@ -39,14 +39,9 @@ header.topbar .brand .mark {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: var(--gold);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  color: var(--charcoal-navy);
-  font-size: 18px;
   flex: none;
+  display: block;
+  object-fit: cover;
 }
 
 header.topbar .brand .name {
