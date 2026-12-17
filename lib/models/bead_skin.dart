@@ -170,9 +170,17 @@ extension BeadSkinX on BeadSkin {
   /// algılanabilir.
   bool get isPremium {
     switch (this) {
+      // Sadece Mescid-i Haram ve Mescid-i Nebevi ücretsiz kalır; Mescid-i
+      // Aksa ve Kubbetü's-Sahra dahil geri kalan tüm cami/mescit temaları
+      // "Destekle" satın alımıyla açılan premium temalardır.
+      case BeadSkin.masjidAlHaram:
+      case BeadSkin.masjidAnNabawi:
+        return false;
       case BeadSkin.ayasofya:
       case BeadSkin.blueMosque:
       case BeadSkin.suleymaniye:
+      case BeadSkin.alAqsa:
+      case BeadSkin.domeOfTheRock:
       case BeadSkin.sheikhZayed:
       case BeadSkin.hassanII:
       case BeadSkin.faisal:
