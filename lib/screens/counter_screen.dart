@@ -550,7 +550,12 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
     _stopAuto();
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      // No explicit backgroundColor here — the default Material bottom-sheet
+      // surface colour already matches the active app theme (white card in
+      // light mode, charcoal-navy card in dark mode), so the sheet's own
+      // default text colours (also theme-driven) stay readable in both.
+      // Hardcoding white here previously left titles unreadable in dark mode,
+      // since the surrounding theme's default text colour is white-on-white.
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -561,6 +566,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
             final soundEnabled = ref.watch(soundEnabledProvider);
             final hapticEnabled = ref.watch(hapticEnabledProvider);
             final beadSkin = ref.watch(beadSkinProvider);
+            final onSurface = Theme.of(context).colorScheme.onSurface;
             return SafeArea(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -570,29 +576,41 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppTheme.charcoalNavy.withAlpha(40),
+                      color: onSurface.withAlpha(40),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
                   const SizedBox(height: 4),
                   SwitchListTile(
                     secondary: const Icon(Icons.volume_up, color: Colors.teal),
-                    title: Text(S.t(lang, 'soundEffects')),
+                    title: Text(
+                      S.t(lang, 'soundEffects'),
+                      style: TextStyle(color: onSurface),
+                    ),
                     value: soundEnabled,
                     onChanged: (value) =>
                         ref.read(soundEnabledProvider.notifier).setEnabled(value),
                   ),
                   SwitchListTile(
                     secondary: const Icon(Icons.vibration, color: Colors.deepOrange),
-                    title: Text(S.t(lang, 'hapticFeedback')),
+                    title: Text(
+                      S.t(lang, 'hapticFeedback'),
+                      style: TextStyle(color: onSurface),
+                    ),
                     value: hapticEnabled,
                     onChanged: (value) =>
                         ref.read(hapticEnabledProvider.notifier).setEnabled(value),
                   ),
                   ListTile(
                     leading: const Icon(Icons.auto_awesome_mosaic_rounded, color: Colors.brown),
-                    title: Text(S.t(lang, 'beadSkinTitle')),
-                    trailing: Text(S.t(lang, beadSkin.labelKey)),
+                    title: Text(
+                      S.t(lang, 'beadSkinTitle'),
+                      style: TextStyle(color: onSurface),
+                    ),
+                    trailing: Text(
+                      S.t(lang, beadSkin.labelKey),
+                      style: TextStyle(color: onSurface.withAlpha(180)),
+                    ),
                     onTap: () {
                       Navigator.of(sheetContext).pop();
                       Navigator.of(context).push(
