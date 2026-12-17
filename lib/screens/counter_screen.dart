@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -7,10 +9,12 @@ import '../l10n/badge_translations.dart';
 import '../l10n/content_translations.dart';
 import '../l10n/strings.dart';
 import '../models/app_badge.dart';
+import '../models/bead_skin.dart';
 import '../models/dhikr.dart';
 import '../models/divine_name.dart';
 import '../services/haptic_service.dart';
 import '../services/sound_service.dart';
+import '../state/bead_skin_provider.dart';
 import '../state/favorites_provider.dart';
 import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
@@ -21,6 +25,7 @@ import '../theme/app_theme.dart';
 import '../widgets/achievement_share_card.dart';
 import '../widgets/achievement_share_sheet.dart';
 import '../widgets/progress_ring.dart';
+import 'bead_skin_screen.dart';
 
 /// Background gradient shown behind the counter — the same brand navy
 /// gradient for every dhikr, for a single, consistent, professional look.
@@ -105,6 +110,11 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
   bool _speakingArabic = false;
   bool _infoExpanded = false;
 
+  /// Non-null while "auto-count" is running — ticks on its own, tapping the
+  /// ring for the user, until the target is reached or the user stops it.
+  Timer? _autoTimer;
+  bool get _autoPlaying => _autoTimer != null;
+
   @override
   void initState() {
     super.initState();
@@ -125,9 +135,36 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
 
   @override
   void dispose() {
+    _autoTimer?.cancel();
     _bumpController.dispose();
     _arabicTts.stop();
     super.dispose();
+  }
+
+  /// Starts or stops auto-count. Each tick re-reads the live counter state
+  /// (never a stale `state` captured at build time) so it always knows
+  /// whether the target has already been reached.
+  void _toggleAuto(Dhikr dhikr, CounterNotifier notifier, CounterState state) {
+    if (_autoPlaying) {
+      _stopAuto();
+      return;
+    }
+    if (state.isComplete) return;
+    setState(() {
+      _autoTimer = Timer.periodic(const Duration(milliseconds: 1000), (_) {
+        final current = ref.read(counterProvider(dhikr));
+        if (current.isComplete) {
+          _stopAuto();
+          return;
+        }
+        _onTap(notifier, current);
+      });
+    });
+  }
+
+  void _stopAuto() {
+    _autoTimer?.cancel();
+    if (mounted) setState(() => _autoTimer = null);
   }
 
   Future<void> _speakArabic(String arabic) async {
@@ -467,6 +504,73 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
     if (confirmed == true) notifier.reset();
   }
 
+  /// Bottom sheet with the handful of settings a user is likely to want to
+  /// flip mid-session (sound, haptics, bead skin) without leaving the
+  /// counter and going all the way to the Settings screen.
+  void _showQuickSettingsSheet(BuildContext context) {
+    _stopAuto();
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) {
+        return Consumer(
+          builder: (context, ref, _) {
+            final lang = ref.watch(languageProvider);
+            final soundEnabled = ref.watch(soundEnabledProvider);
+            final hapticEnabled = ref.watch(hapticEnabledProvider);
+            final beadSkin = ref.watch(beadSkinProvider);
+            return SafeArea(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(height: 8),
+                  Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppTheme.charcoalNavy.withAlpha(40),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  SwitchListTile(
+                    secondary: const Icon(Icons.volume_up, color: Colors.teal),
+                    title: Text(S.t(lang, 'soundEffects')),
+                    value: soundEnabled,
+                    onChanged: (value) =>
+                        ref.read(soundEnabledProvider.notifier).setEnabled(value),
+                  ),
+                  SwitchListTile(
+                    secondary: const Icon(Icons.vibration, color: Colors.deepOrange),
+                    title: Text(S.t(lang, 'hapticFeedback')),
+                    value: hapticEnabled,
+                    onChanged: (value) =>
+                        ref.read(hapticEnabledProvider.notifier).setEnabled(value),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.auto_awesome_mosaic_rounded, color: Colors.brown),
+                    title: Text(S.t(lang, 'beadSkinTitle')),
+                    trailing: Text(S.t(lang, beadSkin.labelKey)),
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const BeadSkinScreen()),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final dhikr = widget.dhikr;
@@ -478,6 +582,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
 
     ref.listen(counterProvider(dhikr), (prev, next) {
       if (next.justCompleted) {
+        _stopAuto();
         _showCompletionSheet(context, next);
         notifier.acknowledgeCompletion();
       }
@@ -497,6 +602,13 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
+        actions: [
+          IconButton(
+            tooltip: S.t(lang, _autoPlaying ? 'stopAutoCountTooltip' : 'autoCountTooltip'),
+            onPressed: state.isComplete ? null : () => _toggleAuto(dhikr, notifier, state),
+            icon: Icon(_autoPlaying ? Icons.stop_circle : Icons.play_circle_fill),
+          ),
+        ],
       ),
       body: DecoratedBox(
         decoration: BoxDecoration(
@@ -755,6 +867,12 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                             icon: Icons.refresh,
                             tooltip: S.t(lang, 'resetCount'),
                             onPressed: () => _confirmReset(context, notifier, lang),
+                          ),
+                          const SizedBox(width: 8),
+                          _SquareIconButton(
+                            icon: Icons.more_vert,
+                            tooltip: S.t(lang, 'quickSettingsTooltip'),
+                            onPressed: () => _showQuickSettingsSheet(context),
                           ),
                         ],
                       ),
