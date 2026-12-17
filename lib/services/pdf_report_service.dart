@@ -30,9 +30,14 @@ class PdfReportService {
   static const _lightGrey = PdfColor.fromInt(0xFFF2F2F2);
   static const _midGrey = PdfColor.fromInt(0xFF8A8A8A);
 
-  static Future<Uint8List> _bytes(String assetPath) async {
+  // rootBundle.load already hands back a ByteData scoped exactly to the
+  // asset's own bytes — pw.Font.ttf wants that same type, so it is kept as
+  // ByteData end to end rather than round-tripped through Uint8List (whose
+  // .buffer.asByteData() would re-expose the WHOLE underlying buffer, not
+  // just this asset's slice of it, if the buffer were ever shared/offset).
+  static Future<pw.Font> _loadFont(String assetPath) async {
     final data = await rootBundle.load(assetPath);
-    return data.buffer.asUint8List();
+    return pw.Font.ttf(data);
   }
 
   /// A script-specific fallback font for the few languages whose labels
@@ -48,7 +53,7 @@ class PdfReportService {
       AppLanguage.en || AppLanguage.tr || AppLanguage.es => null,
     };
     if (asset == null) return null;
-    return pw.Font.ttf((await _bytes(asset)).buffer.asByteData());
+    return _loadFont(asset);
   }
 
   /// Renders the report and returns the raw PDF bytes.
@@ -57,9 +62,8 @@ class PdfReportService {
     required DhikrStats stats,
     required List<Dhikr> catalog,
   }) async {
-    final base = pw.Font.ttf((await _bytes('assets/fonts/pdf/DejaVuSans.ttf')).buffer.asByteData());
-    final bold =
-        pw.Font.ttf((await _bytes('assets/fonts/pdf/DejaVuSans-Bold.ttf')).buffer.asByteData());
+    final base = await _loadFont('assets/fonts/pdf/DejaVuSans.ttf');
+    final bold = await _loadFont('assets/fonts/pdf/DejaVuSans-Bold.ttf');
     final fallback = await _scriptFallback(lang);
     final isRtl = lang.isRtl;
     final dir = isRtl ? pw.TextDirection.rtl : pw.TextDirection.ltr;
@@ -84,8 +88,8 @@ class PdfReportService {
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.fromLTRB(28, 28, 28, 28),
-        header: (context) => _Header(lang: lang, generatedOn: generatedOn, isRtl: isRtl),
-        footer: (context) => _Footer(context: context, lang: lang),
+        header: (context) => _Header(lang: lang, generatedOn: generatedOn),
+        footer: (context) => _Footer(),
         build: (context) => [
           pw.Directionality(
             textDirection: dir,
@@ -149,8 +153,7 @@ class PdfReportService {
 class _Header extends pw.StatelessWidget {
   final AppLanguage lang;
   final String generatedOn;
-  final bool isRtl;
-  _Header({required this.lang, required this.generatedOn, required this.isRtl});
+  _Header({required this.lang, required this.generatedOn});
 
   @override
   pw.Widget build(pw.Context context) {
@@ -192,9 +195,7 @@ class _Header extends pw.StatelessWidget {
 }
 
 class _Footer extends pw.StatelessWidget {
-  final pw.Context context;
-  final AppLanguage lang;
-  _Footer({required this.context, required this.lang});
+  _Footer();
 
   @override
   pw.Widget build(pw.Context context) {
@@ -392,17 +393,35 @@ class _TopDhikrsTable extends pw.StatelessWidget {
                   ],
                 ),
                 pw.SizedBox(height: 3),
+                // pw (unlike Flutter's widgets) has no FractionallySizedBox,
+                // so the proportional bar is built the same way a plain
+                // Flutter Row+Expanded(flex: …) fallback would: two Expanded
+                // segments whose flex values are the fraction and its
+                // remainder (scaled to whole numbers, since flex must be an
+                // int), filled and empty.
                 pw.ClipRRect(
                   horizontalRadius: 3,
                   verticalRadius: 3,
                   child: pw.Container(
                     height: 5,
-                    width: double.infinity,
                     color: PdfReportService._lightGrey,
-                    child: pw.FractionallySizedBox(
-                      alignment: pw.Alignment.centerLeft,
-                      widthFactor: maxVal == 0 ? 0 : entry.value / maxVal,
-                      child: pw.Container(color: PdfReportService._navy),
+                    child: pw.Row(
+                      children: [
+                        pw.Expanded(
+                          // Expanded/flex needs a positive int on every
+                          // branch (0 is rejected), so both segments are
+                          // clamped to at least 1 out of 1000.
+                          flex: (maxVal == 0 ? 1 : ((entry.value / maxVal) * 1000).round())
+                              .clamp(1, 999),
+                          child: pw.Container(color: PdfReportService._navy),
+                        ),
+                        pw.Expanded(
+                          flex: (1000 -
+                                  (maxVal == 0 ? 1 : ((entry.value / maxVal) * 1000).round()))
+                              .clamp(1, 999),
+                          child: pw.Container(),
+                        ),
+                      ],
                     ),
                   ),
                 ),
