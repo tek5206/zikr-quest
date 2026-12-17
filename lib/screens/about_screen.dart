@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/strings.dart';
 import '../state/locale_provider.dart';
-import '../theme/app_theme.dart';
+import '../widgets/app_logo.dart';
 import '../widgets/legal_links_card.dart';
 
 /// A short "About this app" screen: name, purpose, and version.
@@ -18,22 +18,7 @@ class AboutScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Center(
-            child: Container(
-              width: 76,
-              height: 76,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [AppTheme.navy, AppTheme.charcoalNavy],
-                ),
-              ),
-              alignment: Alignment.center,
-              child: const Icon(Icons.auto_awesome, color: AppTheme.gold, size: 36),
-            ),
-          ),
+          const Center(child: AppLogo(size: 84)),
           const SizedBox(height: 16),
           Center(
             child: Text(

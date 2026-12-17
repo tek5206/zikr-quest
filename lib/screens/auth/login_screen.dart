@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/strings.dart';
 import '../../state/auth_providers.dart';
 import '../../state/locale_provider.dart';
+import '../../widgets/app_logo.dart';
 
 /// Account screen — reached only from Settings, never shown as a wall on
 /// app start (see AuthGate). Two modes:
@@ -87,7 +88,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(Icons.auto_awesome, size: 56),
+                  const Center(child: AppLogo(size: 72)),
                   const SizedBox(height: 8),
                   Text(
                     _signInMode ? S.t(lang, 'signInTitle') : S.t(lang, 'createAccountTitle'),
