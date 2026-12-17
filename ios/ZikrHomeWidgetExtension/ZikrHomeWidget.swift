@@ -85,7 +85,7 @@ struct ZikrHomeWidgetEntryView: View {
                     .frame(width: 50, height: 60)
                     .padding(.trailing, 12)
             }
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 7) {
                 Text(entry.labelToday)
                     .font(.caption)
                     .fontWeight(.bold)
@@ -93,13 +93,16 @@ struct ZikrHomeWidgetEntryView: View {
                 Text(entry.todayCount)
                     .font(.system(size: 30, weight: .bold))
                     .foregroundColor(.white)
-                Text("🔥 \(entry.streak) · \(entry.labelTotal): \(entry.totalCount)")
+                // Seri ve toplam arasında net bir ayrım olsun diye nokta
+                // etrafında (ince boşluk yerine) belirgin bir boşluk
+                // bırakıyoruz.
+                Text("🔥 \(entry.streak)    ·    \(entry.labelTotal): \(entry.totalCount)")
                     .font(.caption2)
                     .foregroundColor(zikrGold.opacity(0.85))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.7)
             }
-            .padding()
+            .padding(18)
         }
         // "homeWidget" query parametresi home_widget paketinin (bkz.
         // isWidgetUrl) bu URL'i bir widget dokunuşu olarak tanıyabilmesi

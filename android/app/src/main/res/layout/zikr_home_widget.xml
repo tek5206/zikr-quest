@@ -38,7 +38,7 @@
             android:id="@+id/widget_today_count"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
+            android:layout_marginTop="4dp"
             android:text="0"
             android:textColor="#FFFFFFFF"
             android:textSize="28sp"
@@ -48,7 +48,7 @@
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
+            android:layout_marginTop="8dp"
             android:orientation="horizontal">
 
             <TextView
@@ -59,11 +59,14 @@
                 android:textColor="@color/zikr_widget_gold_dim"
                 android:textSize="11sp" />
 
+            <!-- Seri ve toplam arasında net bir ayrım için nokta her iki
+                 yanında da belirgin bir boşlukla. -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text=" · "
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="10dp"
+                android:text="·"
                 android:textColor="@color/zikr_widget_gold_dim"
                 android:textSize="11sp" />
 
