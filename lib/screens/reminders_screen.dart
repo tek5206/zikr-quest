@@ -7,6 +7,7 @@ import '../models/reminder.dart';
 import '../state/inactivity_reminder_provider.dart';
 import '../state/locale_provider.dart';
 import '../state/reminders_provider.dart';
+import '../widgets/app_switch.dart';
 
 String _formatTime(int hour, int minute) =>
     '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
@@ -149,7 +150,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                             ],
                           ),
                         ),
-                        Switch(
+                        AppSwitch(
                           value: inactivitySettings.enabled,
                           onChanged: _toggleInactivityReminder,
                         ),
@@ -318,7 +319,7 @@ class _ReminderRow extends StatelessWidget {
             if (editing)
               const Icon(Icons.chevron_right)
             else
-              Switch(value: reminder.enabled, onChanged: onToggle),
+              AppSwitch(value: reminder.enabled, onChanged: onToggle),
           ],
         ),
       ),

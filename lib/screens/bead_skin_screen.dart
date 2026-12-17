@@ -27,8 +27,8 @@ class BeadSkinScreen extends ConsumerWidget {
         itemCount: BeadSkin.values.length,
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 3,
-          mainAxisSpacing: 18,
-          crossAxisSpacing: 10,
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 6,
           childAspectRatio: 0.8,
         ),
         itemBuilder: (context, i) {

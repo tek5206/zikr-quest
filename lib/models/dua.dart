@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart' show IconData, Icons;
+
 import '../l10n/app_language.dart';
 import '../l10n/strings.dart';
 
@@ -186,6 +188,72 @@ extension DuaCategoryLabel on DuaCategory {
         return '👁️';
       case DuaCategory.isa:
         return '🍽️';
+    }
+  }
+
+  /// A single, semantically-fitting Material icon for this category — used
+  /// in place of [emoji] on the category list screens. A grid of 27
+  /// differently-styled, differently-colored emoji (some quite literal,
+  /// like a bandage for Ayyub or a whale for Yunus) read as an
+  /// unpolished/placeholder choice; one consistent outlined-icon-in-a-
+  /// tinted-circle language, matching the rest of the app's settings and
+  /// badge rows, reads as deliberately designed instead.
+  IconData get icon {
+    switch (this) {
+      case DuaCategory.trust:
+        return Icons.handshake_outlined;
+      case DuaCategory.forgiveness:
+        return Icons.restart_alt_outlined;
+      case DuaCategory.protection:
+        return Icons.shield_outlined;
+      case DuaCategory.gratitude:
+        return Icons.spa_outlined;
+      case DuaCategory.health:
+        return Icons.health_and_safety_outlined;
+      case DuaCategory.provision:
+        return Icons.eco_outlined;
+      case DuaCategory.family:
+        return Icons.family_restroom_outlined;
+      case DuaCategory.stress:
+        return Icons.air_outlined;
+      case DuaCategory.success:
+        return Icons.menu_book_outlined;
+      case DuaCategory.guidance:
+        return Icons.explore_outlined;
+      case DuaCategory.peace:
+        return Icons.self_improvement_outlined;
+      case DuaCategory.afterlife:
+        return Icons.nights_stay_outlined;
+      case DuaCategory.loveOfAllah:
+        return Icons.favorite_outline;
+      case DuaCategory.rabbana:
+        return Icons.auto_awesome_outlined;
+      case DuaCategory.adam:
+        return Icons.park_outlined;
+      case DuaCategory.nuh:
+        return Icons.sailing_outlined;
+      case DuaCategory.ibrahim:
+        return Icons.local_fire_department_outlined;
+      case DuaCategory.yusuf:
+        return Icons.star_outline;
+      case DuaCategory.ayyub:
+        return Icons.healing_outlined;
+      case DuaCategory.sulaiman:
+        return Icons.workspace_premium_outlined;
+      case DuaCategory.zakariya:
+        return Icons.front_hand_outlined;
+      case DuaCategory.musa:
+        return Icons.waves_outlined;
+      case DuaCategory.yunus:
+        return Icons.anchor_outlined;
+      case DuaCategory.lut:
+        return Icons.location_city_outlined;
+      case DuaCategory.shuayb:
+        return Icons.balance_outlined;
+      case DuaCategory.yaqub:
+        return Icons.visibility_outlined;
+      case DuaCategory.isa:
+        return Icons.restaurant_outlined;
     }
   }
 }

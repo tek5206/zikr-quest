@@ -15,6 +15,7 @@ import '../state/social_providers.dart';
 import '../state/sound_haptic_providers.dart';
 import '../state/theme_mode_provider.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_switch.dart';
 import 'about_screen.dart';
 import 'auth/login_screen.dart';
 import 'badges_screen.dart';
@@ -428,12 +429,12 @@ class _SettingsSwitchTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SwitchListTile(
+    return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      secondary: _IconBadge(icon: icon, color: color),
+      leading: _IconBadge(icon: icon, color: color),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
-      value: value,
-      onChanged: onChanged,
+      trailing: AppSwitch(value: value, onChanged: onChanged),
+      onTap: () => onChanged(!value),
     );
   }
 }

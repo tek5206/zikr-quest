@@ -5,7 +5,7 @@ import '../l10n/strings.dart';
 import '../models/dua.dart';
 import '../state/locale_provider.dart';
 import 'dua_category_screen.dart';
-import 'duas_screen.dart' show prophetCategories;
+import 'duas_screen.dart' show DuaCategoryIcon, prophetCategories;
 
 /// Lists each prophet (Âdem, Nuh, İbrahim, Yusuf, Eyyûb, Süleyman,
 /// Zekeriyya, Musa, Yunus, Lût, Şuayb, Yakub, İsa) as its own card. Reached
@@ -16,7 +16,7 @@ class ProphetsDuasScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final lang = ref.watch(languageProvider);
     // Keep the enum's natural (chronological-ish) ordering.
     final categories =
@@ -35,11 +35,7 @@ class ProphetsDuasScreen extends ConsumerWidget {
             clipBehavior: Clip.antiAlias,
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              leading: CircleAvatar(
-                radius: 22,
-                backgroundColor: scheme.primaryContainer,
-                child: Text(category.emoji, style: const TextStyle(fontSize: 20)),
-              ),
+              leading: DuaCategoryIcon(icon: category.icon, isDark: isDark),
               title: Text(
                 category.localizedLabel(lang),
                 style: Theme.of(context).textTheme.titleMedium,

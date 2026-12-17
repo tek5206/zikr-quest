@@ -11,7 +11,6 @@ import '../models/divine_name.dart';
 import '../state/locale_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/topic_filter_bar.dart';
-import '../widgets/topic_tag_chips.dart';
 import 'counter_screen.dart';
 
 /// Shows the 99 Names of Allah (Al-Asma al-Husna) with their Arabic script,
@@ -311,43 +310,31 @@ class _NameCard extends StatelessWidget {
                           ),
                     ),
                     const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: AppTheme.gold.withAlpha(isDark ? 36 : 46),
-                            borderRadius: BorderRadius.circular(999),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppTheme.gold.withAlpha(isDark ? 36 : 46),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.tag,
+                            size: 12,
+                            color: isDark ? AppTheme.gold : AppTheme.charcoalNavy,
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.tag,
-                                size: 12,
-                                color: isDark ? AppTheme.gold : AppTheme.charcoalNavy,
-                              ),
-                              const SizedBox(width: 3),
-                              Text(
-                                '${S.t(lang, 'ebced')} ${name.abjadValue}',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: isDark ? AppTheme.gold : AppTheme.charcoalNavy,
-                                ),
-                              ),
-                            ],
+                          const SizedBox(width: 3),
+                          Text(
+                            '${S.t(lang, 'ebced')} ${name.abjadValue}',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: isDark ? AppTheme.gold : AppTheme.charcoalNavy,
+                            ),
                           ),
-                        ),
-                        TopicTagChips(
-                          topics: topicsFor('esma_${name.number}'),
-                          lang: lang,
-                          maxTags: 2,
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/strings.dart';
 import '../models/dua.dart';
 import '../state/locale_provider.dart';
+import '../theme/app_theme.dart';
 import 'dua_category_screen.dart';
 import 'prophets_duas_screen.dart';
 
@@ -35,7 +36,6 @@ class DuasScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
     final lang = ref.watch(languageProvider);
 
     // Build the card list in the enum's natural order, but collapse the
@@ -51,13 +51,12 @@ class DuasScreen extends ConsumerWidget {
               prophetCategories.fold(0, (sum, c) => sum + duasFor(c).length);
           cards.add(
             _CategoryCard(
-              emoji: '📜',
+              icon: Icons.auto_stories_outlined,
               title: S.t(lang, 'duaProphetsTitle'),
               subtitle: S.t(lang, 'prophetsCount', {'n': '${prophetCategories.length}'}) +
                   ' · ' +
                   S.t(lang, prophetDuaCount == 1 ? 'duaCount' : 'duaCountPlural',
                       {'n': '$prophetDuaCount'}),
-              scheme: scheme,
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const ProphetsDuasScreen()),
               ),
@@ -69,10 +68,9 @@ class DuasScreen extends ConsumerWidget {
       final count = duasFor(category).length;
       cards.add(
         _CategoryCard(
-          emoji: category.emoji,
+          icon: category.icon,
           title: category.localizedLabel(lang),
           subtitle: S.t(lang, count == 1 ? 'duaCount' : 'duaCountPlural', {'n': '$count'}),
-          scheme: scheme,
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute(builder: (_) => DuaCategoryScreen(category: category)),
           ),
@@ -97,36 +95,56 @@ class DuasScreen extends ConsumerWidget {
 /// A single tappable category card — reused for both a regular dua
 /// category and the combined "Prophets' Duas" entry.
 class _CategoryCard extends StatelessWidget {
-  final String emoji;
+  final IconData icon;
   final String title;
   final String subtitle;
-  final ColorScheme scheme;
   final VoidCallback onTap;
 
   const _CategoryCard({
-    required this.emoji,
+    required this.icon,
     required this.title,
     required this.subtitle,
-    required this.scheme,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Card(
       clipBehavior: Clip.antiAlias,
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        leading: CircleAvatar(
-          radius: 22,
-          backgroundColor: scheme.primaryContainer,
-          child: Text(emoji, style: const TextStyle(fontSize: 20)),
-        ),
+        leading: DuaCategoryIcon(icon: icon, isDark: isDark),
         title: Text(title, style: Theme.of(context).textTheme.titleMedium),
         subtitle: Text(subtitle),
         trailing: const Icon(Icons.chevron_right),
         onTap: onTap,
       ),
+    );
+  }
+}
+
+/// A single, consistent icon-in-a-tinted-circle treatment for every dua
+/// category — gold tint with a navy/gold icon, matching the rest of the
+/// app's branded badge language (see settings_screen.dart's `_IconBadge`),
+/// used in place of a per-category emoji so the category list reads as one
+/// deliberately-designed set rather than a grab-bag of different emoji.
+class DuaCategoryIcon extends StatelessWidget {
+  final IconData icon;
+  final bool isDark;
+  const DuaCategoryIcon({super.key, required this.icon, required this.isDark});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: AppTheme.gold.withAlpha(isDark ? 36 : 46),
+      ),
+      alignment: Alignment.center,
+      child: Icon(icon, size: 22, color: isDark ? AppTheme.gold : AppTheme.navy),
     );
   }
 }

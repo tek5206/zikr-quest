@@ -262,8 +262,6 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.auto_awesome, size: 56, color: AppTheme.gold),
-            const SizedBox(height: 12),
             Text(
               S.t(lang, 'completed'),
               style: Theme.of(ctx).textTheme.headlineSmall,
@@ -485,9 +483,12 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
       }
     });
 
-    final description = ContentTranslations.dhikrDescription(dhikr, lang);
+    // The "what's it for" dropdown only shows the niyet (intention) now —
+    // the longer description was dropped because it read as a duplicate of
+    // the meaning already shown above it (both fields are only ever set
+    // for the 99 Names, see DivineName.toDhikr).
     final intention = ContentTranslations.dhikrIntention(dhikr, lang);
-    final hasInfo = description != null || intention != null;
+    final hasInfo = intention != null;
     final remaining = (state.target - state.count).clamp(0, state.target);
 
     return Scaffold(
@@ -633,15 +634,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    if (description != null)
-                                      Text(
-                                        description,
-                                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                              color: AppTheme.charcoalNavy.withAlpha(200),
-                                            ),
-                                      ),
-                                    if (intention != null) ...[
-                                      const SizedBox(height: 6),
+                                    if (intention != null)
                                       Text(
                                         S.t(lang, 'intentionLabel', {'text': intention}),
                                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -649,7 +642,6 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                                               fontStyle: FontStyle.italic,
                                             ),
                                       ),
-                                    ],
                                   ],
                                 ),
                               ),

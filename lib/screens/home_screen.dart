@@ -11,7 +11,6 @@ import '../state/locale_provider.dart';
 import '../state/providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/topic_filter_bar.dart';
-import '../widgets/topic_tag_chips.dart';
 import 'counter_screen.dart';
 import 'custom_dhikr_screen.dart';
 
@@ -187,7 +186,6 @@ class _DhikrCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final topics = topicsFor(dhikr.id);
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -240,10 +238,6 @@ class _DhikrCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(ContentTranslations.dhikrMeaning(dhikr, lang)),
-                    if (topics.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      TopicTagChips(topics: topics, lang: lang),
-                    ],
                   ],
                 ),
               ),

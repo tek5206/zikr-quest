@@ -36,8 +36,8 @@ class _MainShellState extends ConsumerState<MainShell> {
       opacity: selected ? 1 : 0.62,
       child: Image.asset(
         asset,
-        width: 24,
-        height: 24,
+        width: 28,
+        height: 28,
         color: AppTheme.charcoalNavy,
         colorBlendMode: BlendMode.srcIn,
       ),
