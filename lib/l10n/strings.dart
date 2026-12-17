@@ -2035,6 +2035,14 @@ class S {
       'bn': 'কিছু ভুল হয়েছে। আবার চেষ্টা করুন।',
       'hi': 'कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।',
     },
+    'statsPdfBadgesCount': {
+      'en': '{earned} of {total} earned',
+      'tr': '{total} rozetten {earned} tanesi kazanıldı',
+      'ar': 'تم الحصول على {earned} من أصل {total}',
+      'es': '{earned} de {total} obtenidas',
+      'bn': '{total} টির মধ্যে {earned} টি অর্জিত',
+      'hi': '{total} में से {earned} अर्जित',
+    },
     'statsPdfReportTitle': {
       'en': 'Dhikr Report',
       'tr': 'Zikir Raporu',

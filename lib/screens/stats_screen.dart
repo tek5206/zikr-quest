@@ -11,6 +11,7 @@ import '../models/dhikr.dart';
 import '../services/pdf_report_service.dart';
 import '../state/bead_skin_provider.dart';
 import '../state/locale_provider.dart';
+import '../state/profile_providers.dart';
 import '../state/providers.dart';
 import '../state/stats_providers.dart';
 import '../theme/app_theme.dart';
@@ -113,7 +114,13 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
       ..showSnackBar(SnackBar(content: Text(S.t(lang, 'statsPdfGenerating'))));
     try {
       final catalog = ref.read(dhikrListProvider);
-      final bytes = await PdfReportService.buildReport(lang: lang, stats: stats, catalog: catalog);
+      final earnedBadgeIds = ref.read(earnedBadgesProvider).asData?.value ?? const <String>{};
+      final bytes = await PdfReportService.buildReport(
+        lang: lang,
+        stats: stats,
+        catalog: catalog,
+        earnedBadgeIds: earnedBadgeIds,
+      );
       final now = DateTime.now();
       final stamp =
           '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';

@@ -6,8 +6,10 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 import '../l10n/app_language.dart';
+import '../l10n/badge_translations.dart';
 import '../l10n/content_translations.dart';
 import '../l10n/strings.dart';
+import '../models/app_badge.dart';
 import '../models/dhikr.dart';
 import '../state/stats_providers.dart';
 
@@ -57,10 +59,16 @@ class PdfReportService {
   }
 
   /// Renders the report and returns the raw PDF bytes.
+  ///
+  /// [earnedBadgeIds] is optional because badges (unlike every other figure
+  /// in this report) live in Firestore, not the local Hive data — a signed-
+  /// out user simply has none to pass. When empty, the whole "Badges"
+  /// section is left out rather than printed with nothing in it.
   static Future<Uint8List> buildReport({
     required AppLanguage lang,
     required DhikrStats stats,
     required List<Dhikr> catalog,
+    Set<String> earnedBadgeIds = const {},
   }) async {
     final base = await _loadFont('assets/fonts/pdf/DejaVuSans.ttf');
     final bold = await _loadFont('assets/fonts/pdf/DejaVuSans-Bold.ttf');
@@ -131,6 +139,16 @@ class PdfReportService {
                 _SectionTitle(S.t(lang, 'topDhikrsTitle')),
                 pw.SizedBox(height: 6),
                 _TopDhikrsTable(stats: stats, catalog: catalog, lang: lang),
+                // Badges live in Firestore, not the local data every other
+                // section is built from, so a signed-out user (or one with
+                // nothing earned yet) simply gets no section here — never
+                // an empty "Badges" heading with nothing under it.
+                if (earnedBadgeIds.isNotEmpty) ...[
+                  pw.SizedBox(height: 18),
+                  _SectionTitle(S.t(lang, 'badges')),
+                  pw.SizedBox(height: 6),
+                  _BadgesSection(earnedBadgeIds: earnedBadgeIds, lang: lang),
+                ],
               ],
             ),
           ),
@@ -342,6 +360,59 @@ class _BarChart extends pw.StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Earned-only badge list (see [PdfReportService.buildReport]'s doc on
+/// [earnedBadgeIds] for why locked badges are never shown here) — each row
+/// is the badge's emoji, its localized title/description, and a count line
+/// ("X of Y earned") above the list.
+class _BadgesSection extends pw.StatelessWidget {
+  final Set<String> earnedBadgeIds;
+  final AppLanguage lang;
+  _BadgesSection({required this.earnedBadgeIds, required this.lang});
+
+  @override
+  pw.Widget build(pw.Context context) {
+    final earned = allBadges.where((b) => earnedBadgeIds.contains(b.id)).toList();
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+      children: [
+        pw.Text(
+          S.t(lang, 'statsPdfBadgesCount', {
+            'earned': '${earned.length}',
+            'total': '${allBadges.length}',
+          }),
+          style: const pw.TextStyle(fontSize: 8.5, color: PdfReportService._midGrey),
+        ),
+        pw.SizedBox(height: 6),
+        for (final badge in earned)
+          pw.Padding(
+            padding: const pw.EdgeInsets.symmetric(vertical: 3),
+            child: pw.Row(
+              children: [
+                pw.Text(badge.emoji, style: const pw.TextStyle(fontSize: 14)),
+                pw.SizedBox(width: 8),
+                pw.Expanded(
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      pw.Text(
+                        BadgeTranslations.title(badge, lang),
+                        style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 9.5),
+                      ),
+                      pw.Text(
+                        BadgeTranslations.description(badge, lang),
+                        style: const pw.TextStyle(fontSize: 8, color: PdfReportService._midGrey),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }
