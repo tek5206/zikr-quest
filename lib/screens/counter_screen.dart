@@ -634,14 +634,13 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    if (intention != null)
-                                      Text(
-                                        S.t(lang, 'intentionLabel', {'text': intention}),
-                                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                              color: AppTheme.charcoalNavy.withAlpha(200),
-                                              fontStyle: FontStyle.italic,
-                                            ),
-                                      ),
+                                    Text(
+                                      S.t(lang, 'intentionLabel', {'text': intention}),
+                                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                            color: AppTheme.charcoalNavy.withAlpha(200),
+                                            fontStyle: FontStyle.italic,
+                                          ),
+                                    ),
                                   ],
                                 ),
                               ),
