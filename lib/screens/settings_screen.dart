@@ -27,6 +27,7 @@ import 'profile_edit_screen.dart';
 import 'reminders_screen.dart';
 import 'social_screen.dart';
 import 'stats_screen.dart';
+import 'support_screen.dart';
 
 /// The app's Settings hub: account, preferences, activity (goals, badges,
 /// favorites) and about/legal — one menu, each row opening its own screen.
@@ -95,6 +96,7 @@ class SettingsScreen extends ConsumerWidget {
     final soundEnabled = ref.watch(soundEnabledProvider);
     final hapticEnabled = ref.watch(hapticEnabledProvider);
     final beadSkin = ref.watch(beadSkinProvider);
+    final premiumUnlocked = ref.watch(premiumUnlockedProvider);
     final stats = ref.watch(badgeStatsProvider);
     final earnedAsync = ref.watch(earnedBadgesProvider);
     final earnedCount = earnedAsync.asData?.value.length ?? 0;
@@ -134,6 +136,22 @@ class SettingsScreen extends ConsumerWidget {
                 trailing: Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const ProfileEditScreen()),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          _SectionLabel(S.t(lang, 'supportSection')),
+          _SettingsCard(
+            children: [
+              _SettingsTile(
+                icon: Icons.favorite_rounded,
+                color: Colors.redAccent,
+                title: S.t(lang, 'supportScreenTitle'),
+                trailingText: premiumUnlocked ? S.t(lang, 'supportUnlockedTrailing') : null,
+                subtitle: premiumUnlocked ? null : S.t(lang, 'supportSettingsSubtitle'),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const SupportScreen()),
                 ),
               ),
             ],

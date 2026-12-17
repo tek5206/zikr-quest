@@ -6,6 +6,7 @@ import '../models/bead_skin.dart';
 import '../state/bead_skin_provider.dart';
 import '../state/locale_provider.dart';
 import '../theme/app_theme.dart';
+import 'support_screen.dart';
 
 /// Lets the user pick a decorative "skin" for the counter screen's tasbih
 /// beads — the original colored glass beads, or a country flag / mosque
@@ -43,7 +44,15 @@ class BeadSkinScreen extends ConsumerWidget {
               if (locked) {
                 ScaffoldMessenger.of(context)
                   ..clearSnackBars()
-                  ..showSnackBar(SnackBar(content: Text(S.t(lang, 'beadSkinPremiumLocked'))));
+                  ..showSnackBar(SnackBar(
+                    content: Text(S.t(lang, 'beadSkinPremiumLocked')),
+                    action: SnackBarAction(
+                      label: S.t(lang, 'supportScreenTitle'),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const SupportScreen()),
+                      ),
+                    ),
+                  ));
                 return;
               }
               ref.read(beadSkinProvider.notifier).setSkin(skin);

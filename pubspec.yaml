@@ -66,6 +66,13 @@ dependencies:
   pdf: ^3.11.1
   printing: ^5.13.4
 
+  # "Destekle" (Support) in-app purchase — a single non-consumable product
+  # that unlocks the premium bead skins and the PDF stats export. Must be
+  # created with the exact id in `kSupportProductId`
+  # (lib/services/purchase_service.dart) in both App Store Connect and
+  # Google Play Console before a real purchase can succeed.
+  in_app_purchase: ^3.2.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -4,13 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
 
 import 'l10n/app_language.dart';
 import 'models/dhikr.dart';
 import 'screens/auth/auth_gate.dart';
 import 'screens/counter_screen.dart';
+import 'services/purchase_service.dart';
+import 'state/bead_skin_provider.dart';
 import 'state/locale_provider.dart';
 import 'state/providers.dart';
+import 'state/purchase_provider.dart';
 import 'state/reminders_provider.dart';
 import 'state/theme_mode_provider.dart';
 import 'theme/app_theme.dart';
@@ -29,6 +33,7 @@ class ZikrQuestApp extends ConsumerStatefulWidget {
 
 class _ZikrQuestAppState extends ConsumerState<ZikrQuestApp> {
   StreamSubscription<Uri?>? _widgetClickSub;
+  StreamSubscription<List<PurchaseDetails>>? _purchaseSub;
 
   @override
   void initState() {
@@ -37,6 +42,39 @@ class _ZikrQuestAppState extends ConsumerState<ZikrQuestApp> {
     HomeWidget.initiallyLaunchedFromHomeWidget().then(_openFromHomeWidget);
     // Uygulama zaten açıkken widget'a dokunulduysa (warm start):
     _widgetClickSub = HomeWidget.widgetClicked.listen(_openFromHomeWidget);
+
+    // "Destekle" satın alımı: bu akış, satın alma hangi ekrandan
+    // başlatılmış olursa olsun (ya da hiç başlatılmamışsa — bir önceki
+    // kurulumdan geri yüklenen bir satın alma için de) uygulama açıkken
+    // her zaman dinlenir, tek bir yerden.
+    _purchaseSub = ref.read(purchaseServiceProvider).purchaseStream.listen(
+          _handlePurchaseUpdates,
+          onError: (_) {},
+        );
+    // Her açılışta sessizce "geri yükle" dene — kullanıcı aynı Apple/Google
+    // hesabıyla başka bir cihazda ya da yeniden kurulumda satın almışsa,
+    // bir düğmeye basmasına gerek kalmadan premium tekrar açılsın diye.
+    // Mağaza şu an erişilemez olabilir (ör. simülatörde sandbox hesabı
+    // yoksa) — bu durumda sessizce yut, kullanıcı Ayarlar'dan elle de
+    // deneyebilir (bkz. SupportScreen._restore).
+    ref.read(purchaseServiceProvider).restore().catchError((_) {});
+  }
+
+  Future<void> _handlePurchaseUpdates(List<PurchaseDetails> purchases) async {
+    final purchaseService = ref.read(purchaseServiceProvider);
+    for (final purchase in purchases) {
+      if (purchase.productID == kSupportProductId &&
+          (purchase.status == PurchaseStatus.purchased ||
+              purchase.status == PurchaseStatus.restored)) {
+        // Not: doğrulama burada istemci tarafında yapılıyor (sunucu tarafı
+        // makbuz doğrulaması yok) — bu, ücretli içerik kilidi açan değil,
+        // geliştiriciyi "destekleme" amaçlı tek bir ürün için kabul
+        // edilebilir bir basitleştirme; yüksek değerli bir ürün eklenirse
+        // bu noktaya sunucu tarafı doğrulama eklenmeli.
+        await ref.read(premiumUnlockedProvider.notifier).unlock();
+      }
+      await purchaseService.completePurchase(purchase);
+    }
   }
 
   void _openFromHomeWidget(Uri? uri) {
@@ -64,6 +102,7 @@ class _ZikrQuestAppState extends ConsumerState<ZikrQuestApp> {
   @override
   void dispose() {
     _widgetClickSub?.cancel();
+    _purchaseSub?.cancel();
     super.dispose();
   }
 

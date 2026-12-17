@@ -15,6 +15,7 @@ import '../state/profile_providers.dart';
 import '../state/providers.dart';
 import '../state/stats_providers.dart';
 import '../theme/app_theme.dart';
+import 'support_screen.dart';
 
 /// A "nice", round step between y-axis gridlines (1/2/5/10 × a power of
 /// ten) for roughly [targetDivisions] gridlines across the chart — the
@@ -104,7 +105,15 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     if (!(ref.read(premiumUnlockedProvider))) {
       messenger
         ..clearSnackBars()
-        ..showSnackBar(SnackBar(content: Text(S.t(lang, 'statsPdfPremiumLocked'))));
+        ..showSnackBar(SnackBar(
+          content: Text(S.t(lang, 'statsPdfPremiumLocked')),
+          action: SnackBarAction(
+            label: S.t(lang, 'supportScreenTitle'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SupportScreen()),
+            ),
+          ),
+        ));
       return;
     }
     if (_isGeneratingPdf) return;
