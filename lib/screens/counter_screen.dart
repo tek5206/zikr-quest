@@ -602,15 +602,10 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
-        actions: [
-          IconButton(
-            tooltip: S.t(lang, _autoPlaying ? 'stopAutoCountTooltip' : 'autoCountTooltip'),
-            onPressed: state.isComplete ? null : () => _toggleAuto(dhikr, notifier, state),
-            icon: Icon(_autoPlaying ? Icons.stop_circle : Icons.play_circle_fill),
-          ),
-        ],
       ),
-      body: DecoratedBox(
+      body: Stack(
+        children: [
+          DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -883,6 +878,19 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
             ),
           ),
         ),
+          ),
+          // Floating auto-count play/stop — sits above the quick-settings
+          // ("...") button, right-aligned with it.
+          Positioned(
+            right: 24,
+            bottom: 108,
+            child: _AutoCountButton(
+              isPlaying: _autoPlaying,
+              tooltip: S.t(lang, _autoPlaying ? 'stopAutoCountTooltip' : 'autoCountTooltip'),
+              onPressed: state.isComplete ? null : () => _toggleAuto(dhikr, notifier, state),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -941,6 +949,40 @@ class _SquareIconButton extends StatelessWidget {
               color: onPressed == null
                   ? AppTheme.charcoalNavy.withAlpha(80)
                   : AppTheme.charcoalNavy,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Floating circular play/stop button for auto-count — sits on the navy
+/// gradient background (not a white card), so it gets its own small
+/// translucent-white circle rather than the gold-on-white styling used by
+/// [_SquareIconButton] in the bottom stats bar.
+class _AutoCountButton extends StatelessWidget {
+  final bool isPlaying;
+  final String tooltip;
+  final VoidCallback? onPressed;
+  const _AutoCountButton({required this.isPlaying, required this.tooltip, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: Colors.white.withAlpha(onPressed == null ? 20 : 45),
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onPressed,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Icon(
+              isPlaying ? Icons.stop_circle : Icons.play_circle_fill,
+              size: 28,
+              color: onPressed == null ? Colors.white.withAlpha(90) : Colors.white,
             ),
           ),
         ),
