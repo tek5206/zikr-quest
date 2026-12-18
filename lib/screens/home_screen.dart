@@ -8,6 +8,7 @@ import '../l10n/strings.dart';
 import '../models/dhikr.dart';
 import '../models/dhikr_topic.dart';
 import '../state/locale_provider.dart';
+import '../state/profile_providers.dart';
 import '../state/providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/topic_filter_bar.dart';
@@ -59,6 +60,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final repo = ref.watch(dhikrRepositoryProvider);
     final lang = ref.watch(languageProvider);
     final results = _filter(dhikrs, lang);
+    final dhikrTargets =
+        ref.watch(targetsProvider).asData?.value.dhikrTargets ?? const <String, int>{};
 
     return Scaffold(
       appBar: AppBar(
@@ -127,11 +130,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       final dhikr = results[index];
                       final total = repo.totalFor(dhikr.id);
                       final today = repo.todayFor(dhikr.id);
+                      final goalTarget = dhikrTargets[dhikr.id];
                       final isCustom = dhikr.id.startsWith('custom_');
                       return _DhikrCard(
                         dhikr: dhikr,
                         total: total,
                         today: today,
+                        goalTarget: goalTarget,
                         lang: lang,
                         onDelete: isCustom
                             ? () async {
@@ -173,6 +178,7 @@ class _DhikrCard extends StatelessWidget {
   final Dhikr dhikr;
   final int total;
   final int today;
+  final int? goalTarget;
   final AppLanguage lang;
   final VoidCallback? onDelete;
 
@@ -181,6 +187,7 @@ class _DhikrCard extends StatelessWidget {
     required this.total,
     required this.today,
     required this.lang,
+    this.goalTarget,
     this.onDelete,
   });
 
@@ -251,6 +258,20 @@ class _DhikrCard extends StatelessWidget {
                     '${S.t(lang, 'total')}: $total',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
+                  if (goalTarget != null && goalTarget! > 0) ...[
+                    const SizedBox(height: 4),
+                    SizedBox(
+                      width: 56,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: LinearProgressIndicator(
+                          value: (today / goalTarget!).clamp(0, 1).toDouble(),
+                          minHeight: 5,
+                          color: today >= goalTarget! ? Colors.green : null,
+                        ),
+                      ),
+                    ),
+                  ],
                   if (onDelete != null)
                     IconButton(
                       visualDensity: VisualDensity.compact,

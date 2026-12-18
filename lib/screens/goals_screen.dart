@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/app_language.dart';
+import '../l10n/content_translations.dart';
 import '../l10n/strings.dart';
+import '../models/dhikr.dart';
 import '../models/goal_targets.dart';
 import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
+import '../state/providers.dart';
 
 /// Editable daily/weekly/monthly dhikr-count targets, with current progress
 /// against each.
@@ -29,9 +33,11 @@ class GoalsScreen extends ConsumerWidget {
     required String label,
     required int initial,
     required void Function(int) onSave,
+    bool allowClear = false,
+    VoidCallback? onClear,
   }) async {
     final lang = ref.read(languageProvider);
-    final controller = TextEditingController(text: initial.toString());
+    final controller = TextEditingController(text: initial > 0 ? initial.toString() : '');
     final result = await showDialog<int>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -43,6 +49,14 @@ class GoalsScreen extends ConsumerWidget {
           decoration: InputDecoration(suffixText: S.t(lang, 'dhikrUnit')),
         ),
         actions: [
+          if (allowClear && initial > 0)
+            TextButton(
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                onClear?.call();
+              },
+              child: Text(S.t(lang, 'clearGoal')),
+            ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
             child: Text(S.t(lang, 'cancel')),
@@ -62,10 +76,64 @@ class GoalsScreen extends ConsumerWidget {
     }
   }
 
+  void _setDhikrTarget(WidgetRef ref, String dhikrId, int? target) {
+    final uid = ref.read(currentUidProvider);
+    if (uid == null) return;
+    final current = ref.read(targetsProvider).asData?.value ?? const GoalTargets();
+    final updated = current.withDhikrTarget(dhikrId, target);
+    ref.read(firestoreRepositoryProvider).updateTargets(uid, updated);
+  }
+
+  String _label(Dhikr dhikr, AppLanguage lang) {
+    final translit = ContentTranslations.dhikrTransliteration(dhikr, lang);
+    return translit.isEmpty ? dhikr.arabic : translit;
+  }
+
+  /// Lets the user pick one of the dhikrs that doesn't yet have a per-dhikr
+  /// goal, then immediately prompts for its daily target.
+  Future<void> _addDhikrGoal(
+    BuildContext context,
+    WidgetRef ref, {
+    required List<Dhikr> candidates,
+  }) async {
+    final lang = ref.read(languageProvider);
+    final chosen = await showModalBottomSheet<Dhikr>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => DraggableScrollableSheet(
+        initialChildSize: 0.6,
+        expand: false,
+        builder: (ctx, scrollController) => ListView.builder(
+          controller: scrollController,
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          itemCount: candidates.length,
+          itemBuilder: (ctx, i) {
+            final dhikr = candidates[i];
+            return ListTile(
+              title: Text(_label(dhikr, lang)),
+              onTap: () => Navigator.of(ctx).pop(dhikr),
+            );
+          },
+        ),
+      ),
+    );
+    if (chosen == null || !context.mounted) return;
+    await _editTarget(
+      context,
+      ref,
+      label: '${S.t(lang, 'dailyTarget')} — ${_label(chosen, lang)}',
+      initial: 0,
+      onSave: (v) => _setDhikrTarget(ref, chosen.id, v),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final stats = ref.watch(badgeStatsProvider);
     final lang = ref.watch(languageProvider);
+    final targets = ref.watch(targetsProvider).asData?.value ?? const GoalTargets();
+    final repo = ref.watch(dhikrRepositoryProvider);
+    final dhikrs = ref.watch(dhikrListProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(S.t(lang, 'myGoals'))),
@@ -108,6 +176,49 @@ class GoalsScreen extends ConsumerWidget {
               onSave: (v) => _saveTargets(ref, monthly: v),
             ),
           ),
+          const SizedBox(height: 24),
+          Text(
+            S.t(lang, 'perDhikrGoalsSection'),
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            S.t(lang, 'perDhikrGoalsHint'),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+          ),
+          const SizedBox(height: 10),
+          ...dhikrs.where((d) => (targets.dhikrTargets[d.id] ?? 0) > 0).map((dhikr) {
+            final target = targets.dhikrTargets[dhikr.id]!;
+            final today = repo.todayFor(dhikr.id);
+            final label = _label(dhikr, lang);
+            return _GoalProgressTile(
+              label: label,
+              current: today,
+              target: target,
+              onEdit: () => _editTarget(
+                context,
+                ref,
+                label: '${S.t(lang, 'dailyTarget')} — $label',
+                initial: target,
+                allowClear: true,
+                onSave: (v) => _setDhikrTarget(ref, dhikr.id, v),
+                onClear: () => _setDhikrTarget(ref, dhikr.id, null),
+              ),
+            );
+          }),
+          Builder(builder: (context) {
+            final candidates =
+                dhikrs.where((d) => (targets.dhikrTargets[d.id] ?? 0) <= 0).toList();
+            return OutlinedButton.icon(
+              onPressed: candidates.isEmpty
+                  ? null
+                  : () => _addDhikrGoal(context, ref, candidates: candidates),
+              icon: const Icon(Icons.add),
+              label: Text(S.t(lang, 'addDhikrGoal')),
+            );
+          }),
         ],
       ),
     );
