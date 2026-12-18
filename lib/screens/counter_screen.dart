@@ -12,6 +12,7 @@ import '../models/app_badge.dart';
 import '../models/bead_skin.dart';
 import '../models/dhikr.dart';
 import '../models/divine_name.dart';
+import '../services/analytics_service.dart';
 import '../services/haptic_service.dart';
 import '../services/sound_service.dart';
 import '../state/bead_skin_provider.dart';
@@ -642,6 +643,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
         _stopAuto();
         _showCompletionSheet(context, next);
         notifier.acknowledgeCompletion();
+        unawaited(AnalyticsService.dhikrCompleted(dhikr.id, next.target));
       }
     });
 

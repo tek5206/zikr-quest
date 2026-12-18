@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_language.dart';
 import '../../l10n/strings.dart';
+import '../../services/analytics_service.dart';
 import '../../state/auth_providers.dart';
 import '../../state/locale_provider.dart';
 import '../../state/profile_providers.dart';
@@ -68,6 +71,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
       // account they can still sign back into and delete again.
       await ref.read(firestoreRepositoryProvider).deleteAllUserData(uid);
       await ref.read(authRepositoryProvider).deleteAccount();
+      unawaited(AnalyticsService.accountDeleted());
       if (!mounted) return;
       Navigator.of(context).popUntil((route) => route.isFirst);
     } on FirebaseAuthException catch (e) {

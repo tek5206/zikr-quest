@@ -10,6 +10,7 @@ import 'l10n/app_language.dart';
 import 'models/dhikr.dart';
 import 'screens/auth/auth_gate.dart';
 import 'screens/counter_screen.dart';
+import 'services/analytics_service.dart';
 import 'services/purchase_service.dart';
 import 'state/bead_skin_provider.dart';
 import 'state/locale_provider.dart';
@@ -72,6 +73,12 @@ class _ZikrQuestAppState extends ConsumerState<ZikrQuestApp> {
         // edilebilir bir basitleştirme; yüksek değerli bir ürün eklenirse
         // bu noktaya sunucu tarafı doğrulama eklenmeli.
         await ref.read(premiumUnlockedProvider.notifier).unlock();
+        // Only a genuinely new purchase, never the silent restore that runs
+        // on every app start — otherwise this event would fire again for an
+        // existing supporter each time they open the app.
+        if (purchase.status == PurchaseStatus.purchased) {
+          unawaited(AnalyticsService.supportPurchaseCompleted());
+        }
       }
       await purchaseService.completePurchase(purchase);
     }
@@ -115,6 +122,7 @@ class _ZikrQuestAppState extends ConsumerState<ZikrQuestApp> {
     ref.watch(remindersProvider);
     return MaterialApp(
       navigatorKey: navigatorKey,
+      navigatorObservers: [AnalyticsService.observer],
       title: 'Daily Evrad',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),

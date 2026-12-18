@@ -45,6 +45,11 @@ dependencies:
   sign_in_with_apple: ^6.1.3
   crypto: ^3.0.5
 
+  # Firebase: anonim kullanım analitiği + çökme raporlama (kişisel veri
+  # içermez — bkz. AnalyticsService ve Privacy Policy'deki "Analitik" bölümü)
+  firebase_analytics: ^11.3.3
+  firebase_crashlytics: ^4.1.3
+
   # Esma-ül Hüsna anlamlarını sesli okumak için text-to-speech
   flutter_tts: ^4.1.0
 

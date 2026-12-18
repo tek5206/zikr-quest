@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/strings.dart';
+import '../../services/analytics_service.dart';
 import '../../state/auth_providers.dart';
 import '../../state/locale_provider.dart';
 import '../../widgets/app_logo.dart';
@@ -37,11 +39,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
-  Future<void> _run(Future<void> Function() action) async {
+  Future<void> _run(Future<void> Function() action, {String? analyticsMethod}) async {
     if (_loading) return;
     setState(() => _loading = true);
     try {
       await action();
+      if (analyticsMethod != null) {
+        if (_signInMode) {
+          unawaited(AnalyticsService.signIn(analyticsMethod));
+        } else {
+          unawaited(AnalyticsService.signUp(analyticsMethod));
+        }
+      }
       if (mounted) Navigator.of(context).pop();
     } on FirebaseAuthException catch (e) {
       _showError(e.message ?? e.code);
@@ -64,9 +73,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final repo = ref.read(authRepositoryProvider);
     final email = _emailCtrl.text.trim();
     final password = _passwordCtrl.text;
-    await _run(() => _signInMode
-        ? repo.signInWithEmail(email: email, password: password)
-        : repo.upgradeWithEmail(email: email, password: password));
+    await _run(
+      () => _signInMode
+          ? repo.signInWithEmail(email: email, password: password)
+          : repo.upgradeWithEmail(email: email, password: password),
+      analyticsMethod: 'password',
+    );
   }
 
   @override
@@ -143,13 +155,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   OutlinedButton.icon(
                     onPressed: _loading
                         ? null
-                        : () => _run(() async {
-                              if (_signInMode) {
-                                await repo.signInWithGoogle();
-                              } else {
-                                await repo.upgradeWithGoogle();
-                              }
-                            }),
+                        : () => _run(
+                              () async {
+                                if (_signInMode) {
+                                  await repo.signInWithGoogle();
+                                } else {
+                                  await repo.upgradeWithGoogle();
+                                }
+                              },
+                              analyticsMethod: 'google.com',
+                            ),
                     icon: const Icon(Icons.g_mobiledata, size: 28),
                     label: Text(S.t(lang, 'continueWithGoogle')),
                   ),
@@ -158,9 +173,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     OutlinedButton.icon(
                       onPressed: _loading
                           ? null
-                          : () => _run(() => _signInMode
-                              ? repo.signInWithApple()
-                              : repo.upgradeWithApple()),
+                          : () => _run(
+                                () => _signInMode
+                                    ? repo.signInWithApple()
+                                    : repo.upgradeWithApple(),
+                                analyticsMethod: 'apple.com',
+                              ),
                       icon: const Icon(Icons.apple),
                       label: Text(S.t(lang, 'continueWithApple')),
                     ),

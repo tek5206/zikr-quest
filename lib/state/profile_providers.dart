@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/firestore_repository.dart';
@@ -5,6 +7,7 @@ import '../models/app_badge.dart';
 import '../models/divine_name.dart';
 import '../models/goal_targets.dart';
 import '../models/user_profile.dart';
+import '../services/analytics_service.dart';
 import 'auth_providers.dart';
 import 'providers.dart';
 
@@ -97,6 +100,7 @@ Future<List<AppBadge>> checkAndAwardBadges(WidgetRef ref) async {
   for (final id in newlyEarnedIds) {
     await repo.awardBadge(uid, id);
     newBadges.add(allBadges.firstWhere((b) => b.id == id));
+    unawaited(AnalyticsService.badgeEarned(id));
   }
   return newBadges;
 }

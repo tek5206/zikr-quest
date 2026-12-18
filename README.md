@@ -160,6 +160,11 @@ dokümanlarına bakın (`rakip-pazar-taramasi-detayli.md`,
 - **Bildirimler**: `lib/services/notification_service.dart` —
   `flutter_local_notifications` + `timezone`/`flutter_timezone`, tamamen
   cihaz üzerinde, sunucu yok.
+- **Analitik ve çökme raporlama**: `lib/services/analytics_service.dart` —
+  Firebase Analytics (anonim kullanım olayları: zikir tamamlama, rozet
+  kazanma, giriş yöntemi, satın alma) + Firebase Crashlytics (`main.dart`'ta
+  `FlutterError.onError` + `runZonedGuarded` ile bağlı, sadece debug-dışı
+  derlemelerde aktif).
 - **Lokalizasyon**: kendi sözlük sistemi — arayüz metinleri
   `lib/l10n/strings.dart` (`S.t`), içerik çevirileri `content_translations.dart`,
   `dua_translations.dart`, `badge_translations.dart`; desteklenen diller
@@ -198,8 +203,9 @@ test/                # Dart/widget testleri
   rozet kimlikleri buluta senkronize edilir.
 - Liderlik tablosu/arkadaş özelliği yalnızca görünen ad + istatistikleri
   herkese açık tutar; e-posta veya hedefler asla paylaşılmaz.
-- Reklam SDK'sı, analitik SDK'sı yok; kamera/mikrofon/konum/kişiler erişimi
-  istenmiyor.
+- Reklam SDK'sı yok; kamera/mikrofon/konum/kişiler erişimi istenmiyor.
+  Firebase Analytics + Crashlytics anonim kullanım/çökme verisi topluyor
+  (reklam kimliği toplanmıyor, kişisel veriyle eşleştirilmiyor).
 - Tam metinler: [Gizlilik Politikası](https://tek5206.github.io/zikr-quest/privacy-policy.html) ·
   [Kullanım Şartları](https://tek5206.github.io/zikr-quest/terms-of-use.html) ·
   [İletişim](https://tek5206.github.io/zikr-quest/contact.html)
