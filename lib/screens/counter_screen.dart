@@ -582,25 +582,31 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                     ),
                   ),
                   const SizedBox(height: 4),
-                  SwitchListTile(
-                    secondary: const Icon(Icons.volume_up, color: Colors.teal),
+                  ListTile(
+                    leading: const Icon(Icons.volume_up, color: Colors.teal),
                     title: Text(
                       S.t(lang, 'soundEffects'),
                       style: TextStyle(color: onSurface),
                     ),
-                    value: soundEnabled,
-                    onChanged: (value) =>
-                        ref.read(soundEnabledProvider.notifier).setEnabled(value),
+                    // Switch only: no onTap here, so tapping elsewhere on the
+                    // row does nothing — only the switch itself toggles it.
+                    trailing: Switch.adaptive(
+                      value: soundEnabled,
+                      onChanged: (value) =>
+                          ref.read(soundEnabledProvider.notifier).setEnabled(value),
+                    ),
                   ),
-                  SwitchListTile(
-                    secondary: const Icon(Icons.vibration, color: Colors.deepOrange),
+                  ListTile(
+                    leading: const Icon(Icons.vibration, color: Colors.deepOrange),
                     title: Text(
                       S.t(lang, 'hapticFeedback'),
                       style: TextStyle(color: onSurface),
                     ),
-                    value: hapticEnabled,
-                    onChanged: (value) =>
-                        ref.read(hapticEnabledProvider.notifier).setEnabled(value),
+                    trailing: Switch.adaptive(
+                      value: hapticEnabled,
+                      onChanged: (value) =>
+                          ref.read(hapticEnabledProvider.notifier).setEnabled(value),
+                    ),
                   ),
                   ListTile(
                     leading: const Icon(Icons.auto_awesome_mosaic_rounded, color: Colors.brown),
@@ -692,16 +698,24 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
           ),
         ],
       ),
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: _backgroundGradientFor(dhikr.id),
+      // Scaffold gives `body` loose constraints, so a DecoratedBox here would
+      // otherwise only be as tall as its scrolling content — which varies
+      // per dhikr (whether it has a "what's it for" section, badges, etc.).
+      // For a shorter dhikr that left a gap at the bottom, revealing the
+      // Scaffold's own (light, off-white) background instead of the navy
+      // gradient. SizedBox.expand forces the gradient to always fill the
+      // full screen, regardless of content height.
+      body: SizedBox.expand(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: _backgroundGradientFor(dhikr.id),
+            ),
           ),
-        ),
-        child: SafeArea(
-          child: SingleChildScrollView(
+          child: SafeArea(
+            child: SingleChildScrollView(
             child: Column(
               children: [
                 const SizedBox(height: 8),
@@ -894,12 +908,17 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                 if (dhikr.targetPresets.length > 1)
                   GestureDetector(
                     onTap: () => _showTargetPicker(context, notifier, dhikr, lang),
-                    child: Text(
-                      S.t(lang, 'changeLabel'),
-                      style: const TextStyle(
-                        color: AppTheme.gold,
-                        fontWeight: FontWeight.w700,
-                        decoration: TextDecoration.underline,
+                    // Nudged up a touch — the underline sat close enough to
+                    // the baseline that the "g" descender looked clipped.
+                    child: Transform.translate(
+                      offset: const Offset(0, -2),
+                      child: Text(
+                        S.t(lang, 'changeLabel'),
+                        style: const TextStyle(
+                          color: AppTheme.gold,
+                          fontWeight: FontWeight.w700,
+                          decoration: TextDecoration.underline,
+                        ),
                       ),
                     ),
                   ),
@@ -965,6 +984,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
             ),
           ),
         ),
+      ),
       ),
     );
   }

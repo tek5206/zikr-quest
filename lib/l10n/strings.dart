@@ -542,12 +542,12 @@ class S {
       'hi': 'नया बैज: {title}! {description}',
     },
     'intentionLabel': {
-      'en': 'Intention: {text}',
-      'tr': 'Niyet: {text}',
-      'ar': 'النية: {text}',
-      'es': 'Intención: {text}',
-      'bn': 'নিয়ত: {text}',
-      'hi': 'नीयत: {text}',
+      'en': '{text}',
+      'tr': '{text}',
+      'ar': '{text}',
+      'es': '{text}',
+      'bn': '{text}',
+      'hi': '{text}',
     },
     'namesOfAllahTitle': {
       'en': '99 Names of Allah',
@@ -2504,6 +2504,14 @@ class S {
       'es': 'Por favor, introduce un significado',
       'bn': 'অনুগ্রহ করে একটি অর্থ লিখুন',
       'hi': 'कृपया एक अर्थ दर्ज करें',
+    },
+    'customDhikrTargetRequired': {
+      'en': 'Please enter a target count',
+      'tr': 'Lütfen bir hedef sayı girin',
+      'ar': 'يرجى إدخال عدد مستهدف',
+      'es': 'Por favor, introduce una cantidad objetivo',
+      'bn': 'অনুগ্রহ করে একটি লক্ষ্য সংখ্যা লিখুন',
+      'hi': 'कृपया एक लक्ष्य संख्या दर्ज करें',
     },
     'createDhikrAction': {
       'en': 'Create',

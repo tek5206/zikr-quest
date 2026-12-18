@@ -11,6 +11,7 @@ import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
 import '../state/providers.dart';
 import '../theme/app_theme.dart';
+import '../widgets/pressable_scale.dart';
 import '../widgets/topic_filter_bar.dart';
 import 'counter_screen.dart';
 import 'custom_dhikr_screen.dart';
@@ -65,7 +66,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(S.t(lang, 'appTitle')),
+        title: Text(S.t(lang, 'dhikrsTab')),
         actions: [
           IconButton(
             tooltip: S.t(lang, 'addCustomDhikr'),
@@ -193,14 +194,18 @@ class _DhikrCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => CounterScreen(dhikr: dhikr)),
-          );
-        },
+    final radius = BorderRadius.circular(18);
+    return PressableScale(
+      borderRadius: radius,
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => CounterScreen(dhikr: dhikr)),
+        );
+      },
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(borderRadius: radius),
+        margin: EdgeInsets.zero,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(

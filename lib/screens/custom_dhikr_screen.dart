@@ -27,6 +27,7 @@ class _CustomDhikrScreenState extends ConsumerState<CustomDhikrScreen> {
 
   String? _transliterationError;
   String? _meaningError;
+  String? _targetError;
   bool _saving = false;
 
   @override
@@ -41,22 +42,22 @@ class _CustomDhikrScreenState extends ConsumerState<CustomDhikrScreen> {
   Future<void> _create(AppLanguage lang) async {
     final transliteration = _transliterationCtrl.text.trim();
     final meaning = _meaningCtrl.text.trim();
+    final target = int.tryParse(_targetCtrl.text.trim());
     setState(() {
       _transliterationError =
           transliteration.isEmpty ? S.t(lang, 'customDhikrTransliterationRequired') : null;
       _meaningError = meaning.isEmpty ? S.t(lang, 'customDhikrMeaningRequired') : null;
+      _targetError =
+          (target == null || target <= 0) ? S.t(lang, 'customDhikrTargetRequired') : null;
     });
-    if (transliteration.isEmpty || meaning.isEmpty) return;
-
-    final target = int.tryParse(_targetCtrl.text.trim());
-    final safeTarget = (target == null || target <= 0) ? 33 : target;
+    if (transliteration.isEmpty || meaning.isEmpty || target == null || target <= 0) return;
 
     setState(() => _saving = true);
     final dhikr = await ref.read(customDhikrsProvider.notifier).add(
           transliteration: transliteration,
           meaning: meaning,
           arabic: _arabicCtrl.text.trim(),
-          defaultTarget: safeTarget,
+          defaultTarget: target,
         );
     if (!mounted) return;
     setState(() => _saving = false);
@@ -126,7 +127,13 @@ class _CustomDhikrScreenState extends ConsumerState<CustomDhikrScreen> {
               decoration: InputDecoration(
                 labelText: S.t(lang, 'customDhikrTargetLabel'),
                 border: const OutlineInputBorder(),
+                errorText: _targetError,
               ),
+              onChanged: (_) {
+                if (_targetError != null) {
+                  setState(() => _targetError = null);
+                }
+              },
             ),
             const SizedBox(height: 24),
             FilledButton(

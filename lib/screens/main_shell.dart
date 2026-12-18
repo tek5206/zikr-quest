@@ -29,16 +29,17 @@ class _MainShellState extends ConsumerState<MainShell> {
     SettingsScreen(),
   ];
 
-  /// Tints a line-art PNG icon to match the gold nav bar: charcoal-navy,
-  /// full opacity when selected, softened when not.
+  /// Tints a line-art PNG icon to match the gold nav bar. Selected sits on
+  /// top of the navy indicator pill (see AppTheme._navBarTheme), so it's
+  /// tinted white there; unselected stays charcoal-navy, softened.
   static Widget _navIcon(String asset, {required bool selected}) {
     return Opacity(
       opacity: selected ? 1 : 0.62,
       child: Image.asset(
         asset,
-        width: 28,
-        height: 28,
-        color: AppTheme.charcoalNavy,
+        width: 24,
+        height: 24,
+        color: selected ? Colors.white : AppTheme.charcoalNavy,
         colorBlendMode: BlendMode.srcIn,
       ),
     );

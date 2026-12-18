@@ -96,14 +96,9 @@ class _DuaCategoryScreenState extends ConsumerState<DuaCategoryScreen> {
     setState(() => _speakingId = dua.id);
     final lang = ref.read(languageProvider);
     await _tts.setLanguage(_ttsLocaleFor(lang));
-    final note = DuaTranslations.note(dua, lang);
-    final parts = [
-      dua.transliteration,
-      DuaTranslations.meaning(dua, lang),
-      S.t(lang, 'sourceLabel', {'source': DuaTranslations.source(dua, lang)}),
-      if (note != null) note,
-    ];
-    await _tts.speak(parts.join('. '));
+    // Only the translation is read aloud — not the transliteration, source
+    // citation, or note, which would make the audio needlessly long.
+    await _tts.speak(DuaTranslations.meaning(dua, lang));
   }
 
   @override

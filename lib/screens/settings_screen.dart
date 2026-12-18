@@ -455,8 +455,9 @@ class _SettingsSwitchTile extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       leading: _IconBadge(icon: icon, color: color),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
+      // Switch only: the row itself has no onTap, so only tapping the
+      // AppSwitch toggles the setting.
       trailing: AppSwitch(value: value, onChanged: onChanged),
-      onTap: () => onChanged(!value),
     );
   }
 }

@@ -14,23 +14,21 @@ class AppTheme {
 
   /// Nav bar: bold gold background with charcoal-navy icons/labels, used in
   /// both themes so it reads as a clear, branded anchor at the bottom of
-  /// every screen.
+  /// every screen. Kept compact (lower height, smaller icons handled in
+  /// MainShell) and the selected tab gets a solid navy pill behind a white
+  /// icon, rather than a faint tint — same look in light and dark mode
+  /// since the bar itself stays gold in both.
   static NavigationBarThemeData get _navBarTheme => NavigationBarThemeData(
+        height: 60,
         backgroundColor: gold,
-        indicatorColor: charcoalNavy.withAlpha(32),
+        indicatorColor: navy,
+        indicatorShape: const StadiumBorder(),
         surfaceTintColor: Colors.transparent,
-        iconTheme: MaterialStateProperty.resolveWith((states) {
-          final selected = states.contains(MaterialState.selected);
-          return IconThemeData(
-            color: charcoalNavy,
-            opacity: selected ? 1 : 0.62,
-          );
-        }),
         labelTextStyle: MaterialStateProperty.resolveWith((states) {
           final selected = states.contains(MaterialState.selected);
           return TextStyle(
             color: charcoalNavy.withAlpha(selected ? 255 : 158),
-            fontSize: 12,
+            fontSize: 11,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
           );
         }),

@@ -75,6 +75,54 @@ class BadgesScreen extends ConsumerWidget {
   }
 }
 
+/// A shield/medal silhouette — flat rounded top, straight sides, then two
+/// diagonals converging to a point at the bottom — used so earned
+/// achievements read as an actual "badge" rather than a plain rounded card.
+class _ShieldClipper extends CustomClipper<Path> {
+  const _ShieldClipper();
+
+  @override
+  Path getClip(Size size) {
+    final w = size.width;
+    final h = size.height;
+    const r = 14.0;
+    final shoulderY = h * 0.66;
+    return Path()
+      ..moveTo(r, 0)
+      ..lineTo(w - r, 0)
+      ..quadraticBezierTo(w, 0, w, r)
+      ..lineTo(w, shoulderY)
+      ..lineTo(w / 2, h)
+      ..lineTo(0, shoulderY)
+      ..lineTo(0, r)
+      ..quadraticBezierTo(0, 0, r, 0)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+}
+
+/// Strokes the same shield outline as [_ShieldClipper] in gold, for earned
+/// badges — the clipper alone only shapes the fill, it can't also draw a
+/// border, so this paints one on top.
+class _ShieldBorderPainter extends CustomPainter {
+  const _ShieldBorderPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = const _ShieldClipper().getClip(size);
+    final paint = Paint()
+      ..color = AppTheme.gold
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6;
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
 class _BadgeTile extends StatelessWidget {
   final AppBadge badge;
   final bool earned;
@@ -85,63 +133,78 @@ class _BadgeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(14);
     return Opacity(
       opacity: earned ? 1.0 : 0.45,
-      child: Card(
-        color: earned ? AppTheme.navy : null,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: earned
-              ? const BorderSide(color: AppTheme.gold, width: 1.4)
-              : BorderSide.none,
-        ),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: radius,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-            child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Image.asset(
-                badge.iconAsset,
-                width: earned ? 44 : 34,
-                height: earned ? 44 : 34,
-                // Locked badges used a hardcoded charcoalNavy tint, which
-                // is also this app's dark-theme background color — so on
-                // dark mode the icon vanished into the card. A theme-aware
-                // muted color stays visible (and dim) in both themes.
-                color: earned ? AppTheme.gold : Theme.of(context).colorScheme.onSurfaceVariant,
-                colorBlendMode: BlendMode.srcIn,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                BadgeTranslations.title(badge, lang),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      fontWeight: earned ? FontWeight.w800 : FontWeight.w500,
-                      color: earned ? Colors.white : null,
+      child: Material(
+        color: Colors.transparent,
+        child: Stack(
+          // Without this, the non-positioned ClipPath child gets loose
+          // constraints and shrink-wraps to its content instead of filling
+          // the grid cell, so the shield would be the wrong size.
+          fit: StackFit.expand,
+          children: [
+            ClipPath(
+              clipper: const _ShieldClipper(),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: earned ? AppTheme.navy : Theme.of(context).colorScheme.surfaceContainerHighest,
+                ),
+                child: InkWell(
+                  onTap: onTap,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(6, 10, 6, 20),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Image.asset(
+                          badge.iconAsset,
+                          width: earned ? 40 : 32,
+                          height: earned ? 40 : 32,
+                          // Locked badges used a hardcoded charcoalNavy tint,
+                          // which is also this app's dark-theme background
+                          // color — so on dark mode the icon vanished into
+                          // the card. A theme-aware muted color stays
+                          // visible (and dim) in both themes.
+                          color:
+                              earned ? AppTheme.gold : Theme.of(context).colorScheme.onSurfaceVariant,
+                          colorBlendMode: BlendMode.srcIn,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          BadgeTranslations.title(badge, lang),
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                                fontWeight: earned ? FontWeight.w800 : FontWeight.w500,
+                                color: earned ? Colors.white : null,
+                              ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          BadgeTranslations.description(badge, lang),
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                fontSize: 9,
+                                color: earned ? Colors.white.withAlpha(210) : null,
+                              ),
+                        ),
+                      ],
                     ),
+                  ),
+                ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                BadgeTranslations.description(badge, lang),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      fontSize: 9,
-                      color: earned ? Colors.white.withAlpha(210) : null,
-                    ),
-              ),
-            ],
             ),
-          ),
+            if (earned)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(painter: const _ShieldBorderPainter()),
+                ),
+              ),
+          ],
         ),
       ),
     );

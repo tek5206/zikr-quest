@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 
 import '../data/dhikr_topics.dart';
 import '../l10n/app_language.dart';
@@ -10,15 +9,15 @@ import '../models/dhikr_topic.dart';
 import '../models/divine_name.dart';
 import '../state/locale_provider.dart';
 import '../theme/app_theme.dart';
+import '../widgets/pressable_scale.dart';
 import '../widgets/topic_filter_bar.dart';
 import 'counter_screen.dart';
 
 /// Shows the 99 Names of Allah (Al-Asma al-Husna) with their Arabic script,
-/// transliteration, meaning, and their classical Abjad (ebced) value. The
-/// speaker icon next to a name reads its meaning and short explanation
-/// aloud; tapping the rest of the card opens the counter so the user can
-/// recite that name as many times as its Abjad value — the counter screen
-/// shows the fuller explanation below the meaning.
+/// transliteration, meaning, and their classical Abjad (ebced) value.
+/// Tapping a card opens the counter so the user can recite that name as
+/// many times as its Abjad value — the counter screen shows the fuller
+/// explanation below the meaning.
 class NamesScreen extends ConsumerStatefulWidget {
   const NamesScreen({super.key});
 
@@ -31,69 +30,10 @@ class _NamesScreenState extends ConsumerState<NamesScreen> {
   String _query = '';
   DhikrTopic? _selectedTopic;
 
-  late final FlutterTts _tts;
-  int? _speakingNumber;
-
-  @override
-  void initState() {
-    super.initState();
-    _tts = FlutterTts();
-    _tts.setLanguage('en-US');
-    _tts.setSpeechRate(0.46);
-    _tts.setCompletionHandler(() {
-      if (mounted) setState(() => _speakingNumber = null);
-    });
-  }
-
   @override
   void dispose() {
     _searchCtrl.dispose();
-    _tts.stop();
     super.dispose();
-  }
-
-  /// The locale code the on-device TTS engine should speak in for each
-  /// app language (best-effort — falls back to the device's own default
-  /// if that locale/voice isn't installed).
-  static String _ttsLocaleFor(AppLanguage lang) {
-    switch (lang) {
-      case AppLanguage.tr:
-        return 'tr-TR';
-      case AppLanguage.ar:
-        return 'ar-SA';
-      case AppLanguage.es:
-        return 'es-ES';
-      case AppLanguage.bn:
-        return 'bn-BD';
-      case AppLanguage.hi:
-        return 'hi-IN';
-      case AppLanguage.en:
-        return 'en-US';
-    }
-  }
-
-  Future<void> _speak(DivineName name) async {
-    final lang = ref.read(languageProvider);
-    if (_speakingNumber == name.number) {
-      await _tts.stop();
-      setState(() => _speakingNumber = null);
-      return;
-    }
-    await _tts.stop();
-    setState(() => _speakingNumber = name.number);
-    await _tts.setLanguage(_ttsLocaleFor(lang));
-    final translit = ContentTranslations.nameTransliteration(name, lang);
-    final meaning = ContentTranslations.nameMeaning(name, lang);
-    final description = ContentTranslations.nameDescription(name, lang);
-    final intention =
-        S.t(lang, 'intentionLabel', {'text': ContentTranslations.nameIntention(name, lang)});
-    final spoken = [
-      if (translit.isNotEmpty) translit,
-      meaning,
-      description,
-      intention,
-    ].join('. ');
-    await _tts.speak(spoken);
   }
 
   List<DivineName> get _filtered {
@@ -192,8 +132,6 @@ class _NamesScreenState extends ConsumerState<NamesScreen> {
                       final name = results[index];
                       return _NameCard(
                         name: name,
-                        isSpeaking: _speakingNumber == name.number,
-                        onSpeak: () => _speak(name),
                         lang: lang,
                       );
                     },
@@ -207,14 +145,10 @@ class _NamesScreenState extends ConsumerState<NamesScreen> {
 
 class _NameCard extends StatelessWidget {
   final DivineName name;
-  final bool isSpeaking;
-  final VoidCallback onSpeak;
   final AppLanguage lang;
 
   const _NameCard({
     required this.name,
-    required this.isSpeaking,
-    required this.onSpeak,
     required this.lang,
   });
 
@@ -224,26 +158,24 @@ class _NameCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final nameColor = isDark ? Colors.white : AppTheme.charcoalNavy;
     final arabicColor = isDark ? AppTheme.gold : AppTheme.navy;
-    return Container(
-      decoration: BoxDecoration(
-        color: scheme.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: isDark ? Colors.white24 : AppTheme.navy.withAlpha(18)),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.charcoalNavy.withAlpha(14),
-            blurRadius: 14,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => CounterScreen(dhikr: name.toDhikr())),
-          );
-        },
+    final radius = BorderRadius.circular(18);
+    return PressableScale(
+      borderRadius: radius,
+      // The animated press shadow below replaces this card's own static
+      // one, so there's a single consistent "lift" effect instead of two
+      // shadows stacking.
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => CounterScreen(dhikr: name.toDhikr())),
+        );
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          color: scheme.surface,
+          borderRadius: radius,
+          border: Border.all(color: isDark ? Colors.white24 : AppTheme.navy.withAlpha(18)),
+        ),
+        clipBehavior: Clip.antiAlias,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 14, 10, 12),
           child: Row(
@@ -337,22 +269,6 @@ class _NameCard extends StatelessWidget {
                       ),
                     ),
                   ],
-                ),
-              ),
-              Material(
-                color: isSpeaking ? AppTheme.gold.withAlpha(50) : Colors.transparent,
-                shape: const CircleBorder(),
-                child: IconButton(
-                  tooltip: S.t(lang, 'readMeaningAloud'),
-                  visualDensity: VisualDensity.compact,
-                  icon: Icon(
-                    isSpeaking ? Icons.volume_up : Icons.volume_up_outlined,
-                    size: 20,
-                    color: isSpeaking
-                        ? (isDark ? AppTheme.gold : AppTheme.navy)
-                        : scheme.onSurfaceVariant,
-                  ),
-                  onPressed: onSpeak,
                 ),
               ),
             ],
