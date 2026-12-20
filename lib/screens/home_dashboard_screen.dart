@@ -283,34 +283,50 @@ class _AyahCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          for (var i = 0; i < ayahVerses.length; i++) ...[
-            if (i > 0) ...[
-              const SizedBox(height: 8),
-              Divider(height: 1, color: AppTheme.navy.withAlpha(30)),
-              const SizedBox(height: 8),
-            ],
-            Text(
-              '"${ayahVerses[i].localizedText(lang)}"',
-              textDirection: lang.code == 'ar' ? TextDirection.rtl : TextDirection.ltr,
-              textAlign: lang.code == 'ar' ? TextAlign.right : TextAlign.left,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    fontStyle: FontStyle.italic,
-                    color: AppTheme.charcoalNavy,
-                    height: 1.35,
-                  ),
-            ),
-            const SizedBox(height: 3),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Text(
-                '— ${ayahVerses[i].localizedCitation(lang)}',
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppTheme.ochre,
-                      fontWeight: FontWeight.w700,
+          // The verse list has grown well beyond what fits on screen at
+          // once, so it scrolls within its own fixed-height area instead of
+          // stretching the whole dashboard — the heading above stays put
+          // while the user scrolls through the verses.
+          SizedBox(
+            height: 230,
+            child: Scrollbar(
+              child: ListView.separated(
+                padding: EdgeInsets.zero,
+                itemCount: ayahVerses.length,
+                separatorBuilder: (_, __) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Divider(height: 1, color: AppTheme.navy.withAlpha(30)),
+                ),
+                itemBuilder: (context, i) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '"${ayahVerses[i].localizedText(lang)}"',
+                      textDirection: lang.code == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+                      textAlign: lang.code == 'ar' ? TextAlign.right : TextAlign.left,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            fontStyle: FontStyle.italic,
+                            color: AppTheme.charcoalNavy,
+                            height: 1.35,
+                          ),
                     ),
+                    const SizedBox(height: 3),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        '— ${ayahVerses[i].localizedCitation(lang)}',
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: AppTheme.ochre,
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ],
+          ),
         ],
       ),
     );

@@ -170,7 +170,12 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
                         Text(
                           '${day.day}',
                           style: TextStyle(
-                            color: isSelected ? Colors.white : AppTheme.charcoalNavy,
+                            // Unselected cells sit on the Card's own
+                            // theme-adaptive background, so the fixed dark
+                            // navy was unreadable in dark mode.
+                            color: isSelected
+                                ? Colors.white
+                                : (isDark ? Colors.white : AppTheme.charcoalNavy),
                             fontWeight: isSelected || isToday ? FontWeight.w700 : FontWeight.w500,
                           ),
                         ),

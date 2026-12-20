@@ -173,9 +173,16 @@ class SettingsScreen extends ConsumerWidget {
         : (profile?.email ?? S.t(lang, 'guest'));
     final initial = displayName.isNotEmpty ? displayName.substring(0, 1).toUpperCase() : '?';
     final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    // The hamburger-menu panel (embedded: true) gets a distinct sage-green
+    // background in dark mode specifically, per design request — the
+    // full-page Settings route (embedded: false) keeps the regular
+    // theme-driven surface in both brightnesses.
+    final bodyBackground =
+        embedded && isDark ? AppTheme.sage : scheme.surfaceContainerLowest;
 
     return Scaffold(
-      backgroundColor: scheme.surfaceContainerLowest,
+      backgroundColor: bodyBackground,
       appBar: embedded ? null : AppBar(title: Text(S.t(lang, 'settings'))),
       body: Column(
         children: [
@@ -186,7 +193,12 @@ class SettingsScreen extends ConsumerWidget {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppTheme.charcoalNavy.withAlpha(64),
+                  // On the sage-green dark-mode panel background the old
+                  // dark charcoal handle nearly disappeared; use a light
+                  // handle there instead.
+                  color: embedded && isDark
+                      ? Colors.white.withAlpha(140)
+                      : AppTheme.charcoalNavy.withAlpha(64),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
