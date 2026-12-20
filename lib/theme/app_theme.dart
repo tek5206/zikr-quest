@@ -30,15 +30,22 @@ class AppTheme {
   /// full-saturation color fighting with body text.
   static const goldTint = Color(0xFFFBF3DC);
 
-  /// Nav bar: bold gold background with charcoal-navy icons/labels, used in
-  /// both themes so it reads as a clear, branded anchor at the bottom of
-  /// every screen. Kept compact (lower height, smaller icons handled in
-  /// MainShell) and the selected tab gets a solid navy pill behind a white
-  /// icon, rather than a faint tint — same look in light and dark mode
-  /// since the bar itself stays gold in both.
+  /// Extra bottom padding tab screens reserve so their last list item isn't
+  /// hidden under the floating glass nav bar (see MainShell), which floats
+  /// over the content rather than reserving its own layout space.
+  static const navBarClearance = 96.0;
+
+  /// Nav bar: charcoal-navy icons/labels over whatever background is behind
+  /// them, used in both themes so it reads as a clear, branded anchor at the
+  /// bottom of every screen. The bar itself is transparent here — MainShell
+  /// wraps it in a frosted-glass pane (blur + semi-transparent gold) that
+  /// supplies the actual background, so content can show through it. Kept
+  /// compact (lower height, smaller icons handled in MainShell) and the
+  /// selected tab gets a solid navy pill behind a white icon, rather than a
+  /// faint tint — same look in light and dark mode.
   static NavigationBarThemeData get _navBarTheme => NavigationBarThemeData(
         height: 60,
-        backgroundColor: gold,
+        backgroundColor: Colors.transparent,
         indicatorColor: navy,
         indicatorShape: const StadiumBorder(),
         surfaceTintColor: Colors.transparent,

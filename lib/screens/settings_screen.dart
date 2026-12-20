@@ -116,7 +116,7 @@ class SettingsScreen extends ConsumerWidget {
       backgroundColor: scheme.surfaceContainerLowest,
       appBar: AppBar(title: Text(S.t(lang, 'settings'))),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, AppTheme.navBarClearance),
         children: [
           _SettingsCard(
             children: [

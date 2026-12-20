@@ -110,6 +110,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
   late final FlutterTts _arabicTts;
   bool _speakingArabic = false;
   bool _infoExpanded = false;
+  bool _arabicExpanded = false;
 
   /// Non-null while "auto-count" is running — ticks on its own, tapping the
   /// ring for the user, until the target is reached or the user stops it.
@@ -775,39 +776,83 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                             ],
                           ),
                           const SizedBox(height: 8),
-                          Center(
+                          // Arabic script + its meaning are already visible on
+                          // the Home list before you ever get here, so they're
+                          // tucked behind a dropdown instead of always taking
+                          // up space on the counter screen — open it only if
+                          // you actually want to see them again.
+                          InkWell(
+                            onTap: () => setState(() => _arabicExpanded = !_arabicExpanded),
                             child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Flexible(
-                                  child: Text(
-                                    dhikr.arabic,
-                                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                          color: AppTheme.charcoalNavy,
-                                        ),
-                                    textDirection: TextDirection.rtl,
-                                    textAlign: TextAlign.center,
+                                Text(
+                                  S.t(lang, 'arabicAndMeaning'),
+                                  style: const TextStyle(
+                                    color: _linkOnWhite,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                const SizedBox(width: 4),
-                                IconButton(
-                                  tooltip: S.t(lang, 'listenInArabic'),
-                                  onPressed: () => _speakArabic(dhikr.arabic),
-                                  icon: Icon(
-                                    _speakingArabic ? Icons.volume_up : Icons.volume_up_outlined,
-                                    color: AppTheme.navy,
-                                  ),
+                                Icon(
+                                  _arabicExpanded
+                                      ? Icons.keyboard_arrow_up
+                                      : Icons.keyboard_arrow_down,
+                                  color: _linkOnWhite,
                                 ),
                               ],
                             ),
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            ContentTranslations.dhikrMeaning(dhikr, lang),
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: AppTheme.charcoalNavy.withAlpha(220),
-                                ),
+                          AnimatedCrossFade(
+                            duration: const Duration(milliseconds: 180),
+                            crossFadeState: _arabicExpanded
+                                ? CrossFadeState.showFirst
+                                : CrossFadeState.showSecond,
+                            firstChild: Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Column(
+                                children: [
+                                  Center(
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            dhikr.arabic,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .headlineSmall
+                                                ?.copyWith(color: AppTheme.charcoalNavy),
+                                            textDirection: TextDirection.rtl,
+                                            textAlign: TextAlign.center,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 4),
+                                        IconButton(
+                                          tooltip: S.t(lang, 'listenInArabic'),
+                                          onPressed: () => _speakArabic(dhikr.arabic),
+                                          icon: Icon(
+                                            _speakingArabic
+                                                ? Icons.volume_up
+                                                : Icons.volume_up_outlined,
+                                            color: AppTheme.navy,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    ContentTranslations.dhikrMeaning(dhikr, lang),
+                                    textAlign: TextAlign.center,
+                                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                          color: AppTheme.charcoalNavy.withAlpha(220),
+                                        ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            secondChild: const SizedBox(width: double.infinity),
                           ),
                           if (hasInfo) ...[
                             const SizedBox(height: 8),

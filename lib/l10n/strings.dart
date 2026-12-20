@@ -205,6 +205,14 @@ class S {
       'bn': 'এটি কেন পড়া হয়?',
       'hi': 'यह किसलिए पढ़ा जाता है?',
     },
+    'arabicAndMeaning': {
+      'en': 'Arabic & meaning',
+      'tr': 'Arapçası ve anlamı',
+      'ar': 'العربية والمعنى',
+      'es': 'Árabe y significado',
+      'bn': 'আরবি ও অর্থ',
+      'hi': 'अरबी और अर्थ',
+    },
     'targetLabel': {
       'en': 'Target {n}',
       'tr': 'Hedef {n}',

@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -45,36 +47,71 @@ class _MainShellState extends ConsumerState<MainShell> {
     );
   }
 
+  /// A frosted-glass wrapper around the stock [NavigationBar]: the bar's own
+  /// theme background is made transparent (see AppTheme._navBarTheme) and
+  /// this supplies the actual look — a blurred, semi-transparent gold pane
+  /// floating over the tab content, which scrolls underneath it (Scaffold
+  /// below has `extendBody: true`, and each tab reserves bottom padding via
+  /// AppTheme.navBarClearance so its last item never sits under the glass).
+  Widget _glassNavBar(Widget navBar) {
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppTheme.gold.withAlpha(214),
+            border: const Border(
+              top: BorderSide(color: Colors.white54, width: 0.6),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: AppTheme.charcoalNavy.withAlpha(46),
+                blurRadius: 20,
+                offset: const Offset(0, -4),
+              ),
+            ],
+          ),
+          child: SafeArea(top: false, child: navBar),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final lang = ref.watch(languageProvider);
     return Scaffold(
+      extendBody: true,
       body: IndexedStack(index: _index, children: _tabs),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: [
-          NavigationDestination(
-            icon: _navIcon('assets/icons/tasbih.png', selected: false),
-            selectedIcon: _navIcon('assets/icons/tasbih.png', selected: true),
-            label: S.t(lang, 'dhikrsTab'),
-          ),
-          NavigationDestination(
-            icon: _navIcon('assets/icons/allah.png', selected: false),
-            selectedIcon: _navIcon('assets/icons/allah.png', selected: true),
-            label: S.t(lang, 'namesTab'),
-          ),
-          NavigationDestination(
-            icon: _navIcon('assets/icons/dua_hands.png', selected: false),
-            selectedIcon: _navIcon('assets/icons/dua_hands.png', selected: true),
-            label: S.t(lang, 'duasTab'),
-          ),
-          NavigationDestination(
-            icon: _navIcon('assets/icons/settings.png', selected: false),
-            selectedIcon: _navIcon('assets/icons/settings.png', selected: true),
-            label: S.t(lang, 'settingsTab'),
-          ),
-        ],
+      bottomNavigationBar: _glassNavBar(
+        NavigationBar(
+          backgroundColor: Colors.transparent,
+          selectedIndex: _index,
+          onDestinationSelected: (i) => setState(() => _index = i),
+          destinations: [
+            NavigationDestination(
+              icon: _navIcon('assets/icons/tasbih.png', selected: false),
+              selectedIcon: _navIcon('assets/icons/tasbih.png', selected: true),
+              label: S.t(lang, 'dhikrsTab'),
+            ),
+            NavigationDestination(
+              icon: _navIcon('assets/icons/allah.png', selected: false),
+              selectedIcon: _navIcon('assets/icons/allah.png', selected: true),
+              label: S.t(lang, 'namesTab'),
+            ),
+            NavigationDestination(
+              icon: _navIcon('assets/icons/dua_hands.png', selected: false),
+              selectedIcon: _navIcon('assets/icons/dua_hands.png', selected: true),
+              label: S.t(lang, 'duasTab'),
+            ),
+            NavigationDestination(
+              icon: _navIcon('assets/icons/settings.png', selected: false),
+              selectedIcon: _navIcon('assets/icons/settings.png', selected: true),
+              label: S.t(lang, 'settingsTab'),
+            ),
+          ],
+        ),
       ),
     );
   }

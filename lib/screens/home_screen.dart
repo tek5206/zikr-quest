@@ -124,7 +124,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: results.isEmpty
                 ? Center(child: Text(S.t(lang, 'noMatchingName')))
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, AppTheme.navBarClearance),
                     itemCount: results.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {

@@ -83,7 +83,7 @@ class DuasScreen extends ConsumerWidget {
         title: Text(S.t(lang, 'duasTitle')),
       ),
       body: ListView.separated(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, AppTheme.navBarClearance),
         itemCount: cards.length,
         separatorBuilder: (_, __) => const SizedBox(height: 10),
         itemBuilder: (context, index) => cards[index],
