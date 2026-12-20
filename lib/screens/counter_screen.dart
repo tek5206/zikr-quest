@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 
 import '../l10n/app_language.dart';
 import '../l10n/badge_translations.dart';
@@ -108,10 +107,7 @@ class CounterScreen extends ConsumerStatefulWidget {
 class _CounterScreenState extends ConsumerState<CounterScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _bumpController;
-  late final FlutterTts _arabicTts;
-  bool _speakingArabic = false;
   bool _infoExpanded = false;
-  bool _arabicExpanded = false;
 
   /// Non-null while "auto-count" is running — ticks on its own, tapping the
   /// ring for the user, until the target is reached or the user stops it.
@@ -143,19 +139,12 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
       upperBound: 1.0,
       value: 1.0,
     );
-    _arabicTts = FlutterTts();
-    _arabicTts.setLanguage('ar-SA');
-    _arabicTts.setSpeechRate(0.38);
-    _arabicTts.setCompletionHandler(() {
-      if (mounted) setState(() => _speakingArabic = false);
-    });
   }
 
   @override
   void dispose() {
     _autoTimer?.cancel();
     _bumpController.dispose();
-    _arabicTts.stop();
     super.dispose();
   }
 
@@ -207,17 +196,6 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
         });
       }
     });
-  }
-
-  Future<void> _speakArabic(String arabic) async {
-    if (_speakingArabic) {
-      await _arabicTts.stop();
-      setState(() => _speakingArabic = false);
-      return;
-    }
-    await _arabicTts.stop();
-    setState(() => _speakingArabic = true);
-    await _arabicTts.speak(arabic);
   }
 
   Future<void> _onTap(CounterNotifier notifier, CounterState state) async {
@@ -753,8 +731,9 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
             child: Column(
               children: [
                 const SizedBox(height: 8),
-                // ---- Info card: name, favorite, change-dhikr, Arabic,
-                // meaning, and a collapsible "what is it recited for?" ----
+                // ---- Info card: name (+ inline change-dhikr icon),
+                // favorite, meaning, and a collapsible "what is it recited
+                // for?" — no Arabic script or TTS on this screen anymore. ----
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Card(
@@ -770,25 +749,34 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(
-                                child: Column(
+                                child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      _displayLabelFor(dhikr, lang),
-                                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                            color: AppTheme.charcoalNavy,
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    GestureDetector(
-                                      onTap: () => _showChangeDhikrSheet(context, lang, dhikr),
+                                    Expanded(
                                       child: Text(
-                                        S.t(lang, 'changeDhikr'),
-                                        style: const TextStyle(
-                                          color: _linkOnWhite,
-                                          fontWeight: FontWeight.w600,
-                                        ),
+                                        _displayLabelFor(dhikr, lang),
+                                        style:
+                                            Theme.of(context).textTheme.titleMedium?.copyWith(
+                                                  color: AppTheme.charcoalNavy,
+                                                  fontWeight: FontWeight.w800,
+                                                ),
+                                      ),
+                                    ),
+                                    // Replaces the old "Zikri değiştir" text
+                                    // link — a small icon right next to the
+                                    // name does the same thing with less
+                                    // visual weight.
+                                    IconButton(
+                                      tooltip: S.t(lang, 'changeDhikr'),
+                                      visualDensity: VisualDensity.compact,
+                                      padding: EdgeInsets.zero,
+                                      constraints: const BoxConstraints(),
+                                      onPressed: () =>
+                                          _showChangeDhikrSheet(context, lang, dhikr),
+                                      icon: const Icon(
+                                        Icons.swap_horiz,
+                                        size: 20,
+                                        color: _linkOnWhite,
                                       ),
                                     ),
                                   ],
@@ -808,84 +796,16 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                               ),
                             ],
                           ),
-                          const SizedBox(height: 8),
-                          // Arabic script + its meaning are already visible on
-                          // the Home list before you ever get here, so they're
-                          // tucked behind a dropdown instead of always taking
-                          // up space on the counter screen — open it only if
-                          // you actually want to see them again.
-                          InkWell(
-                            onTap: () => setState(() => _arabicExpanded = !_arabicExpanded),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  S.t(lang, 'arabicAndMeaning'),
-                                  style: const TextStyle(
-                                    color: _linkOnWhite,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                          const SizedBox(height: 4),
+                          // Meaning is always visible now (no Arabic script,
+                          // no dropdown, no TTS — just the plain meaning
+                          // right under the name); the only collapsible
+                          // section left is "what's it for" below.
+                          Text(
+                            ContentTranslations.dhikrMeaning(dhikr, lang),
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  color: AppTheme.charcoalNavy.withAlpha(220),
                                 ),
-                                Icon(
-                                  _arabicExpanded
-                                      ? Icons.keyboard_arrow_up
-                                      : Icons.keyboard_arrow_down,
-                                  color: _linkOnWhite,
-                                ),
-                              ],
-                            ),
-                          ),
-                          AnimatedCrossFade(
-                            duration: const Duration(milliseconds: 180),
-                            crossFadeState: _arabicExpanded
-                                ? CrossFadeState.showFirst
-                                : CrossFadeState.showSecond,
-                            firstChild: Padding(
-                              padding: const EdgeInsets.only(top: 8),
-                              child: Column(
-                                children: [
-                                  Center(
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Flexible(
-                                          child: Text(
-                                            dhikr.arabic,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .headlineSmall
-                                                ?.copyWith(color: AppTheme.charcoalNavy),
-                                            textDirection: TextDirection.rtl,
-                                            textAlign: TextAlign.center,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 4),
-                                        IconButton(
-                                          tooltip: S.t(lang, 'listenInArabic'),
-                                          onPressed: () => _speakArabic(dhikr.arabic),
-                                          icon: Icon(
-                                            _speakingArabic
-                                                ? Icons.volume_up
-                                                : Icons.volume_up_outlined,
-                                            color: AppTheme.navy,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    ContentTranslations.dhikrMeaning(dhikr, lang),
-                                    textAlign: TextAlign.center,
-                                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                          color: AppTheme.charcoalNavy.withAlpha(220),
-                                        ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            secondChild: const SizedBox(width: double.infinity),
                           ),
                           if (hasInfo) ...[
                             const SizedBox(height: 8),

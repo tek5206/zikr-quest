@@ -7,16 +7,17 @@ import '../l10n/strings.dart';
 import '../state/locale_provider.dart';
 import '../theme/app_theme.dart';
 import 'duas_screen.dart';
+import 'home_dashboard_screen.dart';
 import 'home_screen.dart';
 import 'nafile_screen.dart';
 import 'names_screen.dart';
 
-/// The app's root screen once signed in: a bottom navigation bar switching
-/// between the dhikr list (Home), the 99 Names of Allah, Duas, and the
-/// Nafile (voluntary) prayers guide. Settings (account, preferences,
-/// activity, about) no longer has its own tab — it's reached from the
-/// hamburger menu at the top of each of these four screens instead, which
-/// freed up the fourth nav slot for Nafile.
+/// The app's root screen once signed in: a raised center button for the
+/// Home dashboard, and a bottom navigation bar switching between the dhikr
+/// list (Zikirler), the 99 Names of Allah, Duas, and the Nafile (voluntary)
+/// prayers guide. Settings (account, preferences, activity, about) no
+/// longer has its own tab — it's reached from the hamburger menu at the
+/// top of each of these screens instead.
 class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key});
 
@@ -28,6 +29,7 @@ class _MainShellState extends ConsumerState<MainShell> {
   int _index = 0;
 
   static const _tabs = [
+    HomeDashboardScreen(),
     HomeScreen(),
     NamesScreen(),
     DuasScreen(),
@@ -121,10 +123,9 @@ class _MainShellState extends ConsumerState<MainShell> {
   /// The raised, protruding Home button at dead center of the nav bar,
   /// straddling its top edge (via FloatingActionButtonLocation.centerDocked
   /// below) rather than sitting flush with the other destinations. Jumps to
-  /// the same dhikr list as the flat "Zikirler" tab (index 0) — it's a big,
-  /// prominent shortcut to it, not a separate screen — using a plain house
-  /// glyph rather than the tasbih icon, which now lives on that flat tab
-  /// where it always has.
+  /// the Home dashboard (index 0) — today's stats, the most-pulled dhikrs,
+  /// a kaza reminder, and the dhikr verses — which is a separate screen
+  /// from the plain dhikr-picking list, now its own "Zikirler" tab.
   Widget _homeButton() {
     final selected = _index == 0;
     return SizedBox(
@@ -172,10 +173,11 @@ class _MainShellState extends ConsumerState<MainShell> {
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       // Left and right zones are both Expanded with flex: 1 — equal width —
       // so the fixed-width center gap they sandwich (reserved for the raised
-      // Home button) lands exactly in the middle of the bar. Zikirler sits
-      // leftmost, its old position from before Home became a raised FAB —
-      // the two now point at the same screen (index 0), the FAB is just a
-      // bigger, more prominent way to reach it.
+      // Home button) lands exactly in the middle of the bar. Home itself
+      // (index 0, the dashboard) is reachable only through the raised
+      // button — Zikirler is its own separate tab/screen (index 1), the
+      // plain dhikr-picking list, same as it always was before Home grew a
+      // dashboard of its own.
       bottomNavigationBar: _glassNavBar(
         SizedBox(
           height: 68,
@@ -185,8 +187,8 @@ class _MainShellState extends ConsumerState<MainShell> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    _sideItem('assets/icons/tasbih.png', S.t(lang, 'dhikrsTab'), 0),
-                    _sideItem('assets/icons/allah.png', S.t(lang, 'namesTab'), 1),
+                    _sideItem('assets/icons/tasbih.png', S.t(lang, 'dhikrsTab'), 1),
+                    _sideItem('assets/icons/allah.png', S.t(lang, 'namesTab'), 2),
                   ],
                 ),
               ),
@@ -195,8 +197,8 @@ class _MainShellState extends ConsumerState<MainShell> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    _sideItem('assets/icons/dua_hands.png', S.t(lang, 'duasTab'), 2),
-                    _sideItem('assets/icons/nafile.png', S.t(lang, 'nafileTab'), 3),
+                    _sideItem('assets/icons/dua_hands.png', S.t(lang, 'duasTab'), 3),
+                    _sideItem('assets/icons/nafile.png', S.t(lang, 'nafileTab'), 4),
                   ],
                 ),
               ),
