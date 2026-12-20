@@ -27,8 +27,8 @@ class PdfReportService {
 
   // Brand colors, matched to AppTheme.navy / AppTheme.gold exactly so the
   // report reads as part of the same product, not a generic export.
-  static const _navy = PdfColor.fromInt(0xFF083C5D);
-  static const _gold = PdfColor.fromInt(0xFFFFBB39);
+  static const _navy = PdfColor.fromInt(0xFF0C3B2E);
+  static const _gold = PdfColor.fromInt(0xFFFFBA00);
   static const _lightGrey = PdfColor.fromInt(0xFFF2F2F2);
   static const _midGrey = PdfColor.fromInt(0xFF8A8A8A);
 

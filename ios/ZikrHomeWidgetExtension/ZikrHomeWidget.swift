@@ -14,8 +14,10 @@ import WidgetKit
 import SwiftUI
 
 // AppTheme.navy / AppTheme.gold (lib/theme/app_theme.dart) ile aynı renkler.
-private let zikrNavy = Color(red: 8 / 255, green: 60 / 255, blue: 93 / 255)
-private let zikrGold = Color(red: 1.0, green: 187 / 255, blue: 57 / 255)
+// Brand colors — matched to AppTheme.navy (now a deep forest green, not
+// actually navy) / AppTheme.gold in lib/theme/app_theme.dart.
+private let zikrNavy = Color(red: 12 / 255, green: 59 / 255, blue: 46 / 255)
+private let zikrGold = Color(red: 1.0, green: 186 / 255, blue: 0 / 255)
 
 struct ZikrWidgetEntry: TimelineEntry {
     let date: Date

@@ -272,7 +272,11 @@ class _DhikrCard extends StatelessWidget {
                         child: LinearProgressIndicator(
                           value: (today / goalTarget!).clamp(0, 1).toDouble(),
                           minHeight: 5,
-                          color: today >= goalTarget! ? Colors.green : null,
+                          // In-progress uses the theme's default (gold);
+                          // reached switches to the brand's sage green
+                          // rather than a generic Material green, so it
+                          // still reads as "this app", not an accident.
+                          color: today >= goalTarget! ? AppTheme.sage : null,
                         ),
                       ),
                     ),

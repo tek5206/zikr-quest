@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ana ekran widget'ının renkleri — uygulamanın navy/gold temasıyla
-     eşleşsin diye lib/theme/app_theme.dart'taki AppTheme.navy / AppTheme.gold
-     ile aynı hex değerleri kullanıyor. -->
+<!-- Ana ekran widget'ının renkleri — uygulamanın yeşil/altın temasıyla
+     eşleşsin diye lib/theme/app_theme.dart'taki AppTheme.navy (artık koyu
+     yeşil) / AppTheme.gold ile aynı hex değerleri kullanıyor. -->
 <resources>
-    <color name="zikr_widget_background">#FF083C5D</color>
-    <color name="zikr_widget_gold">#FFFFBB39</color>
-    <color name="zikr_widget_gold_dim">#CCFFBB39</color>
+    <color name="zikr_widget_background">#FF0C3B2E</color>
+    <color name="zikr_widget_gold">#FFFFBA00</color>
+    <color name="zikr_widget_gold_dim">#CCFFBA00</color>
 </resources>

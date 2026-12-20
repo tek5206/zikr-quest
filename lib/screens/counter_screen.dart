@@ -36,7 +36,7 @@ List<Color> _backgroundGradientFor(String dhikrId) {
 
 /// A warm amber used for small tappable text links sitting on the white
 /// info card (plain [AppTheme.gold] reads too pale against white).
-const Color _linkOnWhite = Color(0xFFAD7A14);
+const Color _linkOnWhite = AppTheme.ochre;
 
 /// Irregular 99-Names transliterations whose vocative ("Ya ...") form isn't
 /// just stripping a leading article — written out by hand for these few.

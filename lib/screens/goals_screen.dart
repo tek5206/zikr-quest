@@ -9,6 +9,7 @@ import '../models/goal_targets.dart';
 import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
 import '../state/providers.dart';
+import '../theme/app_theme.dart';
 
 /// Editable daily/weekly/monthly dhikr-count targets, with current progress
 /// against each.
@@ -271,7 +272,10 @@ class _GoalProgressTile extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 8,
-                color: complete ? Colors.green : null,
+                // Same convention as the per-dhikr goal bars on Home:
+                // in-progress stays the theme's gold, reached switches to
+                // the brand's sage green instead of a generic Material one.
+                color: complete ? AppTheme.sage : null,
               ),
             ),
           ],
