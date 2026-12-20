@@ -8,6 +8,7 @@ import '../state/inactivity_reminder_provider.dart';
 import '../state/locale_provider.dart';
 import '../state/reminders_provider.dart';
 import '../widgets/app_switch.dart';
+import '../widgets/ltr_app_bar.dart';
 
 String _formatTime(int hour, int minute) =>
     '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
@@ -95,7 +96,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
     final inactivitySettings = ref.watch(inactivityReminderProvider);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: LtrAppBar(AppBar(
         title: Text(S.t(lang, 'reminders')),
         actions: [
           if (reminders.isNotEmpty)
@@ -108,7 +109,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
             onPressed: () => _openEditor(),
           ),
         ],
-      ),
+      )),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

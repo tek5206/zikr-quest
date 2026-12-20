@@ -21,10 +21,12 @@ class DhikrRepository {
   static const _progressBoxName = 'zq_progress';
   static const _dailyBoxName = 'zq_daily';
   static const _metaBoxName = 'zq_meta';
+  static const _prayerBoxName = 'zq_prayer_tracking';
 
   late final Box<int> progressBox;
   late final Box<int> dailyBox;
   late final Box _metaBox;
+  late final Box<bool> _prayerBox;
 
   static final _dayFormat = DateFormat('yyyy-MM-dd');
 
@@ -41,6 +43,7 @@ class DhikrRepository {
     progressBox = await Hive.openBox<int>(_progressBoxName);
     dailyBox = await Hive.openBox<int>(_dailyBoxName);
     _metaBox = await Hive.openBox(_metaBoxName);
+    _prayerBox = await Hive.openBox<bool>(_prayerBoxName);
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       // try/catch + timeout: widget extension hedefi henüz doğru
       // kurulmamışsa (App Group eksik/yanlış ya da native taraf plugin'i
@@ -561,4 +564,75 @@ class DhikrRepository {
 
   Future<void> saveReminders(List<Reminder> reminders) =>
       _metaBox.put('reminders', reminders.map((r) => r.toMap()).toList());
+
+  // ---- Namaz takibi (vakit + nafile) ----
+  //
+  // Sadece istisnalar saklanır, her şey varsayılan olarak "kılındı" kabul
+  // edilir: bir vakit namazı ancak açıkça "kaçırdım" diye işaretlenirse
+  // kayıt altına alınır (ve sonra "kaza kıldım" ile kapatılabilir). Nafile
+  // namazlar tam tersi — varsayılan "kılınmadı", kullanıcı işaretlerse
+  // kayıt edilir. Bu yüzden hem günlük hem de toplu arama (kaza hatırlatma
+  // sayısı) için tek bir Box yeterli; sadece üç farklı anahtar öneki var.
+
+  static String _dateKey(DateTime date) => _dayFormat.format(date);
+  static String _missedKey(DateTime date, String vakitId) =>
+      'missed_${_dateKey(date)}_$vakitId';
+  static String _qadaKey(DateTime date, String vakitId) =>
+      'qada_${_dateKey(date)}_$vakitId';
+  static String _nafileKey(DateTime date, String nafileId) =>
+      'nafiledone_${_dateKey(date)}_$nafileId';
+
+  bool isPrayerMissed(DateTime date, String vakitId) =>
+      _prayerBox.get(_missedKey(date, vakitId), defaultValue: false)!;
+
+  Future<void> setPrayerMissed(DateTime date, String vakitId, bool missed) async {
+    if (missed) {
+      await _prayerBox.put(_missedKey(date, vakitId), true);
+    } else {
+      // Kılındı olarak işaretlemek, varsa kaza kaydını da temizler —
+      // kaçırılmamış bir namazın kazası olmaz.
+      await _prayerBox.delete(_missedKey(date, vakitId));
+      await _prayerBox.delete(_qadaKey(date, vakitId));
+    }
+  }
+
+  bool isQadaDone(DateTime date, String vakitId) =>
+      _prayerBox.get(_qadaKey(date, vakitId), defaultValue: false)!;
+
+  Future<void> setQadaDone(DateTime date, String vakitId, bool done) async {
+    if (done) {
+      await _prayerBox.put(_qadaKey(date, vakitId), true);
+    } else {
+      await _prayerBox.delete(_qadaKey(date, vakitId));
+    }
+  }
+
+  bool isNafileDone(DateTime date, String nafileId) =>
+      _prayerBox.get(_nafileKey(date, nafileId), defaultValue: false)!;
+
+  Future<void> setNafileDone(DateTime date, String nafileId, bool done) async {
+    if (done) {
+      await _prayerBox.put(_nafileKey(date, nafileId), true);
+    } else {
+      await _prayerBox.delete(_nafileKey(date, nafileId));
+    }
+  }
+
+  /// Kaçırılmış ama henüz kazası kılınmamış vakit namazı sayısı (tüm
+  /// zaman, tüm günler) — Ana ekrandaki kaza hatırlatma rozetinde
+  /// kullanılır. `_prayerBox`'taki tüm `missed_` anahtarlarını tarar ve
+  /// karşılığında kapatılmamış bir `qada_` kaydı olmayanları sayar.
+  int get pendingQadaCount {
+    var count = 0;
+    for (final key in _prayerBox.keys) {
+      final k = key as String;
+      if (!k.startsWith('missed_')) continue;
+      if (_prayerBox.get(k, defaultValue: false) != true) continue;
+      final suffix = k.substring('missed_'.length); // "<date>_<vakitId>"
+      if (_prayerBox.get('qada_$suffix', defaultValue: false) != true) {
+        count++;
+      }
+    }
+    return count;
+  }
 }

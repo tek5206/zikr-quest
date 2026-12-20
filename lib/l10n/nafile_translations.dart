@@ -15,12 +15,19 @@ class NafilePrayer {
   final Map<String, String> bestTime;
   final Map<String, String> description;
 
+  /// Reference citations shown in the card's "Sources" dropdown — collection
+  /// + book/verse style citations (e.g. "Qur'an, An-Nisa 4:103", "Sahih
+  /// Muslim, Book of Prayer"), not reproduced translated text, so there's
+  /// nothing here to run into copyright with.
+  final List<String> sources;
+
   const NafilePrayer({
     required this.id,
     required this.name,
     required this.rekat,
     required this.bestTime,
     required this.description,
+    this.sources = const [],
   });
 
   String _pick(Map<String, String> m, AppLanguage lang) =>
@@ -47,6 +54,7 @@ const List<NafilePrayer> nafilePrayers = [
       'en':
           'A way to start the day with an extra prayer; it is described in hadith as standing in for the daily "charity" owed by each joint of the body.',
     },
+    sources: ['Sahih Müslim, 720', 'Sahih Buhari, el-Edebü\'l-Müfred'],
   ),
   NafilePrayer(
     id: 'tahajjud',
@@ -62,6 +70,7 @@ const List<NafilePrayer> nafilePrayers = [
       'en':
           'Widely regarded as the most virtuous voluntary prayer after the obligatory ones; prayed before Witr.',
     },
+    sources: ['Kur\'an, el-İsrâ 17:79', 'Sahih Müslim, Salâtü\'l-Müsâfirîn, 163'],
   ),
   NafilePrayer(
     id: 'evvabin',
@@ -74,6 +83,7 @@ const List<NafilePrayer> nafilePrayers = [
       'en':
           'Prayed after Maghrib\'s sunnah, its name means "those who often turn back to God" — a quiet pause between the evening prayers.',
     },
+    sources: ['Tirmizi, Namaz, 207'],
   ),
   NafilePrayer(
     id: 'tahiyyetulMescid',
@@ -84,6 +94,7 @@ const List<NafilePrayer> nafilePrayers = [
       'tr': 'Bir mescide girildiğinde oturmadan önce kılınan kısa bir karşılama namazıdır.',
       'en': 'A short prayer offered as soon as you enter a mosque, before taking a seat.',
     },
+    sources: ['Sahih Buhari, 444', 'Sahih Müslim, 714'],
   ),
   NafilePrayer(
     id: 'istihare',
@@ -99,6 +110,7 @@ const List<NafilePrayer> nafilePrayers = [
       'en':
           'Prayed before an important decision, asking God to guide you to whichever outcome is best, followed by the istikhara supplication.',
     },
+    sources: ['Sahih Buhari, 1162'],
   ),
   NafilePrayer(
     id: 'hacet',
@@ -109,6 +121,7 @@ const List<NafilePrayer> nafilePrayers = [
       'tr': 'Bir ihtiyacın giderilmesi veya bir sıkıntıdan kurtulmak için dua niyetiyle kılınan bir nafile namazdır.',
       'en': 'Prayed when asking for a need to be met or a difficulty to be eased.',
     },
+    sources: ['Tirmizi, Namaz, 479'],
   ),
   NafilePrayer(
     id: 'tesbih',
@@ -124,6 +137,7 @@ const List<NafilePrayer> nafilePrayers = [
       'en':
           'A prayer with a fixed glorification formula repeated in a set pattern across its 4 rak\'ahs, 300 times in total.',
     },
+    sources: ['Ebu Davud, Namaz, 303', 'Tirmizi, Namaz, 350'],
   ),
   NafilePrayer(
     id: 'sukur',
@@ -137,5 +151,68 @@ const List<NafilePrayer> nafilePrayers = [
       'tr': 'Allah\'a şükretmek niyetiyle, güzel bir haberin veya nimetin ardından kılınan bir nafile namazdır.',
       'en': 'Offered as an expression of gratitude after good news or a blessing.',
     },
+    sources: ['Ebu Davud, Cihad, 169'],
+  ),
+];
+
+/// The five obligatory (fard) daily prayers — shown above the voluntary
+/// ones on the Prayers screen. No live clock/location-based timing here
+/// (this app doesn't compute prayer times); the "best time" field is a
+/// general description of each prayer's window, same as the nafile entries.
+const List<NafilePrayer> vakitPrayers = [
+  NafilePrayer(
+    id: 'sabah',
+    name: {'tr': 'Sabah Namazı', 'en': 'Fajr (Dawn) Prayer'},
+    rekat: {'tr': '2 sünnet + 2 farz', 'en': '2 sunnah + 2 fard rak\'ahs'},
+    bestTime: {'tr': 'Tan yerinin ağarmasından güneş doğana kadar', 'en': 'From dawn until sunrise'},
+    description: {
+      'tr': 'Günün ilk vakit namazı; sünneti farzından önce kılınır.',
+      'en': 'The first of the five daily prayers; its sunnah is prayed before the fard.',
+    },
+    sources: ['Kur\'an, en-Nisâ 4:103', 'Tirmizi, Mevâkît, 1'],
+  ),
+  NafilePrayer(
+    id: 'ogle',
+    name: {'tr': 'Öğle Namazı', 'en': 'Dhuhr (Noon) Prayer'},
+    rekat: {'tr': '4 sünnet + 4 farz + 2 sünnet', 'en': '4 sunnah + 4 fard + 2 sunnah rak\'ahs'},
+    bestTime: {'tr': 'Güneş tepe noktasını geçtikten sonra', 'en': 'After the sun passes its zenith'},
+    description: {
+      'tr': 'Günün ikinci vakit namazı, öğle sıcağında kılınır.',
+      'en': 'The second daily prayer, prayed around midday.',
+    },
+    sources: ['Kur\'an, en-Nisâ 4:103', 'Tirmizi, Mevâkît, 1'],
+  ),
+  NafilePrayer(
+    id: 'ikindi',
+    name: {'tr': 'İkindi Namazı', 'en': 'Asr (Afternoon) Prayer'},
+    rekat: {'tr': '4 sünnet + 4 farz', 'en': '4 sunnah + 4 fard rak\'ahs'},
+    bestTime: {'tr': 'Öğleden gün batımına doğru', 'en': 'In the mid-to-late afternoon, before sunset'},
+    description: {
+      'tr': 'Günün üçüncü vakit namazı; vaktinin kaçırılmaması özellikle vurgulanır.',
+      'en': 'The third daily prayer; hadith places particular emphasis on not missing it.',
+    },
+    sources: ['Kur\'an, el-Bakara 2:238', 'Sahih Buhari, 552'],
+  ),
+  NafilePrayer(
+    id: 'aksam',
+    name: {'tr': 'Akşam Namazı', 'en': 'Maghrib (Sunset) Prayer'},
+    rekat: {'tr': '3 farz + 2 sünnet', 'en': '3 fard + 2 sunnah rak\'ahs'},
+    bestTime: {'tr': 'Güneş battıktan hemen sonra, vakti kısadır', 'en': 'Right after sunset; a short window'},
+    description: {
+      'tr': 'Günün dördüncü vakit namazı, gündüzden geceye geçişte kılınır.',
+      'en': 'The fourth daily prayer, marking the transition from day to night.',
+    },
+    sources: ['Kur\'an, en-Nisâ 4:103', 'Tirmizi, Mevâkît, 1'],
+  ),
+  NafilePrayer(
+    id: 'yatsi',
+    name: {'tr': 'Yatsı Namazı', 'en': 'Isha (Night) Prayer'},
+    rekat: {'tr': '4 sünnet + 4 farz + 2 sünnet + 3 vitir', 'en': '4 sunnah + 4 fard + 2 sunnah + 3 witr rak\'ahs'},
+    bestTime: {'tr': 'Akşam karanlığı tamamen çökünce, gece yarısına kadar', 'en': 'Once night has fully fallen, until midnight'},
+    description: {
+      'tr': 'Günün son vakit namazı; vitir namazı da bu vakitten sonra kılınır.',
+      'en': 'The last of the five daily prayers; Witr is prayed after it.',
+    },
+    sources: ['Kur\'an, en-Nisâ 4:103', 'Sahih Müslim, 751'],
   ),
 ];

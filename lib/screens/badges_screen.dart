@@ -10,6 +10,7 @@ import '../state/profile_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/achievement_share_card.dart';
 import '../widgets/achievement_share_sheet.dart';
+import '../widgets/ltr_app_bar.dart';
 
 /// The full badge collection — earned ones in color, locked ones dimmed.
 /// Tapping an earned badge re-opens its shareable achievement card, so a
@@ -50,7 +51,7 @@ class BadgesScreen extends ConsumerWidget {
     final stats = ref.watch(badgeStatsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(S.t(lang, 'badges'))),
+      appBar: LtrAppBar(AppBar(title: Text(S.t(lang, 'badges')))),
       body: GridView.builder(
         padding: const EdgeInsets.all(16),
         itemCount: allBadges.length,

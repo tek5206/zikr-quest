@@ -13,6 +13,7 @@ import '../state/providers.dart';
 import '../theme/app_theme.dart';
 import 'counter_screen.dart';
 import 'dua_category_screen.dart';
+import '../widgets/ltr_app_bar.dart';
 
 /// The user's favorited dhikrs, Names of Allah, and duas — starred from
 /// their respective screens, all listed together here.
@@ -25,7 +26,7 @@ class FavoritesScreen extends ConsumerWidget {
     final favoriteIds = ref.watch(favoritesProvider).toList();
 
     return Scaffold(
-      appBar: AppBar(title: Text(S.t(lang, 'favorites'))),
+      appBar: LtrAppBar(AppBar(title: Text(S.t(lang, 'favorites')))),
       body: favoriteIds.isEmpty
           ? Center(
               child: Padding(

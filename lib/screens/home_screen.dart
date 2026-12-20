@@ -1,21 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/dhikr_repository.dart';
 import '../data/dhikr_topics.dart';
 import '../l10n/app_language.dart';
 import '../l10n/content_translations.dart';
 import '../l10n/strings.dart';
 import '../models/dhikr.dart';
 import '../models/dhikr_topic.dart';
+import '../models/divine_name.dart';
 import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
 import '../state/providers.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ltr_app_bar.dart';
 import '../widgets/pressable_scale.dart';
 import '../widgets/menu_button.dart';
 import '../widgets/topic_filter_bar.dart';
 import 'counter_screen.dart';
 import 'custom_dhikr_screen.dart';
+import 'prayer_tracker_screen.dart';
 
 /// Dhikr selection screen: the user taps a dhikr to move to its counter.
 /// Has a search field and a "Ne için?" topic filter bar, like the 99 Names
@@ -66,7 +70,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ref.watch(targetsProvider).asData?.value.dhikrTargets ?? const <String, int>{};
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: LtrAppBar(AppBar(
         leading: const MenuButton(),
         title: Text(S.t(lang, 'dhikrsTab')),
         actions: [
@@ -78,7 +82,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
         ],
-      ),
+      )),
       body: Column(
         children: [
           Padding(
@@ -103,6 +107,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
           ),
+          _HomeSummaryBar(dhikrs: dhikrs, repo: repo, lang: lang),
           Padding(
             padding: const EdgeInsets.only(left: 16, bottom: 6),
             child: Align(
@@ -170,6 +175,152 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       );
                     },
                   ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Compact summary row shown just under the search field: today's combined
+/// dhikr count across every dhikr/Name, which one was pulled most recently,
+/// and — only when one exists — a tappable reminder for a missed (kaza)
+/// obligatory prayer, linking straight to the prayer tracker.
+class _HomeSummaryBar extends ConsumerWidget {
+  final List<Dhikr> dhikrs;
+  final DhikrRepository repo;
+  final AppLanguage lang;
+
+  const _HomeSummaryBar({required this.dhikrs, required this.repo, required this.lang});
+
+  String? _lastDhikrLabel() {
+    final lastId = repo.lastActiveDhikrId;
+    if (lastId == null) return null;
+    final all = [...dhikrs, ...divineNames.map((n) => n.toDhikr())];
+    for (final d in all) {
+      if (d.id == lastId) {
+        final label = ContentTranslations.dhikrTransliteration(d, lang);
+        return label.isEmpty ? d.transliteration : label;
+      }
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final pendingQada = ref.watch(pendingQadaCountProvider);
+    final lastLabel = _lastDhikrLabel();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _SummaryStat(
+                  icon: Icons.auto_awesome,
+                  label: S.t(lang, 'todayDhikrTotalLabel'),
+                  value: '${repo.todayTotalAll}',
+                ),
+              ),
+              if (lastLabel != null) ...[
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _SummaryStat(
+                    icon: Icons.history,
+                    label: S.t(lang, 'lastDhikrLabel'),
+                    value: lastLabel,
+                  ),
+                ),
+              ],
+            ],
+          ),
+          if (pendingQada > 0) ...[
+            const SizedBox(height: 8),
+            InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const PrayerTrackerScreen()),
+              ),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: Colors.redAccent.withAlpha(28),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.redAccent.withAlpha(90)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.notification_important_outlined,
+                        color: Colors.redAccent, size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        pendingQada == 1
+                            ? S.t(lang, 'qadaReminderOne')
+                            : S.t(lang, 'qadaReminderMany', {'count': '$pendingQada'}),
+                        style: const TextStyle(
+                          color: Colors.redAccent,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right, color: Colors.redAccent, size: 18),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryStat extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+
+  const _SummaryStat({required this.icon, required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppTheme.goldTint,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: AppTheme.navy),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: AppTheme.charcoalNavy.withAlpha(170),
+                      ),
+                ),
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700, color: AppTheme.navy),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -250,8 +401,6 @@ class _DhikrCard extends StatelessWidget {
                         ],
                       ],
                     ),
-                    const SizedBox(height: 2),
-                    Text(ContentTranslations.dhikrMeaning(dhikr, lang)),
                   ],
                 ),
               ),

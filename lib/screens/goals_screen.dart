@@ -10,6 +10,7 @@ import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
 import '../state/providers.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ltr_app_bar.dart';
 
 /// Editable daily/weekly/monthly dhikr-count targets, with current progress
 /// against each.
@@ -137,7 +138,7 @@ class GoalsScreen extends ConsumerWidget {
     final dhikrs = ref.watch(dhikrListProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(S.t(lang, 'myGoals'))),
+      appBar: LtrAppBar(AppBar(title: Text(S.t(lang, 'myGoals')))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

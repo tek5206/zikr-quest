@@ -25,6 +25,7 @@ import '../state/stats_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/achievement_share_card.dart';
 import '../widgets/achievement_share_sheet.dart';
+import '../widgets/ltr_app_bar.dart';
 import '../widgets/progress_ring.dart';
 import 'bead_skin_screen.dart';
 
@@ -389,9 +390,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
     final selected = await showModalBottomSheet<Dhikr>(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      backgroundColor: Colors.transparent,
       builder: (ctx) {
         return StatefulBuilder(builder: (ctx, setSheetState) {
           final q = query.trim().toLowerCase();
@@ -402,43 +401,66 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                       d.transliteration.toLowerCase().contains(q) ||
                       d.arabic.contains(q);
                 }).toList();
-          return SizedBox(
-            height: MediaQuery.of(ctx).size.height * 0.75,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Column(
-                children: [
-                  Text(S.t(lang, 'changeDhikr'), style: Theme.of(ctx).textTheme.titleMedium),
-                  const SizedBox(height: 12),
-                  TextField(
-                    autofocus: false,
-                    decoration: InputDecoration(
-                      hintText: S.t(lang, 'searchDhikrHint'),
-                      prefixIcon: const Icon(Icons.search),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                      isDense: true,
-                    ),
-                    onChanged: (v) => setSheetState(() => query = v),
+          // Draggable half-open sheet (consistent with the hamburger menu
+          // and other full-content sheets): starts a bit past half height,
+          // can be dragged down to a sliver or up to nearly full screen.
+          return DraggableScrollableSheet(
+            initialChildSize: 0.62,
+            minChildSize: 0.4,
+            maxChildSize: 0.94,
+            expand: false,
+            builder: (ctx, scrollController) => ClipRRect(
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+              child: Material(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+                  child: Column(
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: Theme.of(ctx).colorScheme.onSurface.withAlpha(40),
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(S.t(lang, 'changeDhikr'), style: Theme.of(ctx).textTheme.titleMedium),
+                      const SizedBox(height: 12),
+                      TextField(
+                        autofocus: false,
+                        decoration: InputDecoration(
+                          hintText: S.t(lang, 'searchDhikrHint'),
+                          prefixIcon: const Icon(Icons.search),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                          isDense: true,
+                        ),
+                        onChanged: (v) => setSheetState(() => query = v),
+                      ),
+                      const SizedBox(height: 8),
+                      Expanded(
+                        child: ListView.builder(
+                          controller: scrollController,
+                          itemCount: filtered.length,
+                          itemBuilder: (ctx, i) {
+                            final d = filtered[i];
+                            final isSelected = d.id == current.id;
+                            return ListTile(
+                              title: Text(_displayLabelFor(d, lang)),
+                              subtitle: Text(d.arabic, textDirection: TextDirection.rtl),
+                              trailing: isSelected
+                                  ? const Icon(Icons.check_circle, color: AppTheme.navy)
+                                  : null,
+                              onTap: () => Navigator.of(ctx).pop(d),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 8),
-                  Expanded(
-                    child: ListView.builder(
-                      itemCount: filtered.length,
-                      itemBuilder: (ctx, i) {
-                        final d = filtered[i];
-                        final isSelected = d.id == current.id;
-                        return ListTile(
-                          title: Text(_displayLabelFor(d, lang)),
-                          subtitle: Text(d.arabic, textDirection: TextDirection.rtl),
-                          trailing: isSelected
-                              ? const Icon(Icons.check_circle, color: AppTheme.navy)
-                              : null,
-                          onTap: () => Navigator.of(ctx).pop(d),
-                        );
-                      },
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           );
@@ -474,6 +496,17 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              const SizedBox(height: 8),
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Theme.of(ctx).colorScheme.onSurface.withAlpha(40),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Text(S.t(lang, 'chooseTarget'), style: Theme.of(ctx).textTheme.titleMedium),
@@ -664,7 +697,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
+      appBar: LtrAppBar(AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
@@ -698,7 +731,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
             icon: Icon(_autoPlaying ? Icons.stop_circle : Icons.play_circle_fill),
           ),
         ],
-      ),
+      )),
       // Scaffold gives `body` loose constraints, so a DecoratedBox here would
       // otherwise only be as tall as its scrolling content — which varies
       // per dhikr (whether it has a "what's it for" section, badges, etc.).
@@ -977,7 +1010,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                     elevation: 3,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
                       child: Row(
                         children: [
                           Expanded(
@@ -986,21 +1019,21 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                               label: S.t(lang, 'remaining'),
                             ),
                           ),
-                          Container(width: 1, height: 36, color: AppTheme.charcoalNavy.withAlpha(30)),
+                          Container(width: 1, height: 30, color: AppTheme.charcoalNavy.withAlpha(30)),
                           Expanded(
                             child: _StatColumn(
                               value: '${repo.todayFor(dhikr.id)}',
                               label: S.t(lang, 'today'),
                             ),
                           ),
-                          Container(width: 1, height: 36, color: AppTheme.charcoalNavy.withAlpha(30)),
+                          Container(width: 1, height: 30, color: AppTheme.charcoalNavy.withAlpha(30)),
                           Expanded(
                             child: _StatColumn(
                               value: '${repo.totalFor(dhikr.id)}',
                               label: S.t(lang, 'total'),
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 6),
                           _SquareIconButton(
                             icon: Icons.remove,
                             tooltip: S.t(lang, 'decreaseCount'),
@@ -1008,13 +1041,13 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                                 ? () => notifier.setCount(state.count - 1)
                                 : null,
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 6),
                           _SquareIconButton(
                             icon: Icons.refresh,
                             tooltip: S.t(lang, 'resetCount'),
                             onPressed: () => _confirmReset(context, notifier, lang),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 6),
                           _SquareIconButton(
                             icon: Icons.more_vert,
                             tooltip: S.t(lang, 'quickSettingsTooltip'),
@@ -1047,7 +1080,7 @@ class _StatColumn extends StatelessWidget {
       children: [
         Text(
           value,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: AppTheme.charcoalNavy,
                 fontWeight: FontWeight.w800,
               ),
@@ -1056,8 +1089,11 @@ class _StatColumn extends StatelessWidget {
         Text(
           label,
           textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 color: AppTheme.charcoalNavy.withAlpha(170),
+                fontSize: 10,
               ),
         ),
       ],
@@ -1082,9 +1118,10 @@ class _SquareIconButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           onTap: onPressed,
           child: Padding(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(8),
             child: Icon(
               icon,
+              size: 20,
               color: onPressed == null
                   ? AppTheme.charcoalNavy.withAlpha(80)
                   : AppTheme.charcoalNavy,

@@ -79,6 +79,14 @@ final badgeStatsProvider = Provider<BadgeStats>((ref) {
   );
 });
 
+/// Kaçırılmış ama kazası henüz kılınmamış vakit namazı sayısı — Ana
+/// ekrandaki kaza hatırlatma rozetinde kullanılır. [PrayerTrackerScreen]'de
+/// bir namaz kaçırıldı/kaza kılındı olarak işaretlendiğinde
+/// `ref.invalidate(pendingQadaCountProvider)` ile yeniden hesaplanır.
+final pendingQadaCountProvider = Provider<int>((ref) {
+  return ref.watch(dhikrRepositoryProvider).pendingQadaCount;
+});
+
 /// Her zikir tıklamasından sonra çağrılır: güncel istatistiklere göre
 /// kriterleri karşılanan ama bulutta henüz işaretlenmemiş rozetleri bulur,
 /// Firestore'a yazar ve kullanıcıya göstermek üzere geri döner.

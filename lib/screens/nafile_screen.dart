@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/app_language.dart';
 import '../l10n/nafile_translations.dart';
 import '../l10n/strings.dart';
 import '../state/locale_provider.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ltr_app_bar.dart';
 import '../widgets/menu_button.dart';
+import 'prayer_tracker_screen.dart';
 
-/// Lists the common voluntary (nafile) prayers — name, rak'ah count, usual
-/// time window, and a short note on each — as simple expandable cards. This
+/// Lists the five obligatory (vakit) prayers followed by the common
+/// voluntary (nafile) ones — name, rak'ah count, usual time window, a short
+/// note, and a "Sources" dropdown with hadith/ayet citations for each. This
 /// replaces the old bottom-nav "Settings" tab; Settings itself moved behind
 /// the hamburger menu in [MainShell]'s app bar.
 class NafileScreen extends ConsumerStatefulWidget {
@@ -20,89 +24,197 @@ class NafileScreen extends ConsumerStatefulWidget {
 
 class _NafileScreenState extends ConsumerState<NafileScreen> {
   final Set<String> _expanded = {};
+  final Set<String> _sourcesExpanded = {};
+
+  Widget _sectionLabel(BuildContext context, String text) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              color: AppTheme.charcoalNavy.withAlpha(170),
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.2,
+            ),
+      ),
+    );
+  }
+
+  Widget _prayerCard(BuildContext context, AppLanguage lang, NafilePrayer prayer) {
+    final isExpanded = _expanded.contains(prayer.id);
+    final sourcesOpen = _sourcesExpanded.contains(prayer.id);
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => setState(() {
+          if (isExpanded) {
+            _expanded.remove(prayer.id);
+          } else {
+            _expanded.add(prayer.id);
+          }
+        }),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      prayer.localizedName(lang),
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  Icon(
+                    isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                    color: AppTheme.ochre,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(
+                prayer.localizedRekat(lang),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              AnimatedCrossFade(
+                duration: const Duration(milliseconds: 180),
+                crossFadeState: isExpanded ? CrossFadeState.showFirst : CrossFadeState.showSecond,
+                firstChild: Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(Icons.schedule, size: 16, color: AppTheme.sage),
+                          const SizedBox(width: 6),
+                          Expanded(child: Text(prayer.localizedBestTime(lang))),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(prayer.localizedDescription(lang)),
+                      if (prayer.sources.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        InkWell(
+                          onTap: () => setState(() {
+                            if (sourcesOpen) {
+                              _sourcesExpanded.remove(prayer.id);
+                            } else {
+                              _sourcesExpanded.add(prayer.id);
+                            }
+                          }),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.menu_book_outlined, size: 15, color: AppTheme.navy),
+                              const SizedBox(width: 6),
+                              Text(
+                                S.t(lang, 'sourcesLabel'),
+                                style: const TextStyle(
+                                  color: AppTheme.navy,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Icon(
+                                sourcesOpen ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                                size: 18,
+                                color: AppTheme.navy,
+                              ),
+                            ],
+                          ),
+                        ),
+                        AnimatedCrossFade(
+                          duration: const Duration(milliseconds: 160),
+                          crossFadeState:
+                              sourcesOpen ? CrossFadeState.showFirst : CrossFadeState.showSecond,
+                          firstChild: Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: prayer.sources
+                                  .map((s) => Padding(
+                                        padding: const EdgeInsets.only(bottom: 2),
+                                        child: Text(
+                                          '• $s',
+                                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                                color: AppTheme.charcoalNavy.withAlpha(190),
+                                                fontStyle: FontStyle.italic,
+                                              ),
+                                        ),
+                                      ))
+                                  .toList(),
+                            ),
+                          ),
+                          secondChild: const SizedBox(width: double.infinity),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                secondChild: const SizedBox(width: double.infinity),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final lang = ref.watch(languageProvider);
     return Scaffold(
-      appBar: AppBar(
+      appBar: LtrAppBar(AppBar(
         leading: const MenuButton(),
         title: Text(S.t(lang, 'nafileTitle')),
-      ),
-      body: ListView.separated(
+      )),
+      body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, AppTheme.navBarClearance),
-        itemCount: nafilePrayers.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
-        itemBuilder: (context, index) {
-          final prayer = nafilePrayers[index];
-          final isExpanded = _expanded.contains(prayer.id);
-          return Card(
+        children: [
+          // Entry point into the prayer tracker calendar (vakit + nafile).
+          Card(
+            color: AppTheme.navy,
             clipBehavior: Clip.antiAlias,
             child: InkWell(
-              onTap: () => setState(() {
-                if (isExpanded) {
-                  _expanded.remove(prayer.id);
-                } else {
-                  _expanded.add(prayer.id);
-                }
-              }),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const PrayerTrackerScreen()),
+              ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                child: Row(
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            prayer.localizedName(lang),
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                        Icon(
-                          isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                          color: AppTheme.ochre,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      prayer.localizedRekat(lang),
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    AnimatedCrossFade(
-                      duration: const Duration(milliseconds: 180),
-                      crossFadeState:
-                          isExpanded ? CrossFadeState.showFirst : CrossFadeState.showSecond,
-                      firstChild: Padding(
-                        padding: const EdgeInsets.only(top: 10),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Icon(Icons.schedule, size: 16, color: AppTheme.sage),
-                                const SizedBox(width: 6),
-                                Expanded(child: Text(prayer.localizedBestTime(lang))),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Text(prayer.localizedDescription(lang)),
-                          ],
-                        ),
+                    const Icon(Icons.calendar_month_rounded, color: Colors.white),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        S.t(lang, 'prayerTrackerTitle'),
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
                       ),
-                      secondChild: const SizedBox(width: double.infinity),
                     ),
+                    const Icon(Icons.chevron_right, color: Colors.white70),
                   ],
                 ),
               ),
             ),
-          );
-        },
+          ),
+          const SizedBox(height: 18),
+          _sectionLabel(context, S.t(lang, 'vakitPrayersSection')),
+          ...vakitPrayers.map((p) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _prayerCard(context, lang, p),
+              )),
+          const SizedBox(height: 10),
+          _sectionLabel(context, S.t(lang, 'nafilePrayersSection')),
+          ...nafilePrayers.map((p) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _prayerCard(context, lang, p),
+              )),
+        ],
       ),
     );
   }

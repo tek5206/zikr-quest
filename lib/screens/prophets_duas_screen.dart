@@ -6,6 +6,7 @@ import '../models/dua.dart';
 import '../state/locale_provider.dart';
 import 'dua_category_screen.dart';
 import 'duas_screen.dart' show DuaCategoryIcon, prophetCategories;
+import '../widgets/ltr_app_bar.dart';
 
 /// Lists each prophet (Âdem, Nuh, İbrahim, Yusuf, Eyyûb, Süleyman,
 /// Zekeriyya, Musa, Yunus, Lût, Şuayb, Yakub, İsa) as its own card. Reached
@@ -23,7 +24,7 @@ class ProphetsDuasScreen extends ConsumerWidget {
         DuaCategory.values.where((c) => prophetCategories.contains(c)).toList();
 
     return Scaffold(
-      appBar: AppBar(title: Text(S.t(lang, 'duaProphetsTitle'))),
+      appBar: LtrAppBar(AppBar(title: Text(S.t(lang, 'duaProphetsTitle')))),
       body: ListView.separated(
         padding: const EdgeInsets.all(16),
         itemCount: categories.length,

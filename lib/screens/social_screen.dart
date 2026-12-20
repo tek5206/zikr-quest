@@ -10,6 +10,7 @@ import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
 import '../state/social_providers.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ltr_app_bar.dart';
 
 /// Arkadaşlar ve haftalık liderlik tablosu — iki sekme: sıralama (varsayılan)
 /// ve kendi arkadaşlık kodunu paylaşıp başkalarını kod ile ekleme.
@@ -24,7 +25,7 @@ class SocialScreen extends StatelessWidget {
         return DefaultTabController(
           length: 2,
           child: Scaffold(
-            appBar: AppBar(
+            appBar: LtrAppBar(AppBar(
               title: Text(S.t(lang, 'friends')),
               bottom: TabBar(
                 // AppBar'ın arka planı tema ne olursa olsun hep koyu lacivert
@@ -40,7 +41,7 @@ class SocialScreen extends StatelessWidget {
                   Tab(text: S.t(lang, 'friendsTab')),
                 ],
               ),
-            ),
+            )),
             body: const TabBarView(
               children: [_LeaderboardTab(), _FriendsTab()],
             ),

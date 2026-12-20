@@ -6,6 +6,7 @@ import '../l10n/strings.dart';
 import '../state/locale_provider.dart';
 import '../state/providers.dart';
 import 'counter_screen.dart';
+import '../widgets/ltr_app_bar.dart';
 
 /// Lets the user define their own dhikr/wird — a name/transliteration, an
 /// optional Arabic text, a meaning, and a default target count. Saved
@@ -77,7 +78,7 @@ class _CustomDhikrScreenState extends ConsumerState<CustomDhikrScreen> {
     final lang = ref.watch(languageProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(S.t(lang, 'createCustomDhikrTitle'))),
+      appBar: LtrAppBar(AppBar(title: Text(S.t(lang, 'createCustomDhikrTitle')))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),

@@ -10,6 +10,7 @@ import '../../services/analytics_service.dart';
 import '../../state/auth_providers.dart';
 import '../../state/locale_provider.dart';
 import '../../widgets/app_logo.dart';
+import '../../widgets/ltr_app_bar.dart';
 
 /// Account screen — reached only from Settings, never shown as a wall on
 /// app start (see AuthGate). Two modes:
@@ -87,9 +88,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final repo = ref.read(authRepositoryProvider);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: LtrAppBar(AppBar(
         title: Text(_signInMode ? S.t(lang, 'signInTitle') : S.t(lang, 'createAccountTitle')),
-      ),
+      )),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

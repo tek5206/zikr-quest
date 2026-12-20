@@ -16,6 +16,7 @@ import '../state/providers.dart';
 import '../state/stats_providers.dart';
 import '../theme/app_theme.dart';
 import 'support_screen.dart';
+import '../widgets/ltr_app_bar.dart';
 
 /// A "nice", round step between y-axis gridlines (1/2/5/10 × a power of
 /// ten) for roughly [targetDivisions] gridlines across the chart — the
@@ -169,7 +170,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     final hasAnyActivity = stats.totalAllTime > 0;
 
     return Scaffold(
-      appBar: AppBar(title: Text(S.t(lang, 'statsTitle'))),
+      appBar: LtrAppBar(AppBar(title: Text(S.t(lang, 'statsTitle')))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

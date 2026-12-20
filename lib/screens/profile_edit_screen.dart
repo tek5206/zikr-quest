@@ -6,6 +6,7 @@ import '../l10n/strings.dart';
 import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ltr_app_bar.dart';
 
 /// Lets the signed-in user edit their own display name. Email is shown but
 /// not editable here (changing it needs re-authentication).
@@ -60,7 +61,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
         .toUpperCase();
 
     return Scaffold(
-      appBar: AppBar(title: Text(S.t(lang, 'editProfile'))),
+      appBar: LtrAppBar(AppBar(title: Text(S.t(lang, 'editProfile')))),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [

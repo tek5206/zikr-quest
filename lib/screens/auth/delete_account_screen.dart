@@ -10,6 +10,7 @@ import '../../services/analytics_service.dart';
 import '../../state/auth_providers.dart';
 import '../../state/locale_provider.dart';
 import '../../state/profile_providers.dart';
+import '../../widgets/ltr_app_bar.dart';
 
 /// Lets a signed-in user permanently delete their account: cloud data first
 /// (FirestoreRepository.deleteAllUserData), then the Firebase Auth account
@@ -97,7 +98,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
     final isGuest = ref.watch(isGuestProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(S.t(lang, 'deleteAccountTitle'))),
+      appBar: LtrAppBar(AppBar(title: Text(S.t(lang, 'deleteAccountTitle')))),
       body: isGuest ? _GuestNotice(lang: lang) : _buildAccountContent(lang),
     );
   }

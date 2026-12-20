@@ -31,8 +31,16 @@ import 'support_screen.dart';
 
 /// The app's Settings hub: account, preferences, activity (goals, badges,
 /// favorites) and about/legal — one menu, each row opening its own screen.
+///
+/// Normally reached as a half-open draggable sheet from [MenuButton] (see
+/// `embedded`/`scrollController`); `embedded: false` (the default) renders
+/// it as a plain full-screen page instead, for anywhere else that still
+/// wants to push straight to it.
 class SettingsScreen extends ConsumerWidget {
-  const SettingsScreen({super.key});
+  final bool embedded;
+  final ScrollController? scrollController;
+
+  const SettingsScreen({super.key, this.embedded = false, this.scrollController});
 
   Future<void> _showLanguagePicker(BuildContext context, WidgetRef ref, AppLanguage lang) async {
     final selected = await showModalBottomSheet<AppLanguage>(
@@ -114,8 +122,35 @@ class SettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: scheme.surfaceContainerLowest,
-      appBar: AppBar(title: Text(S.t(lang, 'settings'))),
-      body: ListView(
+      appBar: embedded ? null : AppBar(title: Text(S.t(lang, 'settings'))),
+      body: Column(
+        children: [
+          if (embedded) ...[
+            const SizedBox(height: 10),
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppTheme.charcoalNavy.withAlpha(64),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Text(
+                S.t(lang, 'settings'),
+                style: Theme.of(context)
+                    .textTheme
+                    .titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w800),
+              ),
+            ),
+          ],
+          Expanded(
+            child: ListView(
+        controller: scrollController,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, AppTheme.navBarClearance),
         children: [
           _SettingsCard(
@@ -325,6 +360,9 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           const SizedBox(height: 16),
+            ],
+            ),
+          ),
         ],
       ),
     );

@@ -5,6 +5,7 @@ import '../l10n/strings.dart';
 import '../state/locale_provider.dart';
 import '../widgets/app_logo.dart';
 import '../widgets/legal_links_card.dart';
+import '../widgets/ltr_app_bar.dart';
 
 /// A short "About this app" screen: name, purpose, and version.
 class AboutScreen extends ConsumerWidget {
@@ -14,7 +15,7 @@ class AboutScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final lang = ref.watch(languageProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(S.t(lang, 'aboutApp'))),
+      appBar: LtrAppBar(AppBar(title: Text(S.t(lang, 'aboutApp')))),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [

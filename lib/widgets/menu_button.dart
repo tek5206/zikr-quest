@@ -18,8 +18,20 @@ class MenuButton extends ConsumerWidget {
     return IconButton(
       tooltip: S.t(lang, 'menu'),
       icon: const Icon(Icons.menu),
-      onPressed: () => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const SettingsScreen()),
+      onPressed: () => showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (_) => DraggableScrollableSheet(
+          initialChildSize: 0.62,
+          minChildSize: 0.4,
+          maxChildSize: 0.94,
+          expand: false,
+          builder: (ctx, scrollController) => ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            child: SettingsScreen(embedded: true, scrollController: scrollController),
+          ),
+        ),
       ),
     );
   }

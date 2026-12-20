@@ -1,17 +1,18 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-/// A smaller, brand-styled switch used everywhere in place of the stock
+/// A slim, brand-styled switch used everywhere in place of the stock
 /// Material [Switch] / [SwitchListTile] control.
 ///
-/// The default Material 3 switch is a fairly large, generically-colored
-/// pill (it doesn't expose a size knob at all, only a theme), which read as
-/// an unstyled/"default template" control sitting among the rest of this
-/// app's otherwise deliberately-branded navy/gold UI. [Transform.scale]
-/// shrinks it visually (there is no official smaller variant), and explicit
-/// flat navy/gold colors (no outline, solid track) replace Material 3's
-/// default scheme-tinted look.
+/// The default Material 3 switch is a fairly large, chunky, generically-
+/// colored pill (it doesn't expose a size knob at all, only a theme), which
+/// read as an unstyled/"default template" control sitting among the rest of
+/// this app's otherwise deliberately-branded navy/gold UI. [CupertinoSwitch]
+/// has a thinner, more elongated track and a smaller thumb out of the box,
+/// which reads as more deliberate here; a little extra right padding keeps
+/// it from sitting flush against the trailing edge of its row.
 class AppSwitch extends StatelessWidget {
   final bool value;
   final ValueChanged<bool>? onChanged;
@@ -21,17 +22,17 @@ class AppSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Transform.scale(
-      scale: 0.8,
-      child: Switch(
-        value: value,
-        onChanged: onChanged,
-        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        trackOutlineColor: const MaterialStatePropertyAll(Colors.transparent),
-        activeColor: Colors.white,
-        activeTrackColor: isDark ? AppTheme.gold : AppTheme.navy,
-        inactiveThumbColor: Colors.white,
-        inactiveTrackColor: isDark ? Colors.white24 : AppTheme.navy.withAlpha(56),
+    return Padding(
+      padding: const EdgeInsets.only(right: 6),
+      child: Transform.scale(
+        scale: 0.82,
+        child: CupertinoSwitch(
+          value: value,
+          onChanged: onChanged,
+          activeTrackColor: isDark ? AppTheme.gold : AppTheme.navy,
+          trackColor: isDark ? Colors.white24 : AppTheme.navy.withAlpha(56),
+          thumbColor: Colors.white,
+        ),
       ),
     );
   }

@@ -9,6 +9,7 @@ import '../state/bead_skin_provider.dart';
 import '../state/locale_provider.dart';
 import '../state/purchase_provider.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ltr_app_bar.dart';
 
 /// Where the "Destekle" (Support) purchase actually happens: reached from
 /// Settings, and from the "unlock with Support" prompts on the bead-skin
@@ -69,7 +70,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: AppBar(title: Text(S.t(lang, 'supportScreenTitle'))),
+      appBar: LtrAppBar(AppBar(title: Text(S.t(lang, 'supportScreenTitle')))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
         children: [

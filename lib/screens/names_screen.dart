@@ -9,6 +9,7 @@ import '../models/dhikr_topic.dart';
 import '../models/divine_name.dart';
 import '../state/locale_provider.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ltr_app_bar.dart';
 import '../widgets/menu_button.dart';
 import '../widgets/pressable_scale.dart';
 import '../widgets/topic_filter_bar.dart';
@@ -65,10 +66,10 @@ class _NamesScreenState extends ConsumerState<NamesScreen> {
     final results = _filtered;
     final lang = ref.watch(languageProvider);
     return Scaffold(
-      appBar: AppBar(
+      appBar: LtrAppBar(AppBar(
         leading: const MenuButton(),
         title: Text(S.t(lang, 'namesOfAllahTitle')),
-      ),
+      )),
       body: Column(
         children: [
           Padding(

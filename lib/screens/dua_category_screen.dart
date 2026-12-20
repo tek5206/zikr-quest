@@ -10,6 +10,7 @@ import '../models/dhikr_topic.dart';
 import '../models/dua.dart';
 import '../state/favorites_provider.dart';
 import '../state/locale_provider.dart';
+import '../widgets/ltr_app_bar.dart';
 import '../widgets/topic_filter_bar.dart';
 import '../widgets/topic_tag_chips.dart';
 
@@ -106,9 +107,9 @@ class _DuaCategoryScreenState extends ConsumerState<DuaCategoryScreen> {
     final lang = ref.watch(languageProvider);
     final items = _filtered(lang);
     return Scaffold(
-      appBar: AppBar(
+      appBar: LtrAppBar(AppBar(
         title: Text(widget.category.localizedLabel(lang)),
-      ),
+      )),
       body: Column(
         children: [
           Padding(
