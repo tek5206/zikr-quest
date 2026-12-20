@@ -41,19 +41,20 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
   bool _isSameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
-  /// A day "needs attention" if it has a missed vakit prayer whose qada
-  /// hasn't been marked done yet — shown as a small red dot on the grid.
-  bool _dayHasPendingQada(DateTime day) {
+  /// How many vakit prayers are marked missed on [day] — 0 means every
+  /// vakit prayer is assumed prayed (the default), which is what a green
+  /// dot on the grid represents; anything above 0 is a red dot.
+  int _missedCountOn(DateTime day) {
     final repo = ref.read(dhikrRepositoryProvider);
+    var count = 0;
     for (final p in vakitPrayers) {
-      if (repo.isPrayerMissed(day, p.id) && !repo.isQadaDone(day, p.id)) {
-        return true;
-      }
+      if (repo.isPrayerMissed(day, p.id)) count++;
     }
-    return false;
+    return count;
   }
 
-  /// A day has any nafile prayed, shown as a small gold dot.
+  /// A day has any nafile prayed, shown as a small gold dot alongside the
+  /// green/red vakit-status dot.
   bool _dayHasNafile(DateTime day) {
     final repo = ref.read(dhikrRepositoryProvider);
     for (final p in nafilePrayers) {
@@ -143,7 +144,12 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
                 final day = DateTime(_visibleMonth.year, _visibleMonth.month, index - leadingBlanks + 1);
                 final isSelected = _isSameDay(day, _selectedDate);
                 final isToday = _isSameDay(day, today);
-                final hasPendingQada = _dayHasPendingQada(day);
+                // Future days show no status dot yet — there's nothing to
+                // report. Today and past days are green ("kılınan") unless
+                // a vakit prayer on that day was explicitly marked missed,
+                // in which case they're red ("kaçırılan").
+                final isFuture = day.isAfter(DateTime(today.year, today.month, today.day));
+                final missedCount = isFuture ? 0 : _missedCountOn(day);
                 final hasNafile = _dayHasNafile(day);
                 return InkWell(
                   borderRadius: BorderRadius.circular(10),
@@ -167,18 +173,18 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
                             fontWeight: isSelected || isToday ? FontWeight.w700 : FontWeight.w500,
                           ),
                         ),
-                        if (hasPendingQada || hasNafile) ...[
+                        if (!isFuture || hasNafile) ...[
                           const SizedBox(height: 2),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              if (hasPendingQada)
+                              if (!isFuture)
                                 Container(
                                   width: 5,
                                   height: 5,
                                   margin: const EdgeInsets.symmetric(horizontal: 1),
-                                  decoration: const BoxDecoration(
-                                    color: Colors.redAccent,
+                                  decoration: BoxDecoration(
+                                    color: missedCount > 0 ? Colors.redAccent : AppTheme.sage,
                                     shape: BoxShape.circle,
                                   ),
                                 ),
@@ -214,6 +220,24 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
                       .titleSmall
                       ?.copyWith(fontWeight: FontWeight.w700),
                 ),
+                if (!_selectedDate.isAfter(DateTime(today.year, today.month, today.day))) ...[
+                  const SizedBox(height: 4),
+                  Builder(builder: (context) {
+                    final missed = _missedCountOn(_selectedDate);
+                    return Text(
+                      missed == 0
+                          ? S.t(lang, 'dayStatusPrayedNote')
+                          : missed == 1
+                              ? S.t(lang, 'dayStatusMissedOneNote')
+                              : S.t(lang, 'dayStatusMissedManyNote', {'count': '$missed'}),
+                      style: TextStyle(
+                        color: missed > 0 ? Colors.redAccent : AppTheme.sage,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12.5,
+                      ),
+                    );
+                  }),
+                ],
                 const SizedBox(height: 10),
                 Text(
                   S.t(lang, 'vakitPrayersSection'),

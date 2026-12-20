@@ -108,6 +108,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
           _HomeSummaryBar(dhikrs: dhikrs, repo: repo, lang: lang),
+          const _ZikirAyahCard(),
           Padding(
             padding: const EdgeInsets.only(left: 16, bottom: 6),
             child: Align(
@@ -323,6 +324,69 @@ class _SummaryStat extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// A short, fixed set of verses on the virtue of dhikr, shown once on the
+/// Home screen as a quiet reminder of why the list below it exists. Kept
+/// in Turkish only (as given) rather than run through the 6-locale l10n
+/// system — it's devotional text the user asked to be placed verbatim,
+/// not interface copy.
+class _ZikirAyahCard extends StatelessWidget {
+  const _ZikirAyahCard();
+
+  static const _verses = [
+    ("İman edenlerin kalpleri ancak Allah'ın zikriyle mutmain olur.", 'Ra\'d, 28'),
+    ('Beni zikrediniz, anınız ki ben de sizi anayım. Bana şükredin ve küfre sapmayın.', 'Bakara, 152'),
+    (
+      'Allah\'ı nefsinde, içinde huşû ve korku ile an, gece gündüz açık gizli onu zikret...',
+      'A\'râf, 205',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: AppTheme.goldTint,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = 0; i < _verses.length; i++) ...[
+              if (i > 0) ...[
+                const SizedBox(height: 8),
+                Divider(height: 1, color: AppTheme.navy.withAlpha(30)),
+                const SizedBox(height: 8),
+              ],
+              Text(
+                '"${_verses[i].$1}"',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontStyle: FontStyle.italic,
+                      color: AppTheme.charcoalNavy,
+                      height: 1.35,
+                    ),
+              ),
+              const SizedBox(height: 3),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  '— ${_verses[i].$2}',
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: AppTheme.ochre,
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

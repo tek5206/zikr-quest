@@ -120,7 +120,11 @@ class _MainShellState extends ConsumerState<MainShell> {
 
   /// The raised, protruding Home button at dead center of the nav bar,
   /// straddling its top edge (via FloatingActionButtonLocation.centerDocked
-  /// below) rather than sitting flush with the other three destinations.
+  /// below) rather than sitting flush with the other destinations. Jumps to
+  /// the same dhikr list as the flat "Zikirler" tab (index 0) — it's a big,
+  /// prominent shortcut to it, not a separate screen — using a plain house
+  /// glyph rather than the tasbih icon, which now lives on that flat tab
+  /// where it always has.
   Widget _homeButton() {
     final selected = _index == 0;
     return SizedBox(
@@ -143,7 +147,7 @@ class _MainShellState extends ConsumerState<MainShell> {
           child: Padding(
             padding: const EdgeInsets.all(15),
             child: Image.asset(
-              'assets/icons/tasbih.png',
+              'assets/icons/home_nav.png',
               width: 34,
               height: 34,
               color: Colors.white,
@@ -168,8 +172,10 @@ class _MainShellState extends ConsumerState<MainShell> {
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       // Left and right zones are both Expanded with flex: 1 — equal width —
       // so the fixed-width center gap they sandwich (reserved for the raised
-      // Home button) lands exactly in the middle of the bar, regardless of
-      // how many items sit on each side (1 left, 2 right).
+      // Home button) lands exactly in the middle of the bar. Zikirler sits
+      // leftmost, its old position from before Home became a raised FAB —
+      // the two now point at the same screen (index 0), the FAB is just a
+      // bigger, more prominent way to reach it.
       bottomNavigationBar: _glassNavBar(
         SizedBox(
           height: 68,
@@ -177,8 +183,11 @@ class _MainShellState extends ConsumerState<MainShell> {
             children: [
               Expanded(
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [_sideItem('assets/icons/allah.png', S.t(lang, 'namesTab'), 1)],
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _sideItem('assets/icons/tasbih.png', S.t(lang, 'dhikrsTab'), 0),
+                    _sideItem('assets/icons/allah.png', S.t(lang, 'namesTab'), 1),
+                  ],
                 ),
               ),
               const SizedBox(width: 64), // reserved gap under the raised Home button

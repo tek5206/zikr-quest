@@ -165,6 +165,35 @@ class _NafileScreenState extends ConsumerState<NafileScreen> {
     );
   }
 
+  /// The 5 obligatory (vakit) prayers, collapsed into a single compact
+  /// card — just name + rak'ah count per row, no expand/description/
+  /// sources. Unlike the nafile prayers, these don't need much explaining;
+  /// what's actually useful about them (did you pray it, kaza reminders)
+  /// lives in the prayer tracker calendar above, not in a detail dropdown.
+  Widget _vakitSummaryCard(BuildContext context, AppLanguage lang) {
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (var i = 0; i < vakitPrayers.length; i++) ...[
+            if (i > 0) const Divider(height: 1),
+            ListTile(
+              dense: true,
+              title: Text(
+                vakitPrayers[i].localizedName(lang),
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              trailing: Text(
+                vakitPrayers[i].localizedRekat(lang),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final lang = ref.watch(languageProvider);
@@ -204,11 +233,8 @@ class _NafileScreenState extends ConsumerState<NafileScreen> {
           ),
           const SizedBox(height: 18),
           _sectionLabel(context, S.t(lang, 'vakitPrayersSection')),
-          ...vakitPrayers.map((p) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: _prayerCard(context, lang, p),
-              )),
-          const SizedBox(height: 10),
+          _vakitSummaryCard(context, lang),
+          const SizedBox(height: 18),
           _sectionLabel(context, S.t(lang, 'nafilePrayersSection')),
           ...nafilePrayers.map((p) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
