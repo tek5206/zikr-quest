@@ -39,12 +39,15 @@ class AppTheme {
   /// them, used in both themes so it reads as a clear, branded anchor at the
   /// bottom of every screen. The bar itself is transparent here — MainShell
   /// wraps it in a frosted-glass pane (blur + semi-transparent gold) that
-  /// supplies the actual background, so content can show through it. Kept
-  /// compact (lower height, smaller icons handled in MainShell) and the
-  /// selected tab gets a solid navy pill behind a white icon, rather than a
-  /// faint tint — same look in light and dark mode.
+  /// supplies the actual background, so content can show through it. Sized
+  /// a little taller than a bare-minimum compact bar, and the selected
+  /// label steps up in size along with the larger selected icon (see
+  /// MainShell._navIcon), so the active tab visibly fills more of its slot
+  /// rather than just a small icon floating in space — the selected tab
+  /// also gets a solid navy pill behind a white icon, rather than a faint
+  /// tint — same look in light and dark mode.
   static NavigationBarThemeData get _navBarTheme => NavigationBarThemeData(
-        height: 60,
+        height: 68,
         backgroundColor: Colors.transparent,
         indicatorColor: navy,
         indicatorShape: const StadiumBorder(),
@@ -53,8 +56,8 @@ class AppTheme {
           final selected = states.contains(MaterialState.selected);
           return TextStyle(
             color: charcoalNavy.withAlpha(selected ? 255 : 158),
-            fontSize: 11,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            fontSize: selected ? 12.5 : 11,
+            fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
           );
         }),
       );

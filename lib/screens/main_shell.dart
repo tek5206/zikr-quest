@@ -8,12 +8,15 @@ import '../state/locale_provider.dart';
 import '../theme/app_theme.dart';
 import 'duas_screen.dart';
 import 'home_screen.dart';
+import 'nafile_screen.dart';
 import 'names_screen.dart';
-import 'settings_screen.dart';
 
 /// The app's root screen once signed in: a bottom navigation bar switching
-/// between the dhikr list (Home), the 99 Names of Allah, Duas, and
-/// Settings (account, preferences, goals, badges, favorites, about).
+/// between the dhikr list (Home), the 99 Names of Allah, Duas, and the
+/// Nafile (voluntary) prayers guide. Settings (account, preferences,
+/// activity, about) no longer has its own tab — it's reached from the
+/// hamburger menu at the top of each of these four screens instead, which
+/// freed up the fourth nav slot for Nafile.
 class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key});
 
@@ -28,19 +31,20 @@ class _MainShellState extends ConsumerState<MainShell> {
     HomeScreen(),
     NamesScreen(),
     DuasScreen(),
-    SettingsScreen(),
+    NafileScreen(),
   ];
 
   /// Tints a line-art PNG icon to match the gold nav bar. Selected sits on
-  /// top of the navy indicator pill (see AppTheme._navBarTheme), so it's
-  /// tinted white there; unselected stays charcoal-navy, softened.
+  /// top of the navy indicator pill (see AppTheme._navBarTheme) and is drawn
+  /// a bit larger so the selected destination visibly fills more of its
+  /// slot, rather than just a small icon floating in empty space.
   static Widget _navIcon(String asset, {required bool selected}) {
     return Opacity(
       opacity: selected ? 1 : 0.62,
       child: Image.asset(
         asset,
-        width: 24,
-        height: 24,
+        width: selected ? 27 : 24,
+        height: selected ? 27 : 24,
         color: selected ? Colors.white : AppTheme.charcoalNavy,
         colorBlendMode: BlendMode.srcIn,
       ),
@@ -106,9 +110,9 @@ class _MainShellState extends ConsumerState<MainShell> {
               label: S.t(lang, 'duasTab'),
             ),
             NavigationDestination(
-              icon: _navIcon('assets/icons/settings.png', selected: false),
-              selectedIcon: _navIcon('assets/icons/settings.png', selected: true),
-              label: S.t(lang, 'settingsTab'),
+              icon: _navIcon('assets/icons/nafile.png', selected: false),
+              selectedIcon: _navIcon('assets/icons/nafile.png', selected: true),
+              label: S.t(lang, 'nafileTab'),
             ),
           ],
         ),

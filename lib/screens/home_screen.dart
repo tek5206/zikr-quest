@@ -12,6 +12,7 @@ import '../state/profile_providers.dart';
 import '../state/providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/pressable_scale.dart';
+import '../widgets/menu_button.dart';
 import '../widgets/topic_filter_bar.dart';
 import 'counter_screen.dart';
 import 'custom_dhikr_screen.dart';
@@ -66,6 +67,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const MenuButton(),
         title: Text(S.t(lang, 'dhikrsTab')),
         actions: [
           IconButton(

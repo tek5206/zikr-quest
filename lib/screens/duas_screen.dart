@@ -5,6 +5,7 @@ import '../l10n/strings.dart';
 import '../models/dua.dart';
 import '../state/locale_provider.dart';
 import '../theme/app_theme.dart';
+import '../widgets/menu_button.dart';
 import 'dua_category_screen.dart';
 import 'prophets_duas_screen.dart';
 
@@ -80,6 +81,7 @@ class DuasScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const MenuButton(),
         title: Text(S.t(lang, 'duasTitle')),
       ),
       body: ListView.separated(
