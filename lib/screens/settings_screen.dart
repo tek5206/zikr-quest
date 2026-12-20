@@ -244,7 +244,6 @@ class SettingsScreen extends ConsumerWidget {
                 color: Colors.redAccent,
                 title: S.t(lang, 'supportScreenTitle'),
                 trailingText: premiumUnlocked ? S.t(lang, 'supportUnlockedTrailing') : null,
-                subtitle: premiumUnlocked ? null : S.t(lang, 'supportSettingsSubtitle'),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const SupportScreen()),
                 ),

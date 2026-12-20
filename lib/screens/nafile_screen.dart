@@ -27,12 +27,13 @@ class _NafileScreenState extends ConsumerState<NafileScreen> {
   final Set<String> _sourcesExpanded = {};
 
   Widget _sectionLabel(BuildContext context, String text) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
       child: Text(
         text,
         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              color: AppTheme.charcoalNavy.withAlpha(170),
+              color: isDark ? Colors.white70 : AppTheme.charcoalNavy.withAlpha(170),
               fontWeight: FontWeight.w700,
               letterSpacing: 0.2,
             ),
@@ -43,6 +44,11 @@ class _NafileScreenState extends ConsumerState<NafileScreen> {
   Widget _prayerCard(BuildContext context, AppLanguage lang, NafilePrayer prayer) {
     final isExpanded = _expanded.contains(prayer.id);
     final sourcesOpen = _sourcesExpanded.contains(prayer.id);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    // "Sources" (hadith/ayet citations) used plain navy text and icons —
+    // fine on the light Card background this screen always used to have,
+    // unreadable once the Card itself goes dark in dark mode.
+    final sourcesAccent = isDark ? AppTheme.gold : AppTheme.navy;
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -111,19 +117,19 @@ class _NafileScreenState extends ConsumerState<NafileScreen> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.menu_book_outlined, size: 15, color: AppTheme.navy),
+                              Icon(Icons.menu_book_outlined, size: 15, color: sourcesAccent),
                               const SizedBox(width: 6),
                               Text(
                                 S.t(lang, 'sourcesLabel'),
-                                style: const TextStyle(
-                                  color: AppTheme.navy,
+                                style: TextStyle(
+                                  color: sourcesAccent,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
                               Icon(
                                 sourcesOpen ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
                                 size: 18,
-                                color: AppTheme.navy,
+                                color: sourcesAccent,
                               ),
                             ],
                           ),
@@ -142,7 +148,9 @@ class _NafileScreenState extends ConsumerState<NafileScreen> {
                                         child: Text(
                                           '• $s',
                                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                                color: AppTheme.charcoalNavy.withAlpha(190),
+                                                color: isDark
+                                                    ? Colors.white70
+                                                    : AppTheme.charcoalNavy.withAlpha(190),
                                                 fontStyle: FontStyle.italic,
                                               ),
                                         ),
@@ -171,21 +179,38 @@ class _NafileScreenState extends ConsumerState<NafileScreen> {
   /// what's actually useful about them (did you pray it, kaza reminders)
   /// lives in the prayer tracker calendar above, not in a detail dropdown.
   Widget _vakitSummaryCard(BuildContext context, AppLanguage lang) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
           for (var i = 0; i < vakitPrayers.length; i++) ...[
             if (i > 0) const Divider(height: 1),
-            ListTile(
-              dense: true,
-              title: Text(
-                vakitPrayers[i].localizedName(lang),
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-              trailing: Text(
-                vakitPrayers[i].localizedRekat(lang),
-                style: Theme.of(context).textTheme.bodySmall,
+            // Name and rak'ah count are stacked rather than put side by
+            // side (e.g. in a ListTile's title/trailing) — some languages'
+            // rak'ah text runs long (Isha's "4 sunnah + 4 fard + 2 sunnah +
+            // 3 witr rak'ahs"), and a trailing widget with no width limit
+            // of its own claims however much space it needs, which then
+            // squeezed the name down to almost nothing and made it wrap
+            // one letter per line. Stacked, each line gets the full card
+            // width and just wraps normally regardless of language.
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    vakitPrayers[i].localizedName(lang),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    vakitPrayers[i].localizedRekat(lang),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: isDark ? Colors.white70 : null,
+                        ),
+                  ),
+                ],
               ),
             ),
           ],

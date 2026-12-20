@@ -757,8 +757,11 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                                   // beside the name. Flexible sizes the text
                                   // to its own content (up to the available
                                   // width), so the icon lands immediately
-                                  // next to it.
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  // next to it. Centered (not top-aligned)
+                                  // so the icon's own vertical middle lines
+                                  // up with the name text's middle, rather
+                                  // than with the top of its line box.
+                                  crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
                                     Flexible(
                                       child: Text(
@@ -771,7 +774,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                                                 ),
                                       ),
                                     ),
-                                    const SizedBox(width: 6),
+                                    const SizedBox(width: 4),
                                     // Replaces the old "Zikri değiştir" text
                                     // link — a small icon right next to the
                                     // name does the same thing with less
@@ -785,8 +788,8 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                                           _showChangeDhikrSheet(context, lang, dhikr),
                                       icon: Image.asset(
                                         'assets/icons/change_dhikr.png',
-                                        width: 18,
-                                        height: 18,
+                                        width: 14,
+                                        height: 14,
                                         color: _linkOnWhite,
                                         colorBlendMode: BlendMode.srcIn,
                                       ),

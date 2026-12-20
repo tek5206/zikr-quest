@@ -197,6 +197,18 @@ class _UnlockedBanner extends StatelessWidget {
 /// with the store's price when that plan's product is configured, or the
 /// same not-found/unavailable/retry treatment the single-product screen
 /// used to show, scoped to just the selected plan.
+///
+/// Until each plan's product actually exists in both store consoles, there
+/// is no real store price to show on its card — these target prices are
+/// shown there instead so the pricing design reads as finished rather than
+/// blank. They're cosmetic only: the "Continue" button below the cards
+/// still reflects the real purchasability of whichever plan is selected,
+/// and once a plan's store listing is live its card switches to the
+/// store's own localized price automatically.
+const String _kMonthlyTargetPrice = '£2.99';
+const String _kAnnualTargetPrice = '£12.99';
+const String _kLifetimeTargetPrice = '£19.99';
+
 class _PlanPicker extends StatelessWidget {
   final Map<PremiumPlan, SupportProductInfo> plans;
   final PremiumPlan selected;
@@ -222,29 +234,29 @@ class _PlanPicker extends StatelessWidget {
     return Column(
       children: [
         _PlanCard(
-          color: const Color(0xFFE8914A),
+          color: AppTheme.sage,
           title: S.t(lang, 'premiumMonthlyPlanTitle'),
           subtitle: S.t(lang, 'premiumMonthlyPlanSubtitle'),
-          price: plans[PremiumPlan.monthly]?.product?.price,
+          price: plans[PremiumPlan.monthly]?.product?.price ?? _kMonthlyTargetPrice,
           selected: selected == PremiumPlan.monthly,
           onTap: () => onSelect(PremiumPlan.monthly),
         ),
         const SizedBox(height: 14),
         _PlanCard(
-          color: const Color(0xFF6C5CE0),
+          color: AppTheme.navy,
           title: S.t(lang, 'premiumAnnualPlanTitle'),
           subtitle: S.t(lang, 'premiumAnnualPlanSubtitle'),
-          price: plans[PremiumPlan.annual]?.product?.price,
+          price: plans[PremiumPlan.annual]?.product?.price ?? _kAnnualTargetPrice,
           selected: selected == PremiumPlan.annual,
           badgeText: S.t(lang, 'premiumDiscountBadge'),
           onTap: () => onSelect(PremiumPlan.annual),
         ),
         const SizedBox(height: 14),
         _PlanCard(
-          color: const Color(0xFF3FA66B),
+          color: AppTheme.ochre,
           title: S.t(lang, 'premiumLifetimePlanTitle'),
           subtitle: S.t(lang, 'premiumLifetimePlanSubtitle'),
-          price: plans[PremiumPlan.lifetime]?.product?.price,
+          price: plans[PremiumPlan.lifetime]?.product?.price ?? _kLifetimeTargetPrice,
           selected: selected == PremiumPlan.lifetime,
           badgeText: S.t(lang, 'premiumBestsellerBadge'),
           onTap: () => onSelect(PremiumPlan.lifetime),

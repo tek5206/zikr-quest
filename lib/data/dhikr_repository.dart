@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../l10n/app_language.dart';
 import '../l10n/strings.dart';
 import '../models/dhikr.dart';
+import '../models/divine_name.dart';
 import '../models/reminder.dart';
 import '../services/notification_service.dart';
 
@@ -422,10 +423,13 @@ class DhikrRepository {
     return raw.map(_customDhikrFromMap).toList();
   }
 
-  /// Yerleşik + kullanıcı tanımlı tüm zikirler — toplu istatistikler
+  /// Yerleşik + kullanıcı tanımlı + Allah'ın 99 ismi — toplu istatistikler
   /// (toplam, günlük/haftalık/aylık seriler, en çok çekilenler) bu listeyi
-  /// kullanır, böylece özel bir zikir de tüm sayımlara dahil olur.
-  List<Dhikr> get allDhikrs => [...builtInDhikrs, ...customDhikrs];
+  /// kullanır, böylece özel bir zikir ya da bir isim de tüm sayımlara dahil
+  /// olur. 99 isim burada yoksa, sadece onlardan çekilen bir zikir toplam
+  /// sayıya/"en çok çekilen" listesine hiç girmiyordu.
+  List<Dhikr> get allDhikrs =>
+      [...builtInDhikrs, ...customDhikrs, ...divineNames.map((n) => n.toDhikr())];
 
   static List<int> _presetsFor(int target) {
     final set = <int>{if (target > 0) target, 33, 100};

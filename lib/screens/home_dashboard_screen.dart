@@ -10,6 +10,7 @@ import '../models/divine_name.dart';
 import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
 import '../state/providers.dart';
+import '../state/stats_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ltr_app_bar.dart';
 import '../widgets/menu_button.dart';
@@ -27,37 +28,43 @@ class HomeDashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final repo = ref.watch(dhikrRepositoryProvider);
     final dhikrs = ref.watch(dhikrListProvider);
     final lang = ref.watch(languageProvider);
     final pendingQada = ref.watch(pendingQadaCountProvider);
+    // Everything here comes from dhikrStatsProvider rather than reading the
+    // repository's fields directly — this screen stays mounted (it's one of
+    // MainShell's IndexedStack children) rather than being rebuilt on every
+    // tab switch, so without watching a provider that CounterScreen
+    // actually invalidates on every tap, it kept showing whatever was true
+    // the last time it happened to rebuild instead of the latest count.
+    final stats = ref.watch(dhikrStatsProvider);
+
+    // Every nameable dhikr a stats id could refer to — the "Zikirler" list's
+    // own dhikrs plus the 99 Names of Allah (also recited from the same
+    // counter screen, and included in every stats total too).
+    final byId = {
+      for (final d in [...dhikrs, ...divineNames.map((n) => n.toDhikr())]) d.id: d,
+    };
 
     String labelFor(Dhikr d) {
       final label = ContentTranslations.dhikrTransliteration(d, lang);
       return label.isEmpty ? d.transliteration : label;
     }
 
-    String? lastLabel;
-    final lastId = repo.lastActiveDhikrId;
-    if (lastId != null) {
-      final all = [...dhikrs, ...divineNames.map((n) => n.toDhikr())];
-      for (final d in all) {
-        if (d.id == lastId) {
-          lastLabel = labelFor(d);
-          break;
-        }
-      }
-    }
+    final lastDhikr = byId[stats.lastActiveDhikrId];
+    final lastLabel = lastDhikr == null ? null : labelFor(lastDhikr);
 
-    // Built-in + custom dhikrs only (the same scope as the "Zikirler" tab's
-    // own list) that have ever been counted at least once, most-pulled first.
-    final counted = dhikrs
-        .map((d) => (dhikr: d, total: repo.totalFor(d.id)))
-        .where((e) => e.total > 0)
-        .toList()
-      ..sort((a, b) => b.total.compareTo(a.total));
-    final topDhikrs = counted.take(5).toList();
+    final topDhikrs = <({Dhikr dhikr, int total})>[
+      for (final entry in stats.topDhikrs)
+        if (byId[entry.key] case final d?) (dhikr: d, total: entry.value),
+    ];
     final mostPulled = topDhikrs.isEmpty ? null : topDhikrs.first;
+    // The gold-tint cards below (_StatTile, _AyahCard) keep a fixed light
+    // background in both themes, so their navy text stays readable either
+    // way — but text sitting straight on the scaffold body, or inside a
+    // plain Card, needs to switch to something light in dark mode instead
+    // of staying the same near-black green.
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       appBar: LtrAppBar(AppBar(
@@ -75,7 +82,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                 child: _StatTile(
                   icon: Icons.auto_awesome,
                   label: S.t(lang, 'todayDhikrTotalLabel'),
-                  value: '${repo.todayTotalAll}',
+                  value: '${stats.todayTotal}',
                 ),
               ),
               if (lastLabel != null) ...[
@@ -141,7 +148,9 @@ class HomeDashboardScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
                 S.t(lang, 'noDhikrYetLabel'),
-                style: TextStyle(color: AppTheme.charcoalNavy.withAlpha(170)),
+                style: TextStyle(
+                  color: isDark ? Colors.white70 : AppTheme.charcoalNavy.withAlpha(170),
+                ),
               ),
             )
           else ...[
@@ -149,7 +158,7 @@ class HomeDashboardScreen extends ConsumerWidget {
               S.t(lang, 'topDhikrsSection'),
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.charcoalNavy.withAlpha(190),
+                    color: isDark ? Colors.white70 : AppTheme.charcoalNavy.withAlpha(190),
                   ),
             ),
             const SizedBox(height: 6),
@@ -169,7 +178,10 @@ class HomeDashboardScreen extends ConsumerWidget {
                       title: Text(labelFor(topDhikrs[i].dhikr)),
                       trailing: Text(
                         '${topDhikrs[i].total}',
-                        style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.navy),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: isDark ? AppTheme.gold : AppTheme.navy,
+                        ),
                       ),
                     ),
                   ],

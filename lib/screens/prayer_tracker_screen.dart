@@ -78,6 +78,7 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
     // Monday = 0 .. Sunday = 6, so the grid always starts on Monday.
     final leadingBlanks = (firstOfMonth.weekday + 6) % 7;
     final today = DateTime.now();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       appBar: LtrAppBar(AppBar(title: Text(S.t(lang, 'prayerTrackerTitle')))),
@@ -121,7 +122,7 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
                           child: Text(
                             l,
                             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                  color: AppTheme.charcoalNavy.withAlpha(140),
+                                  color: isDark ? Colors.white60 : AppTheme.charcoalNavy.withAlpha(140),
                                 ),
                           ),
                         ),
@@ -242,7 +243,7 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
                 Text(
                   S.t(lang, 'vakitPrayersSection'),
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: AppTheme.charcoalNavy.withAlpha(170),
+                        color: isDark ? Colors.white70 : AppTheme.charcoalNavy.withAlpha(170),
                       ),
                 ),
                 const SizedBox(height: 4),
@@ -258,7 +259,7 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
                 Text(
                   S.t(lang, 'nafilePrayersSection'),
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: AppTheme.charcoalNavy.withAlpha(170),
+                        color: isDark ? Colors.white70 : AppTheme.charcoalNavy.withAlpha(170),
                       ),
                 ),
                 const SizedBox(height: 4),

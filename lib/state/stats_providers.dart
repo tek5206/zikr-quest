@@ -28,6 +28,14 @@ class DhikrStats {
   final int currentStreak;
   final int longestStreak;
 
+  /// Today's combined total across every dhikr type, and the id of the
+  /// dhikr (or 99-Names entry) most recently tapped — both read by the
+  /// Home dashboard. Kept here rather than read straight off the
+  /// repository in that screen so a tap anywhere refreshes them too (see
+  /// `CounterScreen._onTap`, which invalidates this whole provider).
+  final int todayTotal;
+  final String? lastActiveDhikrId;
+
   /// Percentage change between the last 7 days and the 7 days before that
   /// (e.g. 25.0 means a 25% increase); null when there is nothing to
   /// compare against (previous week had zero activity).
@@ -43,6 +51,8 @@ class DhikrStats {
     required this.currentStreak,
     required this.longestStreak,
     required this.weekChangePercent,
+    required this.todayTotal,
+    required this.lastActiveDhikrId,
   });
 }
 
@@ -61,5 +71,7 @@ final dhikrStatsProvider = Provider<DhikrStats>((ref) {
     currentStreak: repo.currentStreak,
     longestStreak: repo.longestStreak,
     weekChangePercent: change,
+    todayTotal: repo.todayTotalAll,
+    lastActiveDhikrId: repo.lastActiveDhikrId,
   );
 });

@@ -44,12 +44,17 @@ class LegalLinksCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    // This card's background follows the theme (plain Card, no fixed
+    // color), so a hardcoded navy icon — fine on a light card — nearly
+    // disappeared once the card itself went dark.
+    final iconColor = isDark ? AppTheme.gold : AppTheme.navy;
     final rows = <Widget>[];
     void addRow(IconData icon, String titleKey, String url) {
       if (rows.isNotEmpty) rows.add(const Divider(height: 1));
       rows.add(
         ListTile(
-          leading: Icon(icon, color: AppTheme.navy),
+          leading: Icon(icon, color: iconColor),
           title: Text(S.t(lang, titleKey)),
           trailing: const Icon(Icons.open_in_new, size: 18),
           onTap: () => openLegalLink(context, url, lang),
