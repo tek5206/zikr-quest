@@ -88,6 +88,12 @@ dev_dependencies:
   flutter_lints: ^4.0.0
   hive_generator: ^2.0.1
   build_runner: ^2.4.11
+  # Firestore/Auth flow tests use these in-memory fakes instead of real
+  # Firebase — fake_cloud_firestore 3.x targets cloud_firestore 5.x (we're
+  # on ^5.4.4), firebase_auth_mocks 0.14.x targets firebase_auth 5.x (we're
+  # on ^5.3.1), per each package's own compatibility table.
+  fake_cloud_firestore: ^3.1.0
+  firebase_auth_mocks: ^0.14.2
 
 flutter:
   uses-material-design: true

@@ -4,6 +4,7 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../models/reminder.dart';
+import 'reminder_scheduling.dart' as scheduling;
 
 /// Thin wrapper around flutter_local_notifications for the app's single use
 /// case: daily repeating "don't forget your dhikr" reminders, at times the
@@ -72,7 +73,7 @@ class NotificationService {
     return granted;
   }
 
-  int _notificationIdFor(String reminderId) => reminderId.hashCode & 0x7fffffff;
+  int _notificationIdFor(String reminderId) => scheduling.notificationIdFor(reminderId);
 
   /// Tüm hatırlatmaları iptal edip, etkin olanları yeniden kurar. Hatırlatma
   /// listesi her değiştiğinde ve uygulama her açılışında çağrılır (ör.
@@ -96,17 +97,15 @@ class NotificationService {
     required String body,
   }) async {
     final now = tz.TZDateTime.now(tz.local);
-    var scheduled = tz.TZDateTime(
+    final next = scheduling.nextFireTime(reminder, now);
+    final scheduled = tz.TZDateTime(
       tz.local,
-      now.year,
-      now.month,
-      now.day,
-      reminder.hour,
-      reminder.minute,
+      next.year,
+      next.month,
+      next.day,
+      next.hour,
+      next.minute,
     );
-    if (scheduled.isBefore(now)) {
-      scheduled = scheduled.add(const Duration(days: 1));
-    }
 
     await _plugin.zonedSchedule(
       _notificationIdFor(reminder.id),

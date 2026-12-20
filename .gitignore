@@ -17,3 +17,5 @@ android/key.properties
 *.lock
 coverage/
 .DS_Store
+functions/node_modules/
+firebase-debug.log

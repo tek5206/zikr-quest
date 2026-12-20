@@ -21,7 +21,43 @@ service cloud.firestore {
     // ama yalnızca kendi profiline yazabilir.
     match /profiles/{uid} {
       allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == uid;
+
+      // Beyond "only the owner can write", this also validates the
+      // *content* of every write — previously any signed-in user could set
+      // their own totalAllTime/currentStreak to any number at all (e.g. via
+      // the Firestore REST API directly, bypassing the app entirely) and
+      // top the leaderboard. Now a write must additionally satisfy:
+      //   - correct types and non-negative numbers
+      //   - weekTotal never exceeds totalAllTime
+      //   - displayName, if present, is a reasonably short string
+      //   - totalAllTime never moves backwards, and never jumps by more
+      //     than kMaxTotalDeltaPerWrite in a single write (resets on
+      //     sign-up are still allowed up to kMaxInitialTotal)
+      //   - currentStreak only ever increases by at most 1 per write (it
+      //     can still drop to 0, just never jump upward by more than one)
+      // This alone (no Cloud Functions / billing plan needed) blocks the
+      // obvious cheat of hand-editing the document to an absurd value. It
+      // does not stop a more patient cheat that stays within these caps
+      // across many small writes — that would need a Cloud Function doing
+      // server-side, time-aware validation instead.
+      allow write: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.totalAllTime is int
+        && request.resource.data.totalAllTime >= 0
+        && request.resource.data.weekTotal is int
+        && request.resource.data.weekTotal >= 0
+        && request.resource.data.weekTotal <= request.resource.data.totalAllTime
+        && request.resource.data.currentStreak is int
+        && request.resource.data.currentStreak >= 0
+        && request.resource.data.currentStreak <= 36500
+        && (!('displayName' in request.resource.data)
+            || request.resource.data.displayName == null
+            || (request.resource.data.displayName is string
+                && request.resource.data.displayName.size() <= 60))
+        && (resource == null
+            ? request.resource.data.totalAllTime <= 10000000
+            : (request.resource.data.totalAllTime >= resource.data.totalAllTime
+               && request.resource.data.totalAllTime - resource.data.totalAllTime <= 200000
+               && request.resource.data.currentStreak <= resource.data.currentStreak + 1));
     }
   }
 }
