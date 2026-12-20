@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../l10n/app_language.dart';
 import '../l10n/strings.dart';
@@ -71,6 +72,59 @@ class SettingsScreen extends ConsumerWidget {
     );
     if (selected != null) {
       ref.read(languageProvider.notifier).setLanguage(selected);
+    }
+  }
+
+  /// Clears Flutter's in-memory image cache plus whatever the app has
+  /// written to its OS temp directory (cached/downsampled images, anything
+  /// a package writes there) — never app data or Hive boxes, those aren't
+  /// "cache" and live elsewhere. Confirms first since this is destructive
+  /// (cached images will simply be re-fetched/re-decoded next time they're
+  /// needed, so nothing is actually lost — but the confirm still matters
+  /// because the action is irreversible and the result isn't obvious).
+  Future<void> _clearCache(BuildContext context, WidgetRef ref, AppLanguage lang) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(S.t(lang, 'clearCacheTitle')),
+        content: Text(S.t(lang, 'clearCacheConfirmBody')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(S.t(lang, 'cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(S.t(lang, 'clearCacheTitle')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      PaintingBinding.instance.imageCache.clear();
+      PaintingBinding.instance.imageCache.clearLiveImages();
+      final dir = await getTemporaryDirectory();
+      if (await dir.exists()) {
+        await for (final entity in dir.list()) {
+          try {
+            await entity.delete(recursive: true);
+          } catch (_) {
+            // One stray locked/in-use file shouldn't stop the rest.
+          }
+        }
+      }
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..clearSnackBars()
+          ..showSnackBar(SnackBar(content: Text(S.t(lang, 'clearCacheDone'))));
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..clearSnackBars()
+          ..showSnackBar(SnackBar(content: Text(S.t(lang, 'genericErrorTryAgain'))));
+      }
     }
   }
 
@@ -165,9 +219,15 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 title: Text(
                   displayName,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w600, fontSize: 15.5),
                 ),
-                subtitle: Text(S.t(lang, 'dayStreak', {'n': '${stats.currentStreak}'})),
+                subtitle: Text(
+                  S.t(lang, 'dayStreak', {'n': '${stats.currentStreak}'}),
+                  style: const TextStyle(fontSize: 12.5),
+                ),
                 trailing: Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const ProfileEditScreen()),
@@ -315,6 +375,13 @@ class SettingsScreen extends ConsumerWidget {
                   MaterialPageRoute(builder: (_) => const AboutScreen()),
                 ),
               ),
+              const _SettingsDivider(),
+              _SettingsTile(
+                icon: Icons.cleaning_services_rounded,
+                color: Colors.cyan,
+                title: S.t(lang, 'clearCacheTitle'),
+                onTap: () => _clearCache(context, ref, lang),
+              ),
             ],
           ),
           const SizedBox(height: 28),
@@ -453,16 +520,19 @@ class _SettingsTile extends StatelessWidget {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       leading: _IconBadge(icon: icon, color: color),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
-      subtitle: subtitle == null ? null : Text(subtitle!),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14.5)),
+      subtitle: subtitle == null ? null : Text(subtitle!, style: const TextStyle(fontSize: 12.5)),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (trailingText != null) ...[
-            Text(trailingText!, style: TextStyle(color: scheme.onSurfaceVariant)),
+            Text(
+              trailingText!,
+              style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
+            ),
             const SizedBox(width: 6),
           ],
-          Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+          Icon(Icons.chevron_right, color: scheme.onSurfaceVariant, size: 20),
         ],
       ),
       onTap: onTap,
@@ -492,7 +562,7 @@ class _SettingsSwitchTile extends StatelessWidget {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       leading: _IconBadge(icon: icon, color: color),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14.5)),
       // Switch only: the row itself has no onTap, so only tapping the
       // AppSwitch toggles the setting.
       trailing: AppSwitch(value: value, onChanged: onChanged),
@@ -511,6 +581,7 @@ class _SectionLabel extends StatelessWidget {
       child: Text(
         text.toUpperCase(),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              fontSize: 10.5,
               letterSpacing: 0.6,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w700,

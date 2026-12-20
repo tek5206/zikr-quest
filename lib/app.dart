@@ -64,14 +64,19 @@ class _ZikrQuestAppState extends ConsumerState<ZikrQuestApp> {
   Future<void> _handlePurchaseUpdates(List<PurchaseDetails> purchases) async {
     final purchaseService = ref.read(purchaseServiceProvider);
     for (final purchase in purchases) {
-      if (purchase.productID == kSupportProductId &&
+      if (kPremiumProductIds.contains(purchase.productID) &&
           (purchase.status == PurchaseStatus.purchased ||
               purchase.status == PurchaseStatus.restored)) {
         // Not: doğrulama burada istemci tarafında yapılıyor (sunucu tarafı
         // makbuz doğrulaması yok) — bu, ücretli içerik kilidi açan değil,
         // geliştiriciyi "destekleme" amaçlı tek bir ürün için kabul
         // edilebilir bir basitleştirme; yüksek değerli bir ürün eklenirse
-        // bu noktaya sunucu tarafı doğrulama eklenmeli.
+        // bu noktaya sunucu tarafı doğrulama eklenmeli. Aboneliklerde
+        // (aylık/yıllık) ayrıca bir eksik var: burada abonelik süresi
+        // dolduğunda premium'u otomatik kilitleyen bir mekanizma yok —
+        // bir kez satın alınca kalıcı olarak açılıyor, tıpkı ömür boyu
+        // plan gibi. Gerçek gelir için bu ekrana geçmeden önce bu nokta
+        // ele alınmalı.
         await ref.read(premiumUnlockedProvider.notifier).unlock();
         // Only a genuinely new purchase, never the silent restore that runs
         // on every app start — otherwise this event would fire again for an

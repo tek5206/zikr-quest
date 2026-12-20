@@ -32,8 +32,13 @@ class AppTheme {
 
   /// Extra bottom padding tab screens reserve so their last list item isn't
   /// hidden under the floating glass nav bar (see MainShell), which floats
-  /// over the content rather than reserving its own layout space.
-  static const navBarClearance = 96.0;
+  /// over the content rather than reserving its own layout space. Sized to
+  /// clear not just the bar itself but the raised Home button, which (via
+  /// FloatingActionButtonLocation.centerDocked) straddles the bar's top
+  /// edge and pokes up well above it — a smaller value left list items
+  /// peeking out from under that button on phones with a bottom safe-area
+  /// inset (the home-indicator gesture bar).
+  static const navBarClearance = 148.0;
 
   /// Nav bar: charcoal-navy icons/labels over whatever background is behind
   /// them, used in both themes so it reads as a clear, branded anchor at the

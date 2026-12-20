@@ -11,14 +11,16 @@ import '../state/purchase_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ltr_app_bar.dart';
 
-/// Where the "Destekle" (Support) purchase actually happens: reached from
-/// Settings, and from the "unlock with Support" prompts on the bead-skin
-/// picker and the stats screen's PDF-export button. Shows the store's own
-/// localized price, starts the purchase, and offers the required "restore
-/// purchases" button. The purchase's actual result (success/failure) is
-/// handled app-wide by the stream listener in app.dart, not here — this
-/// screen only starts the request and lets the resulting unlocked state
-/// (watched from [premiumUnlockedProvider]) redraw itself underneath.
+/// Where "Premium'a Geç" (Upgrade to Premium) actually happens: reached
+/// from Settings, and from the "unlock with Support" prompts on the
+/// bead-skin picker and the stats screen's PDF-export button. Shows 3
+/// selectable plans (monthly/annual subscriptions, lifetime one-time) with
+/// the store's own localized price for whichever ones are configured, lets
+/// the user pick one, and starts the purchase for that plan. The purchase's
+/// actual result (success/failure) is handled app-wide by the stream
+/// listener in app.dart, not here — this screen only starts the request and
+/// lets the resulting unlocked state (watched from [premiumUnlockedProvider])
+/// redraw itself underneath.
 class SupportScreen extends ConsumerStatefulWidget {
   const SupportScreen({super.key});
 
@@ -28,6 +30,9 @@ class SupportScreen extends ConsumerStatefulWidget {
 
 class _SupportScreenState extends ConsumerState<SupportScreen> {
   bool _busy = false;
+  // Annual pre-selected: it's the plan carrying the "50% Discount" badge,
+  // same as the reference layout this screen follows.
+  PremiumPlan _selected = PremiumPlan.annual;
 
   void _showSnack(String text) {
     if (!mounted) return;
@@ -66,7 +71,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
   Widget build(BuildContext context) {
     final lang = ref.watch(languageProvider);
     final unlocked = ref.watch(premiumUnlockedProvider);
-    final productAsync = ref.watch(supportProductProvider);
+    final plansAsync = ref.watch(premiumPlansProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
@@ -112,13 +117,15 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
           if (unlocked)
             _UnlockedBanner(text: S.t(lang, 'supportAlreadyUnlocked'))
           else
-            productAsync.when(
-              data: (info) => _ProductSection(
-                info: info,
+            plansAsync.when(
+              data: (plans) => _PlanPicker(
+                plans: plans,
+                selected: _selected,
                 busy: _busy,
                 lang: lang,
+                onSelect: (plan) => setState(() => _selected = plan),
                 onBuy: _buy,
-                onRetry: () => ref.invalidate(supportProductProvider),
+                onRetry: () => ref.invalidate(premiumPlansProvider),
               ),
               loading: () => const Padding(
                 padding: EdgeInsets.symmetric(vertical: 16),
@@ -127,7 +134,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
               error: (_, __) => _ErrorSection(
                 text: S.t(lang, 'supportUnavailable'),
                 lang: lang,
-                onRetry: () => ref.invalidate(supportProductProvider),
+                onRetry: () => ref.invalidate(premiumPlansProvider),
               ),
             ),
           const SizedBox(height: 20),
@@ -185,50 +192,226 @@ class _UnlockedBanner extends StatelessWidget {
   }
 }
 
-class _ProductSection extends StatelessWidget {
-  final SupportProductInfo info;
+/// The 3 plan cards plus, directly under them, a single action area that
+/// tracks whichever plan is currently selected — a real "Continue" button
+/// with the store's price when that plan's product is configured, or the
+/// same not-found/unavailable/retry treatment the single-product screen
+/// used to show, scoped to just the selected plan.
+class _PlanPicker extends StatelessWidget {
+  final Map<PremiumPlan, SupportProductInfo> plans;
+  final PremiumPlan selected;
   final bool busy;
   final AppLanguage lang;
+  final ValueChanged<PremiumPlan> onSelect;
   final Future<void> Function(ProductDetails) onBuy;
   final VoidCallback onRetry;
 
-  const _ProductSection({
-    required this.info,
+  const _PlanPicker({
+    required this.plans,
+    required this.selected,
     required this.busy,
     required this.lang,
+    required this.onSelect,
     required this.onBuy,
     required this.onRetry,
   });
 
   @override
   Widget build(BuildContext context) {
-    switch (info.status) {
-      case SupportProductStatus.available:
-        final product = info.product!;
-        return FilledButton(
-          onPressed: busy ? null : () => onBuy(product),
-          style: FilledButton.styleFrom(
-            backgroundColor: AppTheme.navy,
-            padding: const EdgeInsets.symmetric(vertical: 14),
+    final selectedInfo = plans[selected] ?? const SupportProductInfo(SupportProductStatus.notFound);
+    return Column(
+      children: [
+        _PlanCard(
+          color: const Color(0xFFE8914A),
+          title: S.t(lang, 'premiumMonthlyPlanTitle'),
+          subtitle: S.t(lang, 'premiumMonthlyPlanSubtitle'),
+          price: plans[PremiumPlan.monthly]?.product?.price,
+          selected: selected == PremiumPlan.monthly,
+          onTap: () => onSelect(PremiumPlan.monthly),
+        ),
+        const SizedBox(height: 14),
+        _PlanCard(
+          color: const Color(0xFF6C5CE0),
+          title: S.t(lang, 'premiumAnnualPlanTitle'),
+          subtitle: S.t(lang, 'premiumAnnualPlanSubtitle'),
+          price: plans[PremiumPlan.annual]?.product?.price,
+          selected: selected == PremiumPlan.annual,
+          badgeText: S.t(lang, 'premiumDiscountBadge'),
+          onTap: () => onSelect(PremiumPlan.annual),
+        ),
+        const SizedBox(height: 14),
+        _PlanCard(
+          color: const Color(0xFF3FA66B),
+          title: S.t(lang, 'premiumLifetimePlanTitle'),
+          subtitle: S.t(lang, 'premiumLifetimePlanSubtitle'),
+          price: plans[PremiumPlan.lifetime]?.product?.price,
+          selected: selected == PremiumPlan.lifetime,
+          badgeText: S.t(lang, 'premiumBestsellerBadge'),
+          onTap: () => onSelect(PremiumPlan.lifetime),
+        ),
+        const SizedBox(height: 22),
+        switch (selectedInfo.status) {
+          SupportProductStatus.available => FilledButton(
+              onPressed: busy ? null : () => onBuy(selectedInfo.product!),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppTheme.navy,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                minimumSize: const Size.fromHeight(50),
+              ),
+              child: busy
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white),
+                    )
+                  : Text(S.t(lang, 'supportBuyButton', {'price': selectedInfo.product!.price})),
+            ),
+          SupportProductStatus.notFound =>
+            _ErrorSection(text: S.t(lang, 'supportProductNotFound'), lang: lang, onRetry: onRetry),
+          SupportProductStatus.storeUnavailable =>
+            _ErrorSection(text: S.t(lang, 'supportUnavailable'), lang: lang, onRetry: onRetry),
+          SupportProductStatus.loading => const Padding(
+              padding: EdgeInsets.symmetric(vertical: 16),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+        },
+      ],
+    );
+  }
+}
+
+/// One selectable plan: a solid-color rounded tile with name, subtitle and
+/// price, a check-circle + white ring when selected, and an optional small
+/// badge pill overlapping its top-right corner ("50% Discount",
+/// "Bestseller").
+class _PlanCard extends StatelessWidget {
+  final Color color;
+  final String title;
+  final String subtitle;
+  final String? price;
+  final bool selected;
+  final String? badgeText;
+  final VoidCallback onTap;
+
+  const _PlanCard({
+    required this.color,
+    required this.title,
+    required this.subtitle,
+    required this.price,
+    required this.selected,
+    required this.onTap,
+    this.badgeText,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: selected ? Colors.white : Colors.transparent,
+                width: 2.4,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: color.withAlpha(90),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                if (selected) ...[
+                  Container(
+                    width: 22,
+                    height: 22,
+                    decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
+                    alignment: Alignment.center,
+                    child: Icon(Icons.check, size: 15, color: color),
+                  ),
+                  const SizedBox(width: 10),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16.5,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: TextStyle(color: Colors.white.withAlpha(225), fontSize: 12.5),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                _PricePill(price: price),
+              ],
+            ),
           ),
-          child: busy
-              ? const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white),
-                )
-              : Text(S.t(lang, 'supportBuyButton', {'price': product.price})),
-        );
-      case SupportProductStatus.notFound:
-        return _ErrorSection(text: S.t(lang, 'supportProductNotFound'), lang: lang, onRetry: onRetry);
-      case SupportProductStatus.storeUnavailable:
-        return _ErrorSection(text: S.t(lang, 'supportUnavailable'), lang: lang, onRetry: onRetry);
-      case SupportProductStatus.loading:
-        return const Padding(
-          padding: EdgeInsets.symmetric(vertical: 16),
-          child: Center(child: CircularProgressIndicator()),
-        );
-    }
+          if (badgeText != null)
+            Positioned(
+              top: -12,
+              right: 14,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: AppTheme.gold,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  badgeText!,
+                  style: const TextStyle(
+                    color: AppTheme.navy,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PricePill extends StatelessWidget {
+  final String? price;
+  const _PricePill({required this.price});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      decoration: BoxDecoration(
+        color: Colors.white.withAlpha(60),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text(
+        // While a plan's store listing isn't configured yet (or the store
+        // can't be reached), there's no real price to show — an em dash
+        // reads as "pending" without implying a broken price.
+        price ?? '—',
+        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15),
+      ),
+    );
   }
 }
 

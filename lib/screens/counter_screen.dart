@@ -739,9 +739,9 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                   child: Card(
                     color: Colors.white,
                     elevation: 3,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                     child: Padding(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -750,11 +750,20 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                             children: [
                               Expanded(
                                 child: Row(
+                                  // Not Expanded on the name: an Expanded
+                                  // Text fills the whole row, which shoves
+                                  // the change-dhikr icon all the way to the
+                                  // far right edge instead of sitting right
+                                  // beside the name. Flexible sizes the text
+                                  // to its own content (up to the available
+                                  // width), so the icon lands immediately
+                                  // next to it.
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Expanded(
+                                    Flexible(
                                       child: Text(
                                         _displayLabelFor(dhikr, lang),
+                                        overflow: TextOverflow.ellipsis,
                                         style:
                                             Theme.of(context).textTheme.titleMedium?.copyWith(
                                                   color: AppTheme.charcoalNavy,
@@ -762,6 +771,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                                                 ),
                                       ),
                                     ),
+                                    const SizedBox(width: 6),
                                     // Replaces the old "Zikri değiştir" text
                                     // link — a small icon right next to the
                                     // name does the same thing with less
@@ -773,30 +783,43 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                                       constraints: const BoxConstraints(),
                                       onPressed: () =>
                                           _showChangeDhikrSheet(context, lang, dhikr),
-                                      icon: const Icon(
-                                        Icons.swap_horiz,
-                                        size: 20,
+                                      icon: Image.asset(
+                                        'assets/icons/change_dhikr.png',
+                                        width: 18,
+                                        height: 18,
                                         color: _linkOnWhite,
+                                        colorBlendMode: BlendMode.srcIn,
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
+                              // Without visualDensity/constraints here, this
+                              // IconButton keeps Material's ~48dp minimum
+                              // tap target — taller than the name text next
+                              // to it — which stretched this whole header
+                              // row and left a big gap before the meaning
+                              // text below it, even though that gap itself
+                              // was only a few pixels.
                               IconButton(
                                 tooltip: S.t(
                                   lang,
                                   isFavorite ? 'removeFromFavorites' : 'addToFavorites',
                                 ),
+                                visualDensity: VisualDensity.compact,
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                                 onPressed: () =>
                                     ref.read(favoritesProvider.notifier).toggle(dhikr.id),
                                 icon: Icon(
                                   isFavorite ? Icons.star : Icons.star_border,
                                   color: _linkOnWhite,
+                                  size: 22,
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 2),
                           // Meaning is always visible now (no Arabic script,
                           // no dropdown, no TTS — just the plain meaning
                           // right under the name); the only collapsible

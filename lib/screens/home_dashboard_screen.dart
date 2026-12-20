@@ -252,6 +252,25 @@ class _AyahCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // A short, inviting heading above the verses — meant to pull the
+          // reader in rather than just label the section "verses".
+          Row(
+            children: [
+              const Icon(Icons.auto_awesome, size: 16, color: AppTheme.ochre),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  S.t(lang, 'ayahCardHookTitle'),
+                  textDirection: lang.code == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: AppTheme.navy,
+                      ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
           for (var i = 0; i < ayahVerses.length; i++) ...[
             if (i > 0) ...[
               const SizedBox(height: 8),
