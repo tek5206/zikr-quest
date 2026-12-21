@@ -57,14 +57,28 @@ class SettingsScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(16),
               child: Text(S.t(lang, 'chooseLanguage'), style: Theme.of(ctx).textTheme.titleMedium),
             ),
-            ...AppLanguage.values.map((l) {
-              final isSelected = l == lang;
-              return ListTile(
-                title: Text('${l.nativeName} (${l.englishName})'),
-                trailing: isSelected ? Icon(Icons.check, color: Theme.of(ctx).colorScheme.primary) : null,
-                onTap: () => Navigator.of(ctx).pop(l),
-              );
-            }),
+            // Flexible + scrollable: the language list keeps growing (6
+            // languages fit the sheet without scrolling, but German as the
+            // 7th pushed the last row past the screen edge and overflowed).
+            // Wrapping it lets the sheet shrink to content when there's
+            // room and scroll instead of overflowing once there isn't.
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: AppLanguage.values.map((l) {
+                    final isSelected = l == lang;
+                    return ListTile(
+                      title: Text('${l.nativeName} (${l.englishName})'),
+                      trailing: isSelected
+                          ? Icon(Icons.check, color: Theme.of(ctx).colorScheme.primary)
+                          : null,
+                      onTap: () => Navigator.of(ctx).pop(l),
+                    );
+                  }).toList(),
+                ),
+              ),
+            ),
             const SizedBox(height: 8),
           ],
         ),
