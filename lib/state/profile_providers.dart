@@ -87,6 +87,13 @@ final pendingQadaCountProvider = Provider<int>((ref) {
   return ref.watch(dhikrRepositoryProvider).pendingQadaCount;
 });
 
+/// The detail list behind [pendingQadaCountProvider]'s count — every
+/// outstanding kaza record (date + which vakit prayer), newest first.
+/// Invalidated the same way, from [PrayerTrackerScreen].
+final pendingQadaRecordsProvider = Provider<List<({DateTime date, String vakitId})>>((ref) {
+  return ref.watch(dhikrRepositoryProvider).pendingQadaRecords;
+});
+
 /// Her zikir tıklamasından sonra çağrılır: güncel istatistiklere göre
 /// kriterleri karşılanan ama bulutta henüz işaretlenmemiş rozetleri bulur,
 /// Firestore'a yazar ve kullanıcıya göstermek üzere geri döner.

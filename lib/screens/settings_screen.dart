@@ -263,6 +263,85 @@ class SettingsScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 24),
+          // Activity now leads (ahead of Preferences): it's where the
+          // premium-gated features live (bead skins, social/friends), so
+          // it belongs higher up than plain toggles like dark mode/sound.
+          // Order within the card is deliberate too — premium-adjacent
+          // items (bead skins, friends) first, then stats/favorites,
+          // then goals/reminders, badges last.
+          _SectionLabel(S.t(lang, 'activitySection')),
+          _SettingsCard(
+            children: [
+              _SettingsTile(
+                icon: Icons.auto_awesome_mosaic_rounded,
+                color: Colors.brown,
+                title: S.t(lang, 'beadSkinTitle'),
+                trailingText: S.t(lang, beadSkin.labelKey),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const BeadSkinScreen()),
+                ),
+              ),
+              const _SettingsDivider(),
+              _SettingsTile(
+                icon: Icons.groups_rounded,
+                color: Colors.purple,
+                title: S.t(lang, 'friends'),
+                trailingText: '$friendCount',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const SocialScreen()),
+                ),
+              ),
+              const _SettingsDivider(),
+              _SettingsTile(
+                icon: Icons.bar_chart_rounded,
+                color: Colors.blue,
+                title: S.t(lang, 'statsTitle'),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const StatsScreen()),
+                ),
+              ),
+              const _SettingsDivider(),
+              _SettingsTile(
+                icon: Icons.star_rounded,
+                color: Colors.pink,
+                title: S.t(lang, 'favorites'),
+                trailingText: '$favoriteCount',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const FavoritesScreen()),
+                ),
+              ),
+              const _SettingsDivider(),
+              _SettingsTile(
+                icon: Icons.flag_rounded,
+                color: Colors.green,
+                title: S.t(lang, 'myGoals'),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const GoalsScreen()),
+                ),
+              ),
+              const _SettingsDivider(),
+              _SettingsTile(
+                icon: Icons.notifications_active_rounded,
+                color: Colors.orange,
+                title: S.t(lang, 'reminders'),
+                trailingText: '$reminderCount',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const RemindersScreen()),
+                ),
+              ),
+              const _SettingsDivider(),
+              _SettingsTile(
+                icon: Icons.military_tech_rounded,
+                color: AppTheme.gold,
+                title: S.t(lang, 'badges'),
+                trailingText: '$earnedCount/${allBadges.length}',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const BadgesScreen()),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
           _SectionLabel(S.t(lang, 'preferences')),
           _SettingsCard(
             children: [
@@ -298,79 +377,6 @@ class SettingsScreen extends ConsumerWidget {
                 title: S.t(lang, 'hapticFeedback'),
                 value: hapticEnabled,
                 onChanged: (value) => ref.read(hapticEnabledProvider.notifier).setEnabled(value),
-              ),
-              const _SettingsDivider(),
-              _SettingsTile(
-                icon: Icons.auto_awesome_mosaic_rounded,
-                color: Colors.brown,
-                title: S.t(lang, 'beadSkinTitle'),
-                trailingText: S.t(lang, beadSkin.labelKey),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const BeadSkinScreen()),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          _SectionLabel(S.t(lang, 'activitySection')),
-          _SettingsCard(
-            children: [
-              _SettingsTile(
-                icon: Icons.bar_chart_rounded,
-                color: Colors.blue,
-                title: S.t(lang, 'statsTitle'),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const StatsScreen()),
-                ),
-              ),
-              const _SettingsDivider(),
-              _SettingsTile(
-                icon: Icons.flag_rounded,
-                color: Colors.green,
-                title: S.t(lang, 'myGoals'),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const GoalsScreen()),
-                ),
-              ),
-              const _SettingsDivider(),
-              _SettingsTile(
-                icon: Icons.military_tech_rounded,
-                color: AppTheme.gold,
-                title: S.t(lang, 'badges'),
-                trailingText: '$earnedCount/${allBadges.length}',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const BadgesScreen()),
-                ),
-              ),
-              const _SettingsDivider(),
-              _SettingsTile(
-                icon: Icons.star_rounded,
-                color: Colors.pink,
-                title: S.t(lang, 'favorites'),
-                trailingText: '$favoriteCount',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const FavoritesScreen()),
-                ),
-              ),
-              const _SettingsDivider(),
-              _SettingsTile(
-                icon: Icons.notifications_active_rounded,
-                color: Colors.orange,
-                title: S.t(lang, 'reminders'),
-                trailingText: '$reminderCount',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const RemindersScreen()),
-                ),
-              ),
-              const _SettingsDivider(),
-              _SettingsTile(
-                icon: Icons.groups_rounded,
-                color: Colors.purple,
-                title: S.t(lang, 'friends'),
-                trailingText: '$friendCount',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const SocialScreen()),
-                ),
               ),
             ],
           ),

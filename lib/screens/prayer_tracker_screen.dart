@@ -43,7 +43,8 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
 
   /// How many vakit prayers are marked missed on [day] — 0 means every
   /// vakit prayer is assumed prayed (the default), which is what a green
-  /// dot on the grid represents; anything above 0 is a red dot.
+  /// dot on the grid represents; anything above 0 is red (or yellow once
+  /// every missed one's qada is done — see [_dayDotColor]).
   int _missedCountOn(DateTime day) {
     final repo = ref.read(dhikrRepositoryProvider);
     var count = 0;
@@ -51,6 +52,29 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
       if (repo.isPrayerMissed(day, p.id)) count++;
     }
     return count;
+  }
+
+  /// Among the vakit prayers marked missed on [day], how many already have
+  /// their qada (make-up) marked done.
+  int _qadaDoneCountOn(DateTime day) {
+    final repo = ref.read(dhikrRepositoryProvider);
+    var count = 0;
+    for (final p in vakitPrayers) {
+      if (repo.isPrayerMissed(day, p.id) && repo.isQadaDone(day, p.id)) count++;
+    }
+    return count;
+  }
+
+  /// The calendar grid's main status dot colour for [day]:
+  ///  - green ([AppTheme.sage]) — every vakit prayer prayed on time
+  ///  - yellow ([AppTheme.gold]) — one or more were missed, but their qada
+  ///    (make-up) is now done
+  ///  - red (`Colors.redAccent`) — one or more missed and still outstanding
+  Color _dayDotColor(DateTime day) {
+    final missed = _missedCountOn(day);
+    if (missed == 0) return AppTheme.sage;
+    final qadaDone = _qadaDoneCountOn(day);
+    return qadaDone >= missed ? AppTheme.gold : Colors.redAccent;
   }
 
   /// A day has any nafile prayed, shown as a small gold dot alongside the
@@ -67,6 +91,8 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
     setState(() {});
     // ignore: unused_result
     ref.invalidate(pendingQadaCountProvider);
+    // ignore: unused_result
+    ref.invalidate(pendingQadaRecordsProvider);
   }
 
   @override
@@ -150,7 +176,7 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
                 // a vakit prayer on that day was explicitly marked missed,
                 // in which case they're red ("kaçırılan").
                 final isFuture = day.isAfter(DateTime(today.year, today.month, today.day));
-                final missedCount = isFuture ? 0 : _missedCountOn(day);
+                final dotColor = isFuture ? AppTheme.sage : _dayDotColor(day);
                 final hasNafile = _dayHasNafile(day);
                 return InkWell(
                   borderRadius: BorderRadius.circular(10),
@@ -190,7 +216,7 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
                                   height: 5,
                                   margin: const EdgeInsets.symmetric(horizontal: 1),
                                   decoration: BoxDecoration(
-                                    color: missedCount > 0 ? Colors.redAccent : AppTheme.sage,
+                                    color: dotColor,
                                     shape: BoxShape.circle,
                                   ),
                                 ),
@@ -200,8 +226,16 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
                                   height: 5,
                                   margin: const EdgeInsets.symmetric(horizontal: 1),
                                   decoration: BoxDecoration(
-                                    color: isSelected ? Colors.white : AppTheme.gold,
+                                    // Always gold — this used to turn white
+                                    // on the selected day, which read as a
+                                    // dark-mode bug (today's cell starts out
+                                    // selected), even though the colour
+                                    // itself never changed with the theme.
+                                    color: AppTheme.gold,
                                     shape: BoxShape.circle,
+                                    border: isSelected
+                                        ? Border.all(color: Colors.white, width: 0.6)
+                                        : null,
                                   ),
                                 ),
                             ],
@@ -212,6 +246,19 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
                   ),
                 );
               },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Wrap(
+              spacing: 14,
+              runSpacing: 4,
+              alignment: WrapAlignment.center,
+              children: [
+                _legendDot(context, AppTheme.sage, S.t(lang, 'legendPrayedDot')),
+                _legendDot(context, AppTheme.gold, S.t(lang, 'legendQadaDoneDot')),
+                _legendDot(context, Colors.redAccent, S.t(lang, 'legendMissedDot')),
+              ],
             ),
           ),
           const Divider(height: 1),
@@ -281,6 +328,27 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _legendDot(BuildContext context, Color color, String label) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 5),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: isDark ? Colors.white70 : AppTheme.charcoalNavy.withAlpha(170),
+              ),
+        ),
+      ],
     );
   }
 

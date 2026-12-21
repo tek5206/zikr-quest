@@ -53,6 +53,7 @@ class ContentTranslations {
   static String nameMeaning(DivineName name, AppLanguage lang) {
     switch (lang) {
       case AppLanguage.en:
+      case AppLanguage.de: // No German content translation pass yet.
         return name.meaning;
       case AppLanguage.tr:
         return _nameMeaningTr[name.number] ?? name.meaning;
@@ -70,6 +71,7 @@ class ContentTranslations {
   static String nameDescription(DivineName name, AppLanguage lang) {
     switch (lang) {
       case AppLanguage.en:
+      case AppLanguage.de: // No German content translation pass yet.
         return name.description;
       case AppLanguage.tr:
         return _nameDescriptionTr[name.number] ?? name.description;
@@ -87,6 +89,7 @@ class ContentTranslations {
   static String nameIntention(DivineName name, AppLanguage lang) {
     switch (lang) {
       case AppLanguage.en:
+      case AppLanguage.de: // No German content translation pass yet.
         return name.intention;
       case AppLanguage.tr:
         return _nameIntentionTr[name.number] ?? name.intention;
@@ -124,6 +127,7 @@ class ContentTranslations {
       case AppLanguage.es:
       case AppLanguage.bn:
       case AppLanguage.hi:
+      case AppLanguage.de:
         return dhikr.transliteration;
     }
   }
@@ -140,6 +144,7 @@ class ContentTranslations {
       case AppLanguage.es:
       case AppLanguage.bn:
       case AppLanguage.hi:
+      case AppLanguage.de:
         return name.transliteration;
     }
   }

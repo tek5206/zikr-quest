@@ -23,6 +23,7 @@ class S {
   static const Map<String, Map<String, String>> _strings = {
     'appTitle': {
       'en': 'Daily Evrad',
+      'de': 'Daily Evrad',
       'tr': 'Daily Evrad',
       'ar': 'Daily Evrad',
       'es': 'Daily Evrad',
@@ -31,6 +32,7 @@ class S {
     },
     'logout': {
       'en': 'Log out',
+      'de': 'Abmelden',
       'tr': 'Çıkış yap',
       'ar': 'تسجيل الخروج',
       'es': 'Cerrar sesión',
@@ -39,6 +41,7 @@ class S {
     },
     'today': {
       'en': 'Today',
+      'de': 'Heute',
       'tr': 'Bugün',
       'ar': 'اليوم',
       'es': 'Hoy',
@@ -47,6 +50,7 @@ class S {
     },
     'total': {
       'en': 'Total',
+      'de': 'Gesamt',
       'tr': 'Toplam',
       'ar': 'الإجمالي',
       'es': 'Total',
@@ -55,6 +59,7 @@ class S {
     },
     'dhikrsTab': {
       'en': 'Dhikrs',
+      'de': 'Zikr',
       'tr': 'Zikirler',
       'ar': 'الأذكار',
       'es': 'Dhikrs',
@@ -63,6 +68,7 @@ class S {
     },
     'namesTab': {
       'en': '99 Names',
+      'de': '99 Namen',
       'tr': '99 İsim',
       'ar': 'الأسماء الحسنى',
       'es': '99 Nombres',
@@ -71,6 +77,7 @@ class S {
     },
     'duasTab': {
       'en': 'Duas',
+      'de': 'Bittgebete',
       'tr': 'Dualar',
       'ar': 'الأدعية',
       'es': 'Duas',
@@ -79,6 +86,7 @@ class S {
     },
     'profileTab': {
       'en': 'Profile',
+      'de': 'Profil',
       'tr': 'Profil',
       'ar': 'الملف الشخصي',
       'es': 'Perfil',
@@ -87,6 +95,7 @@ class S {
     },
     'settingsTab': {
       'en': 'Settings',
+      'de': 'Einstellungen',
       'tr': 'Ayarlar',
       'ar': 'الإعدادات',
       'es': 'Ajustes',
@@ -95,6 +104,7 @@ class S {
     },
     'nafileTab': {
       'en': 'Prayers',
+      'de': 'Gebete',
       'tr': 'Namazlar',
       'ar': 'الصلوات',
       'es': 'Oraciones',
@@ -103,6 +113,7 @@ class S {
     },
     'nafileTitle': {
       'en': 'Prayers',
+      'de': 'Gebete',
       'tr': 'Namazlar',
       'ar': 'الصلوات',
       'es': 'Oraciones',
@@ -111,6 +122,7 @@ class S {
     },
     'vakitPrayersSection': {
       'en': 'Obligatory (Fard) Prayers',
+      'de': 'Pflichtgebete (Fard)',
       'tr': 'Vakit (Farz) Namazları',
       'ar': 'الصلوات المفروضة',
       'es': 'Oraciones obligatorias',
@@ -119,6 +131,7 @@ class S {
     },
     'nafilePrayersSection': {
       'en': 'Voluntary (Nafl) Prayers',
+      'de': 'Freiwillige Gebete (Nafl)',
       'tr': 'Nafile Namazları',
       'ar': 'صلوات النافلة',
       'es': 'Oraciones voluntarias',
@@ -127,6 +140,7 @@ class S {
     },
     'sourcesLabel': {
       'en': 'Sources',
+      'de': 'Quellen',
       'tr': 'Kaynaklar',
       'ar': 'المصادر',
       'es': 'Fuentes',
@@ -135,6 +149,7 @@ class S {
     },
     'prayerTrackerTitle': {
       'en': 'Prayer Tracker',
+      'de': 'Gebets-Tracker',
       'tr': 'Namaz Takip Takvimi',
       'ar': 'متتبع الصلاة',
       'es': 'Registro de oraciones',
@@ -143,6 +158,7 @@ class S {
     },
     'prayerMissedLabel': {
       'en': 'Missed',
+      'de': 'Verpasst',
       'tr': 'Kaçırdım',
       'ar': 'فاتتني',
       'es': 'No rezada',
@@ -151,6 +167,7 @@ class S {
     },
     'prayerPrayedLabel': {
       'en': 'Prayed',
+      'de': 'Gebetet',
       'tr': 'Kıldım',
       'ar': 'صلّيت',
       'es': 'Rezada',
@@ -159,6 +176,7 @@ class S {
     },
     'qadaLabel': {
       'en': 'Qada (make-up) done',
+      'de': 'Qada (Nachholen) erledigt',
       'tr': 'Kazasını kıldım',
       'ar': 'قضيتها',
       'es': 'Qada realizada',
@@ -167,6 +185,7 @@ class S {
     },
     'todayDhikrTotalLabel': {
       'en': 'Dhikr today',
+      'de': 'Zikr heute',
       'tr': 'Bugün çekilen',
       'ar': 'أذكار اليوم',
       'es': 'Dhikr de hoy',
@@ -175,6 +194,7 @@ class S {
     },
     'lastDhikrLabel': {
       'en': 'Last dhikr',
+      'de': 'Letzter Zikr',
       'tr': 'Son çekilen',
       'ar': 'آخر ذكر',
       'es': 'Último dhikr',
@@ -183,6 +203,7 @@ class S {
     },
     'qadaReminderOne': {
       'en': 'You have a missed prayer to make up',
+      'de': 'Du hast ein verpasstes Gebet nachzuholen',
       'tr': 'Kazası kılınmamış 1 namazın var',
       'ar': 'لديك صلاة فائتة لم تُقضَ',
       'es': 'Tienes una oración por recuperar',
@@ -191,14 +212,34 @@ class S {
     },
     'qadaReminderMany': {
       'en': '{count} missed prayers to make up',
+      'de': '{count} verpasste Gebete nachzuholen',
       'tr': 'Kazası kılınmamış {count} namazın var',
       'ar': 'لديك {count} صلوات فائتة لم تُقضَ',
       'es': '{count} oraciones por recuperar',
       'bn': '{count}টি কাজা নামাজ বাকি আছে',
       'hi': '{count} क़ज़ा नमाज़ें बाक़ी हैं',
     },
+    'missedPrayersTitle': {
+      'en': 'Missed Prayers',
+      'de': 'Verpasste Gebete',
+      'tr': 'Kaza Namazları',
+      'ar': 'الصلوات الفائتة',
+      'es': 'Oraciones no realizadas',
+      'bn': 'ছুটে যাওয়া নামাজ',
+      'hi': 'छूटी नमाज़ें',
+    },
+    'noMissedPrayersLabel': {
+      'en': 'No missed prayers — you\'re all caught up',
+      'de': 'Keine verpassten Gebete — alles nachgeholt',
+      'tr': 'Kaçırılmış namazın yok, hepsi tamam',
+      'ar': 'لا توجد صلوات فائتة — كل شيء على ما يرام',
+      'es': 'No tienes oraciones pendientes — todo al día',
+      'bn': 'কোনো কাজা নামাজ নেই — সব ঠিক আছে',
+      'hi': 'कोई क़ज़ा नमाज़ बाक़ी नहीं — सब पूरा है',
+    },
     'dayStatusPrayedNote': {
       'en': 'All prayers accounted for',
+      'de': 'Alle Gebete erledigt',
       'tr': 'Namazların tamam',
       'ar': 'الصلوات كاملة',
       'es': 'Todas las oraciones en orden',
@@ -207,6 +248,7 @@ class S {
     },
     'dayStatusMissedOneNote': {
       'en': '1 prayer missed',
+      'de': '1 Gebet verpasst',
       'tr': '1 namaz kaçırıldı',
       'ar': 'فاتت صلاة واحدة',
       'es': '1 oración no realizada',
@@ -215,14 +257,52 @@ class S {
     },
     'dayStatusMissedManyNote': {
       'en': '{count} prayers missed',
+      'de': '{count} Gebete verpasst',
       'tr': '{count} namaz kaçırıldı',
       'ar': 'فاتت {count} صلوات',
       'es': '{count} oraciones no realizadas',
       'bn': '{count}টি নামাজ ছুটে গেছে',
       'hi': '{count} नमाज़ें छूटीं',
     },
+    'legendPrayedDot': {
+      'en': 'Prayed',
+      'de': 'Gebetet',
+      'tr': 'Kıldığın',
+      'ar': 'صلّيت',
+      'es': 'Rezada',
+      'bn': 'পড়েছেন',
+      'hi': 'पढ़ ली',
+    },
+    'legendQadaDoneDot': {
+      'en': 'Qada done',
+      'de': 'Qada erledigt',
+      'tr': 'Kaza',
+      'ar': 'تمت القضاء',
+      'es': 'Qada hecha',
+      'bn': 'কাজা আদায়',
+      'hi': 'क़ज़ा अदा',
+    },
+    'legendMissedDot': {
+      'en': 'Missed',
+      'de': 'Verpasst',
+      'tr': 'Kaçırdığın',
+      'ar': 'فاتتك',
+      'es': 'No rezada',
+      'bn': 'ছুটে গেছে',
+      'hi': 'छूट गई',
+    },
+    'legendNafileDot': {
+      'en': 'Nafl prayed',
+      'de': 'Nafl gebetet',
+      'tr': 'Nafile',
+      'ar': 'نافلة',
+      'es': 'Nafl rezado',
+      'bn': 'নফল',
+      'hi': 'नफ़्ल',
+    },
     'homeDashboardTitle': {
       'en': 'Home',
+      'de': 'Start',
       'tr': 'Anasayfa',
       'ar': 'الرئيسية',
       'es': 'Inicio',
@@ -231,14 +311,25 @@ class S {
     },
     'mostPulledDhikrLabel': {
       'en': 'Most pulled ever',
+      'de': 'Am häufigsten gezählt',
       'tr': 'En çok çekilen',
       'ar': 'الأكثر تكرارًا',
       'es': 'Más repetido',
       'bn': 'সর্বাধিক গণনা',
       'hi': 'सबसे ज़्यादा',
     },
+    'allTimeDhikrTotalLabel': {
+      'en': 'Total dhikr pulled',
+      'de': 'Insgesamt gezählter Zikr',
+      'tr': 'Toplam çekilen',
+      'ar': 'إجمالي الأذكار',
+      'es': 'Dhikr total',
+      'bn': 'মোট জিকির',
+      'hi': 'कुल ज़िक्र',
+    },
     'topDhikrsSection': {
       'en': 'Your most-pulled dhikrs',
+      'de': 'Deine meistgezählten Zikr',
       'tr': 'En çok çektiklerin',
       'ar': 'أكثر الأذكار التي كررتها',
       'es': 'Tus dhikrs más repetidos',
@@ -247,6 +338,7 @@ class S {
     },
     'noDhikrYetLabel': {
       'en': 'Nothing counted yet — pick a dhikr to get started',
+      'de': 'Noch nichts gezählt — wähle einen Zikr, um loszulegen',
       'tr': 'Henüz zikir çekilmedi — başlamak için bir zikir seç',
       'ar': 'لم يُحسب أي ذكر بعد — اختر ذكرًا للبدء',
       'es': 'Aún no has contado nada — elige un dhikr para empezar',
@@ -255,6 +347,7 @@ class S {
     },
     'ayahCardHookTitle': {
       'en': 'Let your heart find peace',
+      'de': 'Lass dein Herz zur Ruhe kommen',
       'tr': 'Kalbin huzur bulsun',
       'ar': 'ليطمئن قلبك',
       'es': 'Que tu corazón halle paz',
@@ -263,6 +356,7 @@ class S {
     },
     'menu': {
       'en': 'Menu',
+      'de': 'Menü',
       'tr': 'Menü',
       'ar': 'القائمة',
       'es': 'Menú',
@@ -271,6 +365,7 @@ class S {
     },
     'editCount': {
       'en': 'Edit count',
+      'de': 'Zähler bearbeiten',
       'tr': 'Sayıyı düzenle',
       'ar': 'تعديل العدد',
       'es': 'Editar conteo',
@@ -279,6 +374,7 @@ class S {
     },
     'currentCount': {
       'en': 'Current count',
+      'de': 'Aktueller Zähler',
       'tr': 'Mevcut sayı',
       'ar': 'العدد الحالي',
       'es': 'Conteo actual',
@@ -287,6 +383,7 @@ class S {
     },
     'editCountHelper': {
       'en': 'Fix it if you tapped too many (or too few) times.',
+      'de': 'Korrigiere es, falls du zu oft (oder zu selten) getippt hast.',
       'tr': 'Fazla ya da eksik bastıysanız buradan düzeltebilirsiniz.',
       'ar': 'صحّح العدد إذا نقرت أكثر أو أقل من اللازم.',
       'es': 'Corrígelo si tocaste demasiadas (o muy pocas) veces.',
@@ -295,6 +392,7 @@ class S {
     },
     'cancel': {
       'en': 'Cancel',
+      'de': 'Abbrechen',
       'tr': 'Vazgeç',
       'ar': 'إلغاء',
       'es': 'Cancelar',
@@ -303,6 +401,7 @@ class S {
     },
     'save': {
       'en': 'Save',
+      'de': 'Speichern',
       'tr': 'Kaydet',
       'ar': 'حفظ',
       'es': 'Guardar',
@@ -311,6 +410,7 @@ class S {
     },
     'chooseTarget': {
       'en': 'Choose target',
+      'de': 'Ziel wählen',
       'tr': 'Hedef seç',
       'ar': 'اختر الهدف',
       'es': 'Elegir objetivo',
@@ -319,6 +419,7 @@ class S {
     },
     'customTarget': {
       'en': 'Custom number',
+      'de': 'Eigene Zahl',
       'tr': 'Özel sayı',
       'ar': 'رقم مخصص',
       'es': 'Número personalizado',
@@ -327,6 +428,7 @@ class S {
     },
     'apply': {
       'en': 'Apply',
+      'de': 'Übernehmen',
       'tr': 'Uygula',
       'ar': 'تطبيق',
       'es': 'Aplicar',
@@ -335,6 +437,7 @@ class S {
     },
     'resetCountConfirm': {
       'en': 'This will reset the current round back to 0. Your today and total counts are not affected.',
+      'de': 'Dies setzt die aktuelle Runde auf 0 zurück. Dein Tages- und Gesamtzähler bleiben unberührt.',
       'tr': 'Bu, bu turdaki sayacı 0\'a sıfırlar. Bugünkü ve toplam çekim sayınız etkilenmez.',
       'ar': 'سيعيد هذا عداد الجولة الحالية إلى الصفر. لن يتأثر عدد اليوم والعدد الإجمالي.',
       'es': 'Esto reiniciará la ronda actual a 0. Tu conteo de hoy y el total no se verán afectados.',
@@ -343,6 +446,7 @@ class S {
     },
     'reps': {
       'en': '{n} reps',
+      'de': '{n} Mal',
       'tr': '{n} tekrar',
       'ar': '{n} مرة',
       'es': '{n} repeticiones',
@@ -351,6 +455,7 @@ class S {
     },
     'changeDhikr': {
       'en': 'Change dhikr',
+      'de': 'Zikr ändern',
       'tr': 'Zikri değiştir',
       'ar': 'تغيير الذكر',
       'es': 'Cambiar dhikr',
@@ -359,6 +464,7 @@ class S {
     },
     'changeLabel': {
       'en': 'Change',
+      'de': 'Ändern',
       'tr': 'Değiştir',
       'ar': 'تغيير',
       'es': 'Cambiar',
@@ -367,6 +473,7 @@ class S {
     },
     'remaining': {
       'en': 'Remaining',
+      'de': 'Verbleibend',
       'tr': 'Kalan',
       'ar': 'المتبقي',
       'es': 'Restante',
@@ -375,6 +482,7 @@ class S {
     },
     'whatIsItFor': {
       'en': 'What is it recited for?',
+      'de': 'Wofür wird es rezitiert?',
       'tr': 'Ne için okunur?',
       'ar': 'لماذا يُقرأ؟',
       'es': '¿Para qué se recita?',
@@ -383,6 +491,7 @@ class S {
     },
     'arabicAndMeaning': {
       'en': 'Arabic & meaning',
+      'de': 'Arabisch & Bedeutung',
       'tr': 'Arapçası ve anlamı',
       'ar': 'العربية والمعنى',
       'es': 'Árabe y significado',
@@ -391,6 +500,7 @@ class S {
     },
     'targetLabel': {
       'en': 'Target {n}',
+      'de': 'Ziel {n}',
       'tr': 'Hedef {n}',
       'ar': 'الهدف {n}',
       'es': 'Meta {n}',
@@ -399,6 +509,7 @@ class S {
     },
     'decreaseCount': {
       'en': 'Decrease by one',
+      'de': 'Um eins verringern',
       'tr': 'Bir azalt',
       'ar': 'إنقاص واحد',
       'es': 'Disminuir uno',
@@ -407,6 +518,7 @@ class S {
     },
     'resetCount': {
       'en': 'Reset',
+      'de': 'Zurücksetzen',
       'tr': 'Sıfırla',
       'ar': 'إعادة تعيين',
       'es': 'Reiniciar',
@@ -415,6 +527,7 @@ class S {
     },
     'addToFavorites': {
       'en': 'Add to favorites',
+      'de': 'Zu Favoriten hinzufügen',
       'tr': 'Favorilere ekle',
       'ar': 'أضف إلى المفضلة',
       'es': 'Añadir a favoritos',
@@ -423,6 +536,7 @@ class S {
     },
     'removeFromFavorites': {
       'en': 'Remove from favorites',
+      'de': 'Aus Favoriten entfernen',
       'tr': 'Favorilerden çıkar',
       'ar': 'إزالة من المفضلة',
       'es': 'Quitar de favoritos',
@@ -431,6 +545,7 @@ class S {
     },
     'searchDhikrHint': {
       'en': 'Search dhikr or Name',
+      'de': 'Zikr oder Namen suchen',
       'tr': 'Zikir veya İsim ara',
       'ar': 'ابحث عن ذكر أو اسم',
       'es': 'Buscar dhikr o Nombre',
@@ -439,6 +554,7 @@ class S {
     },
     'listenInArabic': {
       'en': 'Listen in Arabic',
+      'de': 'Auf Arabisch anhören',
       'tr': 'Arapça dinle',
       'ar': 'استمع بالعربية',
       'es': 'Escuchar en árabe',
@@ -447,6 +563,7 @@ class S {
     },
     'readAloud': {
       'en': 'Read aloud',
+      'de': 'Vorlesen',
       'tr': 'Sesli oku',
       'ar': 'اقرأ بصوت عالٍ',
       'es': 'Leer en voz alta',
@@ -455,6 +572,7 @@ class S {
     },
     'readMeaningAloud': {
       'en': 'Read meaning aloud',
+      'de': 'Bedeutung vorlesen',
       'tr': 'Anlamı sesli oku',
       'ar': 'اقرأ المعنى بصوت عالٍ',
       'es': 'Leer el significado en voz alta',
@@ -463,6 +581,7 @@ class S {
     },
     'tapToContinue': {
       'en': 'Tap to continue',
+      'de': 'Tippen zum Fortfahren',
       'tr': 'Halkaya dokun',
       'ar': 'اضغط للمتابعة',
       'es': 'Toca para continuar',
@@ -471,6 +590,7 @@ class S {
     },
     'goalReached': {
       'en': "You've reached your goal",
+      'de': 'Du hast dein Ziel erreicht',
       'tr': 'Hedefine ulaştın',
       'ar': 'لقد حققت هدفك',
       'es': 'Has alcanzado tu objetivo',
@@ -479,6 +599,7 @@ class S {
     },
     'completed': {
       'en': 'Completed! 🎉',
+      'de': 'Abgeschlossen! 🎉',
       'tr': 'Tamamlandı! 🎉',
       'ar': 'اكتمل! 🎉',
       'es': '¡Completado! 🎉',
@@ -487,6 +608,7 @@ class S {
     },
     'recitedTimes': {
       'en': '{name} — recited {target} times.',
+      'de': '{name} — {target} Mal rezitiert.',
       'tr': '{name} — {target} kez çekildi.',
       'ar': '{name} — تُليت {target} مرة.',
       'es': '{name} — recitado {target} veces.',
@@ -495,6 +617,7 @@ class S {
     },
     'friends': {
       'en': 'Friends & Leaderboard',
+      'de': 'Freunde & Rangliste',
       'tr': 'Arkadaşlar ve Liderlik Tablosu',
       'ar': 'الأصدقاء ولوحة المتصدرين',
       'es': 'Amigos y clasificación',
@@ -503,6 +626,7 @@ class S {
     },
     'leaderboardTab': {
       'en': 'Leaderboard',
+      'de': 'Rangliste',
       'tr': 'Liderlik Tablosu',
       'ar': 'لوحة المتصدرين',
       'es': 'Clasificación',
@@ -511,6 +635,7 @@ class S {
     },
     'friendsTab': {
       'en': 'My Friends',
+      'de': 'Meine Freunde',
       'tr': 'Arkadaşlarım',
       'ar': 'أصدقائي',
       'es': 'Mis amigos',
@@ -519,6 +644,7 @@ class S {
     },
     'weeklyLeaderboardSubtitle': {
       'en': 'Ranked by this week\'s dhikr count',
+      'de': 'Nach Zikr-Zahl dieser Woche sortiert',
       'tr': 'Bu haftaki zikir sayısına göre sıralanır',
       'ar': 'يُرتَّب حسب عدد الذكر هذا الأسبوع',
       'es': 'Clasificado por el conteo de dhikr de esta semana',
@@ -527,6 +653,7 @@ class S {
     },
     'you': {
       'en': 'You',
+      'de': 'Du',
       'tr': 'Sen',
       'ar': 'أنت',
       'es': 'Tú',
@@ -535,6 +662,7 @@ class S {
     },
     'noFriendsYet': {
       'en': 'Add a friend to start a weekly dhikr race together.',
+      'de': 'Füge einen Freund hinzu, um gemeinsam ein wöchentliches Zikr-Rennen zu starten.',
       'tr': 'Birlikte haftalık bir zikir yarışına başlamak için arkadaş ekle.',
       'ar': 'أضف صديقًا لبدء سباق ذكر أسبوعي معًا.',
       'es': 'Añade un amigo para empezar una carrera semanal de dhikr juntos.',
@@ -543,6 +671,7 @@ class S {
     },
     'addFriendsTab': {
       'en': 'Add friends',
+      'de': 'Freunde hinzufügen',
       'tr': 'Arkadaş ekle',
       'ar': 'أضف أصدقاء',
       'es': 'Añadir amigos',
@@ -551,6 +680,7 @@ class S {
     },
     'yourFriendCode': {
       'en': 'Your friend code',
+      'de': 'Dein Freundescode',
       'tr': 'Arkadaşlık kodun',
       'ar': 'رمز صداقتك',
       'es': 'Tu código de amigo',
@@ -559,6 +689,7 @@ class S {
     },
     'yourFriendCodeSubtitle': {
       'en': 'Share this so a friend can add you',
+      'de': 'Teile diesen Code, damit ein Freund dich hinzufügen kann',
       'tr': 'Bir arkadaşının seni ekleyebilmesi için bunu paylaş',
       'ar': 'شارك هذا حتى يتمكن صديق من إضافتك',
       'es': 'Comparte esto para que un amigo pueda añadirte',
@@ -567,6 +698,7 @@ class S {
     },
     'copyCode': {
       'en': 'Copy',
+      'de': 'Kopieren',
       'tr': 'Kopyala',
       'ar': 'نسخ',
       'es': 'Copiar',
@@ -575,6 +707,7 @@ class S {
     },
     'codeCopied': {
       'en': 'Copied to clipboard',
+      'de': 'In die Zwischenablage kopiert',
       'tr': 'Panoya kopyalandı',
       'ar': 'تم النسخ إلى الحافظة',
       'es': 'Copiado al portapapeles',
@@ -583,6 +716,7 @@ class S {
     },
     'shareFriendCodeText': {
       'en': 'Add me as a friend on Daily Evrad! My friend code: {code}',
+      'de': 'Füg mich als Freund bei Daily Evrad hinzu! Mein Freundescode: {code}',
       'tr': 'Daily Evrad\'ta beni arkadaş olarak ekle! Kodum: {code}',
       'ar': 'أضفني كصديق في Daily Evrad! رمز صداقتي: {code}',
       'es': '¡Agrégame como amigo en Daily Evrad! Mi código: {code}',
@@ -591,6 +725,7 @@ class S {
     },
     'enterFriendCode': {
       'en': 'Paste a friend code',
+      'de': 'Freundescode einfügen',
       'tr': 'Bir arkadaşlık kodu yapıştır',
       'ar': 'الصق رمز صداقة',
       'es': 'Pega un código de amigo',
@@ -599,6 +734,7 @@ class S {
     },
     'searchFriend': {
       'en': 'Search',
+      'de': 'Suchen',
       'tr': 'Ara',
       'ar': 'بحث',
       'es': 'Buscar',
@@ -607,6 +743,7 @@ class S {
     },
     'friendNotFound': {
       'en': 'No one found with that code',
+      'de': 'Niemand mit diesem Code gefunden',
       'tr': 'Bu kodla eşleşen biri bulunamadı',
       'ar': 'لم يتم العثور على أحد بهذا الرمز',
       'es': 'No se encontró a nadie con ese código',
@@ -615,6 +752,7 @@ class S {
     },
     'invalidFriendCode': {
       'en': 'That\'s your own code',
+      'de': 'Das ist dein eigener Code',
       'tr': 'Bu senin kendi kodun',
       'ar': 'هذا رمزك الخاص',
       'es': 'Ese es tu propio código',
@@ -623,6 +761,7 @@ class S {
     },
     'addFriendAction': {
       'en': 'Add',
+      'de': 'Hinzufügen',
       'tr': 'Ekle',
       'ar': 'إضافة',
       'es': 'Añadir',
@@ -631,6 +770,7 @@ class S {
     },
     'friendAdded': {
       'en': 'Friend added',
+      'de': 'Freund hinzugefügt',
       'tr': 'Arkadaş eklendi',
       'ar': 'تمت إضافة الصديق',
       'es': 'Amigo añadido',
@@ -639,6 +779,7 @@ class S {
     },
     'removeFriend': {
       'en': 'Remove friend',
+      'de': 'Freund entfernen',
       'tr': 'Arkadaşlıktan çıkar',
       'ar': 'إزالة الصديق',
       'es': 'Eliminar amigo',
@@ -647,6 +788,7 @@ class S {
     },
     'removeFriendConfirmBody': {
       'en': 'They won\'t appear on your leaderboard anymore.',
+      'de': 'Er/sie erscheint dann nicht mehr auf deiner Rangliste.',
       'tr': 'Artık liderlik tablonda görünmeyecek.',
       'ar': 'لن يظهروا بعد الآن في لوحة المتصدرين الخاصة بك.',
       'es': 'Ya no aparecerá en tu clasificación.',
@@ -655,6 +797,7 @@ class S {
     },
     'share': {
       'en': 'Share',
+      'de': 'Teilen',
       'tr': 'Paylaş',
       'ar': 'مشاركة',
       'es': 'Compartir',
@@ -663,6 +806,7 @@ class S {
     },
     'close': {
       'en': 'Close',
+      'de': 'Schließen',
       'tr': 'Kapat',
       'ar': 'إغلاق',
       'es': 'Cerrar',
@@ -671,6 +815,7 @@ class S {
     },
     'badgeEarnedKicker': {
       'en': 'Badge earned',
+      'de': 'Abzeichen verdient',
       'tr': 'Rozet kazanıldı',
       'ar': 'تم الحصول على الوسام',
       'es': 'Insignia obtenida',
@@ -679,6 +824,7 @@ class S {
     },
     'goalCompletedKicker': {
       'en': 'Goal completed',
+      'de': 'Ziel erreicht',
       'tr': 'Hedef tamamlandı',
       'ar': 'تم إتمام الهدف',
       'es': 'Meta completada',
@@ -687,6 +833,7 @@ class S {
     },
     'shareStatsLine': {
       'en': '{streak}-day streak  ·  {total} total dhikr',
+      'de': '{streak} Tage Serie  ·  {total} Zikr insgesamt',
       'tr': '{streak} günlük seri  ·  {total} toplam zikir',
       'ar': 'سلسلة {streak} يوم  ·  {total} إجمالي الذكر',
       'es': 'racha de {streak} días  ·  {total} dhikr en total',
@@ -695,6 +842,7 @@ class S {
     },
     'shareBadgeText': {
       'en': 'I just earned the "{title}" badge in Daily Evrad! 🎉',
+      'de': 'Ich habe gerade das Abzeichen "{title}" in Daily Evrad verdient! 🎉',
       'tr': 'Daily Evrad\'ta "{title}" rozetini kazandım! 🎉',
       'ar': 'لقد حصلت للتو على وسام "{title}" في Daily Evrad! 🎉',
       'es': '¡Acabo de obtener la insignia "{title}" en Daily Evrad! 🎉',
@@ -703,6 +851,7 @@ class S {
     },
     'shareGoalText': {
       'en': 'I just recited {name} {target} times with Daily Evrad! 🎉',
+      'de': 'Ich habe gerade {name} {target} Mal mit Daily Evrad rezitiert! 🎉',
       'tr': 'Daily Evrad ile {name} zikrini {target} kez çektim! 🎉',
       'ar': 'لقد تلوت {name} {target} مرة مع Daily Evrad! 🎉',
       'es': '¡Acabo de recitar {name} {target} veces con Daily Evrad! 🎉',
@@ -711,6 +860,7 @@ class S {
     },
     'continueLabel': {
       'en': 'Continue',
+      'de': 'Weiter',
       'tr': 'Devam et',
       'ar': 'متابعة',
       'es': 'Continuar',
@@ -719,6 +869,7 @@ class S {
     },
     'newBadgeEarned': {
       'en': 'New badge: {title}! {description}',
+      'de': 'Neues Abzeichen: {title}! {description}',
       'tr': 'Yeni rozet: {title}! {description}',
       'ar': 'شارة جديدة: {title}! {description}',
       'es': '¡Nueva insignia: {title}! {description}',
@@ -727,6 +878,7 @@ class S {
     },
     'intentionLabel': {
       'en': '{text}',
+      'de': '{text}',
       'tr': '{text}',
       'ar': '{text}',
       'es': '{text}',
@@ -735,6 +887,7 @@ class S {
     },
     'namesOfAllahTitle': {
       'en': '99 Names of Allah',
+      'de': '99 Namen Allahs',
       'tr': "Allah'ın 99 İsmi",
       'ar': 'أسماء الله الحسنى',
       'es': '99 Nombres de Allah',
@@ -743,6 +896,7 @@ class S {
     },
     'searchNameHint': {
       'en': 'Search a name or meaning…',
+      'de': 'Namen oder Bedeutung suchen…',
       'tr': 'Bir isim ya da anlam ara…',
       'ar': 'ابحث عن اسم أو معنى…',
       'es': 'Buscar un nombre o significado…',
@@ -751,6 +905,7 @@ class S {
     },
     'noMatchingName': {
       'en': 'No matching name found',
+      'de': 'Kein passender Name gefunden',
       'tr': 'Eşleşen isim bulunamadı',
       'ar': 'لم يتم العثور على اسم مطابق',
       'es': 'No se encontró ningún nombre coincidente',
@@ -759,6 +914,7 @@ class S {
     },
     'searchDuaHint': {
       'en': 'Search a dua…',
+      'de': 'Ein Bittgebet suchen…',
       'tr': 'Bir dua ara…',
       'ar': 'ابحث عن دعاء…',
       'es': 'Buscar una súplica…',
@@ -767,6 +923,7 @@ class S {
     },
     'noMatchingDua': {
       'en': 'No matching dua found',
+      'de': 'Kein passendes Bittgebet gefunden',
       'tr': 'Eşleşen dua bulunamadı',
       'ar': 'لم يتم العثور على دعاء مطابق',
       'es': 'No se encontró ninguna súplica coincidente',
@@ -775,6 +932,7 @@ class S {
     },
     'ebced': {
       'en': 'Abjad',
+      'de': 'Abdschad',
       'tr': 'Ebced',
       'ar': 'أبجد',
       'es': 'Abyad',
@@ -783,6 +941,7 @@ class S {
     },
     'duasTitle': {
       'en': 'Duas',
+      'de': 'Bittgebete',
       'tr': 'Dualar',
       'ar': 'الأدعية',
       'es': 'Duas',
@@ -791,6 +950,7 @@ class S {
     },
     'duaCount': {
       'en': '{n} dua',
+      'de': '{n} Bittgebet',
       'tr': '{n} dua',
       'ar': '{n} دعاء',
       'es': '{n} dua',
@@ -799,6 +959,7 @@ class S {
     },
     'duaCountPlural': {
       'en': '{n} duas',
+      'de': '{n} Bittgebete',
       'tr': '{n} dua',
       'ar': '{n} أدعية',
       'es': '{n} duas',
@@ -807,6 +968,7 @@ class S {
     },
     'sourceLabel': {
       'en': 'Source: {source}.',
+      'de': 'Quelle: {source}.',
       'tr': 'Kaynak: {source}.',
       'ar': 'المصدر: {source}.',
       'es': 'Fuente: {source}.',
@@ -815,6 +977,7 @@ class S {
     },
     'profileTitle': {
       'en': 'Profile',
+      'de': 'Profil',
       'tr': 'Profil',
       'ar': 'الملف الشخصي',
       'es': 'Perfil',
@@ -823,6 +986,7 @@ class S {
     },
     'guest': {
       'en': 'Guest',
+      'de': 'Gast',
       'tr': 'Misafir',
       'ar': 'ضيف',
       'es': 'Invitado',
@@ -831,6 +995,7 @@ class S {
     },
     'dayStreak': {
       'en': '{n}-day streak',
+      'de': '{n} Tage Serie',
       'tr': '{n} günlük seri',
       'ar': 'سلسلة {n} يوم',
       'es': 'racha de {n} días',
@@ -839,6 +1004,7 @@ class S {
     },
     'myGoals': {
       'en': 'My Goals',
+      'de': 'Meine Ziele',
       'tr': 'Hedeflerim',
       'ar': 'أهدافي',
       'es': 'Mis Objetivos',
@@ -847,6 +1013,7 @@ class S {
     },
     'daily': {
       'en': 'Daily',
+      'de': 'Täglich',
       'tr': 'Günlük',
       'ar': 'يومي',
       'es': 'Diario',
@@ -855,6 +1022,7 @@ class S {
     },
     'weekly': {
       'en': 'Weekly',
+      'de': 'Wöchentlich',
       'tr': 'Haftalık',
       'ar': 'أسبوعي',
       'es': 'Semanal',
@@ -863,6 +1031,7 @@ class S {
     },
     'monthly': {
       'en': 'Monthly',
+      'de': 'Monatlich',
       'tr': 'Aylık',
       'ar': 'شهري',
       'es': 'Mensual',
@@ -871,6 +1040,7 @@ class S {
     },
     'dailyTarget': {
       'en': 'Daily target',
+      'de': 'Tagesziel',
       'tr': 'Günlük hedef',
       'ar': 'الهدف اليومي',
       'es': 'Objetivo diario',
@@ -879,6 +1049,7 @@ class S {
     },
     'weeklyTarget': {
       'en': 'Weekly target',
+      'de': 'Wochenziel',
       'tr': 'Haftalık hedef',
       'ar': 'الهدف الأسبوعي',
       'es': 'Objetivo semanal',
@@ -887,6 +1058,7 @@ class S {
     },
     'monthlyTarget': {
       'en': 'Monthly target',
+      'de': 'Monatsziel',
       'tr': 'Aylık hedef',
       'ar': 'الهدف الشهري',
       'es': 'Objetivo mensual',
@@ -895,6 +1067,7 @@ class S {
     },
     'dhikrUnit': {
       'en': 'dhikr',
+      'de': 'Zikr',
       'tr': 'zikir',
       'ar': 'ذكر',
       'es': 'dhikr',
@@ -903,6 +1076,7 @@ class S {
     },
     'perDhikrGoalsSection': {
       'en': 'Per-dhikr goals',
+      'de': 'Ziele pro Zikr',
       'tr': 'Zikir bazında hedefler',
       'ar': 'أهداف لكل ذكر',
       'es': 'Objetivos por dhikr',
@@ -911,6 +1085,7 @@ class S {
     },
     'perDhikrGoalsHint': {
       'en': 'Set a daily target for one specific dhikr, separate from your overall goals above.',
+      'de': 'Lege ein Tagesziel für einen bestimmten Zikr fest, unabhängig von deinen Zielen oben.',
       'tr': 'Yukarıdaki genel hedeflerden bağımsız olarak, tek bir zikir için günlük hedef belirleyin.',
       'ar': 'حدد هدفًا يوميًا لذكر واحد معين، بشكل منفصل عن أهدافك العامة أعلاه.',
       'es': 'Establece un objetivo diario para un dhikr específico, independiente de tus objetivos generales.',
@@ -919,6 +1094,7 @@ class S {
     },
     'noGoalSet': {
       'en': 'No goal set',
+      'de': 'Kein Ziel festgelegt',
       'tr': 'Hedef belirlenmedi',
       'ar': 'لم يتم تحديد هدف',
       'es': 'Sin objetivo',
@@ -927,6 +1103,7 @@ class S {
     },
     'clearGoal': {
       'en': 'Clear goal',
+      'de': 'Ziel löschen',
       'tr': 'Hedefi kaldır',
       'ar': 'إزالة الهدف',
       'es': 'Quitar objetivo',
@@ -935,6 +1112,7 @@ class S {
     },
     'addDhikrGoal': {
       'en': 'Add a dhikr goal',
+      'de': 'Zikr-Ziel hinzufügen',
       'tr': 'Zikir hedefi ekle',
       'ar': 'إضافة هدف ذكر',
       'es': 'Añadir objetivo de dhikr',
@@ -943,6 +1121,7 @@ class S {
     },
     'badges': {
       'en': 'Badges',
+      'de': 'Abzeichen',
       'tr': 'Rozetler',
       'ar': 'الشارات',
       'es': 'Insignias',
@@ -951,7 +1130,8 @@ class S {
     },
     'beadSkinTitle': {
       'en': 'Bead design',
-      'tr': 'Boncuk deseni',
+      'de': 'Perlen-Design',
+      'tr': 'Boncuk',
       'ar': 'نمط الخرز',
       'es': 'Diseño de cuentas',
       'bn': 'পুঁতির নকশা',
@@ -959,6 +1139,7 @@ class S {
     },
     'beadSkinClassic': {
       'en': 'Classic',
+      'de': 'Klassisch',
       'tr': 'Klasik',
       'ar': 'كلاسيكي',
       'es': 'Clásico',
@@ -967,6 +1148,7 @@ class S {
     },
     'beadSkinAyasofya': {
       'en': 'Hagia Sophia',
+      'de': 'Hagia Sophia',
       'tr': 'Ayasofya',
       'ar': 'آيا صوفيا',
       'es': 'Santa Sofía',
@@ -975,6 +1157,7 @@ class S {
     },
     'beadSkinBlueMosque': {
       'en': 'Blue Mosque',
+      'de': 'Blaue Moschee',
       'tr': 'Sultanahmet Camii',
       'ar': 'المسجد الأزرق',
       'es': 'Mezquita Azul',
@@ -983,6 +1166,7 @@ class S {
     },
     'beadSkinSuleymaniye': {
       'en': 'Süleymaniye Mosque',
+      'de': 'Süleymaniye-Moschee',
       'tr': 'Süleymaniye Camii',
       'ar': 'مسجد السليمانية',
       'es': 'Mezquita Suleimaniye',
@@ -991,6 +1175,7 @@ class S {
     },
     'beadSkinMasjidAlHaram': {
       'en': 'Masjid al-Haram',
+      'de': 'Masjid al-Haram',
       'tr': 'Mescid-i Haram',
       'ar': 'المسجد الحرام',
       'es': 'Mezquita al-Haram',
@@ -999,6 +1184,7 @@ class S {
     },
     'beadSkinMasjidAnNabawi': {
       'en': 'Masjid an-Nabawi',
+      'de': 'Masjid an-Nabawi',
       'tr': 'Mescid-i Nebevi',
       'ar': 'المسجد النبوي',
       'es': 'Mezquita an-Nabawi',
@@ -1007,6 +1193,7 @@ class S {
     },
     'beadSkinAlAqsa': {
       'en': 'Al-Aqsa Mosque',
+      'de': 'Al-Aqsa-Moschee',
       'tr': 'Mescid-i Aksa',
       'ar': 'المسجد الأقصى',
       'es': 'Mezquita al-Aqsa',
@@ -1015,6 +1202,7 @@ class S {
     },
     'beadSkinDomeOfTheRock': {
       'en': 'Dome of the Rock',
+      'de': 'Felsendom',
       'tr': 'Kubbetü\'s-Sahra',
       'ar': 'قبة الصخرة',
       'es': 'Cúpula de la Roca',
@@ -1023,6 +1211,7 @@ class S {
     },
     'beadSkinSheikhZayed': {
       'en': 'Sheikh Zayed Mosque',
+      'de': 'Scheich-Zayed-Moschee',
       'tr': 'Şeyh Zayed Camii',
       'ar': 'جامع الشيخ زايد',
       'es': 'Mezquita Sheikh Zayed',
@@ -1031,6 +1220,7 @@ class S {
     },
     'beadSkinHassanII': {
       'en': 'Hassan II Mosque',
+      'de': 'Hassan-II.-Moschee',
       'tr': 'II. Hasan Camii',
       'ar': 'مسجد الحسن الثاني',
       'es': 'Mezquita Hassan II',
@@ -1039,6 +1229,7 @@ class S {
     },
     'beadSkinFaisal': {
       'en': 'Faisal Mosque',
+      'de': 'Faisal-Moschee',
       'tr': 'Faysal Camii',
       'ar': 'مسجد فيصل',
       'es': 'Mezquita Faisal',
@@ -1047,6 +1238,7 @@ class S {
     },
     'beadSkinPutra': {
       'en': 'Putra Mosque',
+      'de': 'Putra-Moschee',
       'tr': 'Putra Camii',
       'ar': 'مسجد بوترا',
       'es': 'Mezquita Putra',
@@ -1055,6 +1247,7 @@ class S {
     },
     'beadSkinBadshahi': {
       'en': 'Badshahi Mosque',
+      'de': 'Badshahi-Moschee',
       'tr': 'Badşahi Camii',
       'ar': 'مسجد بادشاهي',
       'es': 'Mezquita Badshahi',
@@ -1063,6 +1256,7 @@ class S {
     },
     'beadSkinJamaMasjidDelhi': {
       'en': 'Jama Masjid, Delhi',
+      'de': 'Jama Masjid, Delhi',
       'tr': 'Cuma Camii (Delhi)',
       'ar': 'جامع مسجد دلهي',
       'es': 'Jama Masjid, Delhi',
@@ -1071,6 +1265,7 @@ class S {
     },
     'beadSkinPremiumLocked': {
       'en': "This theme unlocks with Support — tap \u2764\ufe0f Support in Settings.",
+      'de': 'Dieses Design wird mit Unterstützen freigeschaltet — tippe auf ❤️ Unterstützen in den Einstellungen.',
       'tr': 'Bu tema "Destekle" satın alımıyla açılır — Ayarlar\'dan açabilirsin.',
       'ar': 'يُفتح هذا التصميم بشراء "ادعم التطبيق" — من الإعدادات.',
       'es': 'Este tema se desbloquea con "Apoyar" — hazlo desde Ajustes.',
@@ -1079,6 +1274,7 @@ class S {
     },
     'beadSkinAlgeria': {
       'en': 'Algeria',
+      'de': 'Algerien',
       'tr': 'Cezayir',
       'ar': 'الجزائر',
       'es': 'Argelia',
@@ -1087,6 +1283,7 @@ class S {
     },
     'beadSkinBangladesh': {
       'en': 'Bangladesh',
+      'de': 'Bangladesch',
       'tr': 'Bangladeş',
       'ar': 'بنغلاديش',
       'es': 'Bangladés',
@@ -1095,6 +1292,7 @@ class S {
     },
     'beadSkinEgypt': {
       'en': 'Egypt',
+      'de': 'Ägypten',
       'tr': 'Mısır',
       'ar': 'مصر',
       'es': 'Egipto',
@@ -1103,6 +1301,7 @@ class S {
     },
     'beadSkinIndia': {
       'en': 'India',
+      'de': 'Indien',
       'tr': 'Hindistan',
       'ar': 'الهند',
       'es': 'India',
@@ -1111,6 +1310,7 @@ class S {
     },
     'beadSkinIndonesia': {
       'en': 'Indonesia',
+      'de': 'Indonesien',
       'tr': 'Endonezya',
       'ar': 'إندونيسيا',
       'es': 'Indonesia',
@@ -1119,6 +1319,7 @@ class S {
     },
     'beadSkinIran': {
       'en': 'Iran',
+      'de': 'Iran',
       'tr': 'İran',
       'ar': 'إيران',
       'es': 'Irán',
@@ -1127,6 +1328,7 @@ class S {
     },
     'beadSkinPakistan': {
       'en': 'Pakistan',
+      'de': 'Pakistan',
       'tr': 'Pakistan',
       'ar': 'باكستان',
       'es': 'Pakistán',
@@ -1135,6 +1337,7 @@ class S {
     },
     'beadSkinQatar': {
       'en': 'Qatar',
+      'de': 'Katar',
       'tr': 'Katar',
       'ar': 'قطر',
       'es': 'Catar',
@@ -1143,6 +1346,7 @@ class S {
     },
     'beadSkinSaudiArabia': {
       'en': 'Saudi Arabia',
+      'de': 'Saudi-Arabien',
       'tr': 'Suudi Arabistan',
       'ar': 'المملكة العربية السعودية',
       'es': 'Arabia Saudita',
@@ -1151,6 +1355,7 @@ class S {
     },
     'beadSkinSpain': {
       'en': 'Spain',
+      'de': 'Spanien',
       'tr': 'İspanya',
       'ar': 'إسبانيا',
       'es': 'España',
@@ -1159,6 +1364,7 @@ class S {
     },
     'beadSkinSudan': {
       'en': 'Sudan',
+      'de': 'Sudan',
       'tr': 'Sudan',
       'ar': 'السودان',
       'es': 'Sudán',
@@ -1167,6 +1373,7 @@ class S {
     },
     'beadSkinTurkey': {
       'en': 'Turkey',
+      'de': 'Türkei',
       'tr': 'Türkiye',
       'ar': 'تركيا',
       'es': 'Turquía',
@@ -1175,6 +1382,7 @@ class S {
     },
     'beadSkinUae': {
       'en': 'UAE',
+      'de': 'VAE',
       'tr': 'BAE',
       'ar': 'الإمارات العربية المتحدة',
       'es': 'EAU',
@@ -1183,6 +1391,7 @@ class S {
     },
     'beadSkinPalestine': {
       'en': 'Palestine',
+      'de': 'Palästina',
       'tr': 'Filistin',
       'ar': 'فلسطين',
       'es': 'Palestina',
@@ -1191,6 +1400,7 @@ class S {
     },
     'beadSkinJordan': {
       'en': 'Jordan',
+      'de': 'Jordanien',
       'tr': 'Ürdün',
       'ar': 'الأردن',
       'es': 'Jordania',
@@ -1199,6 +1409,7 @@ class S {
     },
     'beadSkinMorocco': {
       'en': 'Morocco',
+      'de': 'Marokko',
       'tr': 'Fas',
       'ar': 'المغرب',
       'es': 'Marruecos',
@@ -1207,6 +1418,7 @@ class S {
     },
     'beadSkinOman': {
       'en': 'Oman',
+      'de': 'Oman',
       'tr': 'Umman',
       'ar': 'عُمان',
       'es': 'Omán',
@@ -1215,6 +1427,7 @@ class S {
     },
     'beadSkinTunisia': {
       'en': 'Tunisia',
+      'de': 'Tunesien',
       'tr': 'Tunus',
       'ar': 'تونس',
       'es': 'Túnez',
@@ -1223,6 +1436,7 @@ class S {
     },
     'favorites': {
       'en': 'Favorites',
+      'de': 'Favoriten',
       'tr': 'Favoriler',
       'ar': 'المفضلة',
       'es': 'Favoritos',
@@ -1231,6 +1445,7 @@ class S {
     },
     'settings': {
       'en': 'Settings',
+      'de': 'Einstellungen',
       'tr': 'Ayarlar',
       'ar': 'الإعدادات',
       'es': 'Ajustes',
@@ -1239,6 +1454,7 @@ class S {
     },
     'preferences': {
       'en': 'Preferences',
+      'de': 'Einstellungen',
       'tr': 'Tercihler',
       'ar': 'التفضيلات',
       'es': 'Preferencias',
@@ -1247,6 +1463,7 @@ class S {
     },
     'activitySection': {
       'en': 'Activity',
+      'de': 'Aktivität',
       'tr': 'Etkinlik',
       'ar': 'النشاط',
       'es': 'Actividad',
@@ -1255,6 +1472,7 @@ class S {
     },
     'aboutSection': {
       'en': 'About',
+      'de': 'Über die App',
       'tr': 'Hakkında',
       'ar': 'حول',
       'es': 'Acerca de',
@@ -1263,6 +1481,7 @@ class S {
     },
     'editProfile': {
       'en': 'Edit profile',
+      'de': 'Profil bearbeiten',
       'tr': 'Profili düzenle',
       'ar': 'تعديل الملف الشخصي',
       'es': 'Editar perfil',
@@ -1271,6 +1490,7 @@ class S {
     },
     'displayName': {
       'en': 'Display name',
+      'de': 'Anzeigename',
       'tr': 'Görünen ad',
       'ar': 'الاسم المعروض',
       'es': 'Nombre visible',
@@ -1279,6 +1499,7 @@ class S {
     },
     'displayNameHint': {
       'en': 'How your name appears in the app',
+      'de': 'So erscheint dein Name in der App',
       'tr': 'Adınız uygulamada böyle görünecek',
       'ar': 'كيف يظهر اسمك في التطبيق',
       'es': 'Cómo aparece tu nombre en la app',
@@ -1287,6 +1508,7 @@ class S {
     },
     'emailLabel': {
       'en': 'Email',
+      'de': 'E-Mail',
       'tr': 'E-posta',
       'ar': 'البريد الإلكتروني',
       'es': 'Correo electrónico',
@@ -1295,6 +1517,7 @@ class S {
     },
     'passwordLabel': {
       'en': 'Password',
+      'de': 'Passwort',
       'tr': 'Şifre',
       'ar': 'كلمة المرور',
       'es': 'Contraseña',
@@ -1303,6 +1526,7 @@ class S {
     },
     'enterValidEmailError': {
       'en': 'Enter a valid email',
+      'de': 'Gib eine gültige E-Mail-Adresse ein',
       'tr': 'Geçerli bir e-posta girin',
       'ar': 'أدخل بريدًا إلكترونيًا صالحًا',
       'es': 'Introduce un correo válido',
@@ -1311,6 +1535,7 @@ class S {
     },
     'passwordMinLengthError': {
       'en': 'At least 6 characters',
+      'de': 'Mindestens 6 Zeichen',
       'tr': 'En az 6 karakter',
       'ar': '6 أحرف على الأقل',
       'es': 'Al menos 6 caracteres',
@@ -1319,6 +1544,7 @@ class S {
     },
     'createAccountTitle': {
       'en': 'Create your account',
+      'de': 'Erstelle dein Konto',
       'tr': 'Hesabını oluştur',
       'ar': 'أنشئ حسابك',
       'es': 'Crea tu cuenta',
@@ -1327,6 +1553,7 @@ class S {
     },
     'createAccountSubtitle': {
       'en': "Sync your progress across devices without losing anything you've done so far.",
+      'de': 'Synchronisiere deinen Fortschritt geräteübergreifend, ohne etwas zu verlieren.',
       'tr': 'Şu ana kadarki ilerlemeni kaybetmeden cihazlar arasında senkronize et.',
       'ar': 'زامن تقدمك عبر أجهزتك دون أن تفقد أي شيء أنجزته حتى الآن.',
       'es': 'Sincroniza tu progreso entre dispositivos sin perder nada de lo que ya has hecho.',
@@ -1335,6 +1562,7 @@ class S {
     },
     'createAccountButton': {
       'en': 'Create account',
+      'de': 'Konto erstellen',
       'tr': 'Hesap oluştur',
       'ar': 'إنشاء حساب',
       'es': 'Crear cuenta',
@@ -1343,6 +1571,7 @@ class S {
     },
     'signInTitle': {
       'en': 'Sign in',
+      'de': 'Anmelden',
       'tr': 'Giriş yap',
       'ar': 'تسجيل الدخول',
       'es': 'Iniciar sesión',
@@ -1351,6 +1580,7 @@ class S {
     },
     'alreadyHaveAccountSignIn': {
       'en': 'Already have an account on another device? Sign in',
+      'de': 'Schon ein Konto auf einem anderen Gerät? Anmelden',
       'tr': 'Başka bir cihazda zaten bir hesabın mı var? Giriş yap',
       'ar': 'هل لديك حساب بالفعل على جهاز آخر؟ تسجيل الدخول',
       'es': '¿Ya tienes una cuenta en otro dispositivo? Inicia sesión',
@@ -1359,6 +1589,7 @@ class S {
     },
     'newHereCreateAccount': {
       'en': 'New here? Create an account instead',
+      'de': 'Neu hier? Stattdessen ein Konto erstellen',
       'tr': 'Yeni misin? Bunun yerine hesap oluştur',
       'ar': 'جديد هنا؟ أنشئ حسابًا بدلاً من ذلك',
       'es': '¿Eres nuevo? Crea una cuenta en su lugar',
@@ -1367,6 +1598,7 @@ class S {
     },
     'orDivider': {
       'en': 'or',
+      'de': 'oder',
       'tr': 'veya',
       'ar': 'أو',
       'es': 'o',
@@ -1375,6 +1607,7 @@ class S {
     },
     'continueWithGoogle': {
       'en': 'Continue with Google',
+      'de': 'Mit Google fortfahren',
       'tr': 'Google ile devam et',
       'ar': 'المتابعة باستخدام Google',
       'es': 'Continuar con Google',
@@ -1383,6 +1616,7 @@ class S {
     },
     'continueWithApple': {
       'en': 'Continue with Apple',
+      'de': 'Mit Apple fortfahren',
       'tr': 'Apple ile devam et',
       'ar': 'المتابعة باستخدام Apple',
       'es': 'Continuar con Apple',
@@ -1391,6 +1625,7 @@ class S {
     },
     'guestAccountSubtitle': {
       'en': 'Create an account to back up and sync your progress',
+      'de': 'Erstelle ein Konto, um deinen Fortschritt zu sichern und zu synchronisieren',
       'tr': 'İlerlemeni yedeklemek ve senkronize etmek için hesap oluştur',
       'ar': 'أنشئ حسابًا لنسخ تقدمك احتياطيًا ومزامنته',
       'es': 'Crea una cuenta para hacer copia de seguridad y sincronizar tu progreso',
@@ -1399,6 +1634,7 @@ class S {
     },
     'reminders': {
       'en': 'Reminders',
+      'de': 'Erinnerungen',
       'tr': 'Hatırlatmalar',
       'ar': 'التذكيرات',
       'es': 'Recordatorios',
@@ -1407,6 +1643,7 @@ class S {
     },
     'remindersScreenSubtitle': {
       'en': "Pick one or more times — you'll get a gentle notification to remember your dhikr.",
+      'de': 'Wähle eine oder mehrere Zeiten — du erhältst eine sanfte Erinnerung an deinen Zikr.',
       'tr': 'Bir ya da birden fazla saat seç — o saatlerde zikrini hatırlatan nazik bir bildirim alırsın.',
       'ar': 'اختر وقتًا واحدًا أو أكثر — ستصلك إشعارات لطيفة لتذكيرك بذكر الله.',
       'es': 'Elige una o varias horas: recibirás una notificación suave para recordarte tu dhikr.',
@@ -1415,6 +1652,7 @@ class S {
     },
     'addReminder': {
       'en': 'Add reminder',
+      'de': 'Erinnerung hinzufügen',
       'tr': 'Hatırlatma ekle',
       'ar': 'إضافة تذكير',
       'es': 'Añadir recordatorio',
@@ -1423,6 +1661,7 @@ class S {
     },
     'noRemindersYet': {
       'en': 'No reminders yet — add one below.',
+      'de': 'Noch keine Erinnerungen — füge unten eine hinzu.',
       'tr': 'Henüz hatırlatma eklenmedi — aşağıdan ekleyebilirsin.',
       'ar': 'لا توجد تذكيرات بعد — أضف واحدًا أدناه.',
       'es': 'Aún no hay recordatorios — añade uno abajo.',
@@ -1431,6 +1670,7 @@ class S {
     },
     'reminderNotifTitle': {
       'en': 'Time for dhikr',
+      'de': 'Zeit für Zikr',
       'tr': 'Zikir vakti',
       'ar': 'حان وقت الذكر',
       'es': 'Hora del dhikr',
@@ -1439,6 +1679,7 @@ class S {
     },
     'reminderNotifBody': {
       'en': 'Take a few minutes to remember Allah.',
+      'de': 'Nimm dir ein paar Minuten, um Allahs zu gedenken.',
       'tr': 'Birkaç dakikanı ayırıp zikrini çek.',
       'ar': 'خذ بضع دقائق لذكر الله.',
       'es': 'Tómate unos minutos para recordar a Alá.',
@@ -1447,6 +1688,7 @@ class S {
     },
     'inactivityReminderTitle': {
       'en': "You haven't done any dhikr today",
+      'de': 'Du hast heute noch keinen Zikr gemacht',
       'tr': 'Bugün hiç zikir çekmedin',
       'ar': 'لم تذكر الله اليوم بعد',
       'es': 'Hoy aún no has hecho ningún dhikr',
@@ -1455,6 +1697,7 @@ class S {
     },
     'inactivityReminderBody': {
       'en': 'Take a moment and recite a few dhikr 🤍',
+      'de': 'Nimm dir einen Moment und rezitiere ein paar Zikr 🤍',
       'tr': 'Bir dakikanı ayırıp birkaç zikir çek 🤍',
       'ar': 'خذ لحظة واذكر القليل من الأذكار 🤍',
       'es': 'Tómate un momento y recita algo de dhikr 🤍',
@@ -1463,6 +1706,7 @@ class S {
     },
     'inactivityReminderSettingTitle': {
       'en': "Remind me if I haven't",
+      'de': 'Erinnere mich, falls nicht',
       'tr': 'Hiç çekmediysen hatırlat',
       'ar': 'ذكّرني إن لم أذكر',
       'es': 'Recordarme si no lo hago',
@@ -1471,6 +1715,7 @@ class S {
     },
     'inactivityReminderSettingSubtitle': {
       'en': "Sends a notification at your chosen time if you haven't done any dhikr that day.",
+      'de': 'Sendet eine Benachrichtigung zur gewählten Zeit, falls du an dem Tag noch keinen Zikr gemacht hast.',
       'tr': 'O gün hiç zikir çekmediysen, seçtiğin saatte bir bildirim gönderir.',
       'ar': 'يرسل إشعارًا في الوقت الذي تختاره إذا لم تذكر الله في ذلك اليوم.',
       'es': 'Envía una notificación a la hora que elijas si ese día no has hecho ningún dhikr.',
@@ -1479,6 +1724,7 @@ class S {
     },
     'inactivityReminderTimeLabel': {
       'en': 'Time',
+      'de': 'Zeit',
       'tr': 'Saat',
       'ar': 'الوقت',
       'es': 'Hora',
@@ -1487,6 +1733,7 @@ class S {
     },
     'soundEffects': {
       'en': 'Sound effects',
+      'de': 'Soundeffekte',
       'tr': 'Ses efektleri',
       'ar': 'المؤثرات الصوتية',
       'es': 'Efectos de sonido',
@@ -1495,6 +1742,7 @@ class S {
     },
     'hapticFeedback': {
       'en': 'Haptic feedback',
+      'de': 'Haptisches Feedback',
       'tr': 'Titreşim geri bildirimi',
       'ar': 'التغذية الراجعة اللمسية',
       'es': 'Vibración táctil',
@@ -1503,6 +1751,7 @@ class S {
     },
     'quickSettingsTooltip': {
       'en': 'Quick settings',
+      'de': 'Schnelleinstellungen',
       'tr': 'Hızlı ayarlar',
       'ar': 'إعدادات سريعة',
       'es': 'Ajustes rápidos',
@@ -1511,6 +1760,7 @@ class S {
     },
     'autoCountTooltip': {
       'en': 'Auto-count',
+      'de': 'Auto-Zählen',
       'tr': 'Otomatik say',
       'ar': 'عدّ تلقائي',
       'es': 'Conteo automático',
@@ -1519,6 +1769,7 @@ class S {
     },
     'stopAutoCountTooltip': {
       'en': 'Stop auto-count',
+      'de': 'Auto-Zählen stoppen',
       'tr': 'Otomatik saymayı durdur',
       'ar': 'إيقاف العدّ التلقائي',
       'es': 'Detener conteo automático',
@@ -1527,6 +1778,7 @@ class S {
     },
     'autoSpeedTooltip': {
       'en': 'Auto-count speed',
+      'de': 'Auto-Zähl-Geschwindigkeit',
       'tr': 'Otomatik sayma hızı',
       'ar': 'سرعة العدّ التلقائي',
       'es': 'Velocidad del conteo automático',
@@ -1535,6 +1787,7 @@ class S {
     },
     'edit': {
       'en': 'Edit',
+      'de': 'Bearbeiten',
       'tr': 'Düzenle',
       'ar': 'تعديل',
       'es': 'Editar',
@@ -1543,6 +1796,7 @@ class S {
     },
     'done': {
       'en': 'Done',
+      'de': 'Fertig',
       'tr': 'Tamam',
       'ar': 'تم',
       'es': 'Listo',
@@ -1551,6 +1805,7 @@ class S {
     },
     'editReminder': {
       'en': 'Edit reminder',
+      'de': 'Erinnerung bearbeiten',
       'tr': 'Hatırlatmayı düzenle',
       'ar': 'تعديل التذكير',
       'es': 'Editar recordatorio',
@@ -1559,6 +1814,7 @@ class S {
     },
     'reminderLabel': {
       'en': 'Reminder',
+      'de': 'Erinnerung',
       'tr': 'Hatırlatma',
       'ar': 'تذكير',
       'es': 'Recordatorio',
@@ -1567,6 +1823,7 @@ class S {
     },
     'notificationPermissionDenied': {
       'en': 'Notification permission was denied — enable it in system settings to get reminders.',
+      'de': 'Die Benachrichtigungserlaubnis wurde verweigert — aktiviere sie in den Systemeinstellungen, um Erinnerungen zu erhalten.',
       'tr': 'Bildirim izni verilmedi — hatırlatma alabilmek için sistem ayarlarından izin ver.',
       'ar': 'تم رفض إذن الإشعارات — فعّله من إعدادات النظام لتصلك التذكيرات.',
       'es': 'Se denegó el permiso de notificaciones — actívalo en los ajustes del sistema para recibir recordatorios.',
@@ -1575,6 +1832,7 @@ class S {
     },
     'profileSaved': {
       'en': 'Profile updated.',
+      'de': 'Profil aktualisiert.',
       'tr': 'Profil güncellendi.',
       'ar': 'تم تحديث الملف الشخصي.',
       'es': 'Perfil actualizado.',
@@ -1583,6 +1841,7 @@ class S {
     },
     'noFavoritesYet': {
       'en': "You haven't starred any dhikr, Name, or dua yet — tap the star on one to add it here.",
+      'de': 'Du hast noch keinen Zikr, Namen oder Bittgebet favorisiert — tippe auf den Stern, um ihn hier hinzuzufügen.',
       'tr': 'Henüz hiçbir zikir, isim ya da duayı favoriye eklemediniz — birinin üzerindeki yıldıza dokunarak buraya ekleyebilirsiniz.',
       'ar': 'لم تضف بعد أي ذكر أو اسم أو دعاء إلى المفضلة — اضغط على النجمة لإضافته هنا.',
       'es': 'Aún no has marcado ningún dhikr, Nombre o súplica como favorito — toca la estrella para añadirlo aquí.',
@@ -1591,6 +1850,7 @@ class S {
     },
     'logoutConfirmBody': {
       'en': 'Are you sure you want to log out?',
+      'de': 'Möchtest du dich wirklich abmelden?',
       'tr': 'Çıkış yapmak istediğinize emin misiniz?',
       'ar': 'هل أنت متأكد من تسجيل الخروج؟',
       'es': '¿Seguro que quieres cerrar sesión?',
@@ -1599,6 +1859,7 @@ class S {
     },
     'deleteAccountTitle': {
       'en': 'Delete Account',
+      'de': 'Konto löschen',
       'tr': 'Hesabı Sil',
       'ar': 'حذف الحساب',
       'es': 'Eliminar cuenta',
@@ -1607,6 +1868,7 @@ class S {
     },
     'deleteAccountRowSubtitle': {
       'en': 'Permanently delete your account and cloud data',
+      'de': 'Dein Konto und deine Cloud-Daten dauerhaft löschen',
       'tr': 'Hesabınızı ve bulut verilerinizi kalıcı olarak silin',
       'ar': 'احذف حسابك وبياناتك السحابية نهائيًا',
       'es': 'Elimina permanentemente tu cuenta y tus datos en la nube',
@@ -1615,6 +1877,7 @@ class S {
     },
     'deleteAccountIntro': {
       'en': 'Deleting your account is permanent and cannot be undone. Here is exactly what will be removed:',
+      'de': 'Das Löschen deines Kontos ist endgültig und kann nicht rückgängig gemacht werden. Hier ist genau, was entfernt wird:',
       'tr': 'Hesabınızı silmek kalıcıdır ve geri alınamaz. Tam olarak silinecekler:',
       'ar': 'حذف حسابك نهائي ولا يمكن التراجع عنه. إليك بالضبط ما سيتم حذفه:',
       'es': 'Eliminar tu cuenta es permanente y no se puede deshacer. Esto es exactamente lo que se eliminará:',
@@ -1623,6 +1886,7 @@ class S {
     },
     'deleteAccountBulletCloud': {
       'en': 'Your cloud-synced counts, streaks, goals, and earned badges',
+      'de': 'Deine in der Cloud synchronisierten Zähler, Serien, Ziele und verdienten Abzeichen',
       'tr': 'Bulutta senkronize olan sayımlarınız, serileriniz, hedefleriniz ve kazandığınız rozetler',
       'ar': 'عدّاتك وسلاسلك وأهدافك وأوسمتك المتزامنة في السحابة',
       'es': 'Tus conteos, rachas, metas e insignias ganadas sincronizados en la nube',
@@ -1631,6 +1895,7 @@ class S {
     },
     'deleteAccountBulletFriends': {
       'en': 'Your entry on the friends list and leaderboard',
+      'de': 'Dein Eintrag in der Freundesliste und Rangliste',
       'tr': 'Arkadaş listesi ve liderlik tablosundaki kaydınız',
       'ar': 'إدخالك في قائمة الأصدقاء ولوحة المتصدرين',
       'es': 'Tu entrada en la lista de amigos y la tabla de clasificación',
@@ -1639,6 +1904,7 @@ class S {
     },
     'deleteAccountBulletSignin': {
       'en': 'Your Google/Apple sign-in connection to Daily Evrad',
+      'de': 'Deine Google-/Apple-Anmeldeverbindung zu Daily Evrad',
       'tr': "Daily Evrad'a Google/Apple ile giriş bağlantınız",
       'ar': 'ربط تسجيل الدخول بحسابك على Google/Apple مع Daily Evrad',
       'es': 'Tu conexión de inicio de sesión de Google/Apple con Daily Evrad',
@@ -1647,6 +1913,7 @@ class S {
     },
     'deleteAccountKeepsLocalNote': {
       'en': "Counts stored only on this device are not affected by this — uninstall the app to remove those too.",
+      'de': 'Zähler, die nur auf diesem Gerät gespeichert sind, bleiben davon unberührt — deinstalliere die App, um auch diese zu entfernen.',
       'tr': 'Yalnızca bu cihazda saklanan sayımlar bundan etkilenmez — onları da silmek için uygulamayı kaldırmanız gerekir.',
       'ar': 'لا تتأثر العدّات المحفوظة على هذا الجهاز فقط بهذا — قم بإلغاء تثبيت التطبيق لحذفها أيضًا.',
       'es': 'Los conteos guardados solo en este dispositivo no se ven afectados por esto — desinstala la app para eliminarlos también.',
@@ -1655,6 +1922,7 @@ class S {
     },
     'deleteAccountButton': {
       'en': 'Delete My Account',
+      'de': 'Mein Konto löschen',
       'tr': 'Hesabımı Sil',
       'ar': 'حذف حسابي',
       'es': 'Eliminar mi cuenta',
@@ -1663,6 +1931,7 @@ class S {
     },
     'deleteAccountConfirmTitle': {
       'en': 'Delete your account?',
+      'de': 'Konto löschen?',
       'tr': 'Hesabınızı silmek istiyor musunuz?',
       'ar': 'هل تريد حذف حسابك؟',
       'es': '¿Eliminar tu cuenta?',
@@ -1671,6 +1940,7 @@ class S {
     },
     'deleteAccountConfirmBody': {
       'en': 'This permanently deletes your cloud data and sign-in. This cannot be undone.',
+      'de': 'Dies löscht deine Cloud-Daten und Anmeldung dauerhaft. Dies kann nicht rückgängig gemacht werden.',
       'tr': 'Bu işlem bulut verilerinizi ve giriş bağlantınızı kalıcı olarak siler. Geri alınamaz.',
       'ar': 'سيؤدي هذا إلى حذف بياناتك السحابية وتسجيل دخولك نهائيًا. لا يمكن التراجع عن هذا.',
       'es': 'Esto elimina permanentemente tus datos en la nube y tu inicio de sesión. No se puede deshacer.',
@@ -1679,6 +1949,7 @@ class S {
     },
     'deleteAccountGuestNotice': {
       'en': "You're not signed in, so there's no account to delete. Everything you see is stored only on this device — uninstalling the app removes it.",
+      'de': 'Du bist nicht angemeldet, es gibt also kein Konto zu löschen. Alles, was du siehst, ist nur auf diesem Gerät gespeichert — die Deinstallation der App entfernt es.',
       'tr': 'Giriş yapmamışsınız, bu yüzden silinecek bir hesap yok. Gördüğünüz her şey yalnızca bu cihazda saklanıyor — uygulamayı kaldırmak onu da siler.',
       'ar': 'أنت غير مسجّل الدخول، لذا لا يوجد حساب لحذفه. كل ما تراه مخزّن فقط على هذا الجهاز — إلغاء تثبيت التطبيق يحذفه.',
       'es': 'No has iniciado sesión, así que no hay ninguna cuenta que eliminar. Todo lo que ves se guarda solo en este dispositivo — desinstalar la app lo elimina.',
@@ -1687,6 +1958,7 @@ class S {
     },
     'deleteAccountReauthRequired': {
       'en': 'For your security, please sign out and sign back in, then try deleting your account again.',
+      'de': 'Melde dich aus Sicherheitsgründen ab und wieder an und versuche dann erneut, dein Konto zu löschen.',
       'tr': 'Güvenliğiniz için lütfen çıkış yapıp tekrar giriş yapın, ardından hesabınızı silmeyi tekrar deneyin.',
       'ar': 'لأمانك، يرجى تسجيل الخروج ثم تسجيل الدخول مجددًا، ثم حاول حذف حسابك مرة أخرى.',
       'es': 'Por tu seguridad, cierra sesión y vuelve a iniciarla, luego intenta eliminar tu cuenta de nuevo.',
@@ -1695,6 +1967,7 @@ class S {
     },
     'deleteAccountError': {
       'en': 'Something went wrong deleting your account. Please try again, or contact support.',
+      'de': 'Beim Löschen deines Kontos ist etwas schiefgegangen. Bitte versuche es erneut oder kontaktiere den Support.',
       'tr': 'Hesabınızı silerken bir sorun oluştu. Lütfen tekrar deneyin ya da destek ile iletişime geçin.',
       'ar': 'حدث خطأ أثناء حذف حسابك. يرجى المحاولة مرة أخرى أو التواصل مع الدعم.',
       'es': 'Ocurrió un error al eliminar tu cuenta. Inténtalo de nuevo o contacta con soporte.',
@@ -1703,6 +1976,7 @@ class S {
     },
     'deleteAccountDeleting': {
       'en': 'Deleting your account…',
+      'de': 'Konto wird gelöscht…',
       'tr': 'Hesabınız siliniyor…',
       'ar': 'جارٍ حذف حسابك…',
       'es': 'Eliminando tu cuenta…',
@@ -1711,6 +1985,7 @@ class S {
     },
     'aboutApp': {
       'en': 'About this app',
+      'de': 'Über diese App',
       'tr': 'Uygulama hakkında',
       'ar': 'حول هذا التطبيق',
       'es': 'Acerca de esta app',
@@ -1719,6 +1994,7 @@ class S {
     },
     'clearCacheTitle': {
       'en': 'Clear Cache',
+      'de': 'Cache leeren',
       'tr': 'Önbelleği Temizle',
       'ar': 'مسح ذاكرة التخزين المؤقت',
       'es': 'Borrar caché',
@@ -1727,6 +2003,7 @@ class S {
     },
     'clearCacheConfirmBody': {
       'en': "This clears temporary files and cached images — your dhikr counts, favorites, and settings are not affected.",
+      'de': 'Dies löscht temporäre Dateien und zwischengespeicherte Bilder — deine Zikr-Zähler, Favoriten und Einstellungen bleiben unberührt.',
       'tr': 'Bu, geçici dosyaları ve önbelleğe alınmış görselleri temizler — zikir sayıların, favorilerin ve ayarların etkilenmez.',
       'ar': 'سيؤدي هذا إلى مسح الملفات المؤقتة والصور المخزنة مؤقتًا — عدّاد أذكارك ومفضلاتك وإعداداتك لن تتأثر.',
       'es': 'Esto borra los archivos temporales y las imágenes en caché — tus conteos de dhikr, favoritos y ajustes no se ven afectados.',
@@ -1735,6 +2012,7 @@ class S {
     },
     'clearCacheDone': {
       'en': 'Cache cleared',
+      'de': 'Cache geleert',
       'tr': 'Önbellek temizlendi',
       'ar': 'تم مسح ذاكرة التخزين المؤقت',
       'es': 'Caché borrada',
@@ -1743,6 +2021,7 @@ class S {
     },
     'versionLabel': {
       'en': 'Version {v}',
+      'de': 'Version {v}',
       'tr': 'Sürüm {v}',
       'ar': 'الإصدار {v}',
       'es': 'Versión {v}',
@@ -1751,6 +2030,7 @@ class S {
     },
     'aboutAppBody': {
       'en': 'Daily Evrad helps you keep up a daily dhikr practice — count your recitations, work through Allah\'s 99 Names, read duas for everyday situations, and track your streaks and goals along the way.',
+      'de': 'Daily Evrad hilft dir, eine tägliche Zikr-Praxis aufrechtzuerhalten — zähle deine Rezitationen, gehe die 99 Namen Allahs durch, lies Bittgebete für alltägliche Situationen und verfolge dabei deine Serien und Ziele.',
       'tr': 'Daily Evrad, günlük zikir pratiğinizi sürdürmenize yardımcı olur — çekimlerinizi sayın, Allah\'ın 99 ismini sırayla okuyun, günlük hayata dair dualara bakın; bu arada serinizi ve hedeflerinizi takip edin.',
       'ar': 'يساعدك تطبيق Daily Evrad على المداومة على الذكر اليومي — عدّ أورادك، اقرأ أسماء الله الحسنى التسعة والتسعين، اطّلع على أدعية لمواقف الحياة اليومية، وتابع سلسلتك وأهدافك.',
       'es': 'Daily Evrad te ayuda a mantener una práctica diaria de dhikr: cuenta tus recitaciones, recorre los 99 Nombres de Allah, lee súplicas para situaciones cotidianas y sigue tus rachas y metas.',
@@ -1759,6 +2039,7 @@ class S {
     },
     'aboutFeatureDhikr': {
       'en': 'Tasbih counter for everyday dhikr',
+      'de': 'Tasbih-Zähler für den täglichen Zikr',
       'tr': 'Günlük zikirler için tesbih sayacı',
       'ar': 'عداد تسبيح للأذكار اليومية',
       'es': 'Contador de tasbih para el dhikr diario',
@@ -1767,6 +2048,7 @@ class S {
     },
     'aboutFeatureNames': {
       'en': "Allah's 99 Names, with meanings and intentions",
+      'de': 'Die 99 Namen Allahs mit Bedeutungen und Absichten',
       'tr': 'Anlamları ve niyetleriyle Allah\'ın 99 ismi',
       'ar': 'أسماء الله الحسنى التسعة والتسعون بمعانيها ونياتها',
       'es': 'Los 99 Nombres de Allah, con significados e intenciones',
@@ -1775,6 +2057,7 @@ class S {
     },
     'aboutFeatureDuas': {
       'en': 'Duas for everyday situations',
+      'de': 'Bittgebete für alltägliche Situationen',
       'tr': 'Günlük hayata dair dualar',
       'ar': 'أدعية لمواقف الحياة اليومية',
       'es': 'Súplicas para situaciones cotidianas',
@@ -1783,14 +2066,25 @@ class S {
     },
     'aboutFeatureBadges': {
       'en': 'Streaks, goals, and badges to mark your progress',
+      'de': 'Serien, Ziele und Abzeichen zur Fortschrittsanzeige',
       'tr': 'İlerlemenizi gösteren seriler, hedefler ve rozetler',
       'ar': 'سلاسل وأهداف وأوسمة لتتبع تقدمك',
       'es': 'Rachas, metas e insignias para marcar tu progreso',
       'bn': 'আপনার অগ্রগতি চিহ্নিত করতে ধারাবাহিকতা, লক্ষ্য ও ব্যাজ',
       'hi': 'आपकी प्रगति दर्शाने के लिए स्ट्रीक, लक्ष्य और बैज',
     },
+    'aboutFeaturePrayer': {
+      'en': 'Daily prayer tracker with qada (make-up) reminders',
+      'de': 'Täglicher Gebets-Tracker mit Qada-(Nachhol-)Erinnerungen',
+      'tr': 'Kaza hatırlatmalı günlük namaz takip takvimi',
+      'ar': 'متتبع صلاة يومي مع تذكيرات القضاء',
+      'es': 'Registro diario de oraciones con recordatorios de qada',
+      'bn': 'কাজা অনুস্মারকসহ দৈনিক নামাজ ট্র্যাকার',
+      'hi': 'क़ज़ा रिमाइंडर के साथ दैनिक नमाज़ ट्रैकर',
+    },
     'madeWith': {
       'en': 'Made to make daily dhikr a little easier to keep up.',
+      'de': 'Gemacht, um den täglichen Zikr etwas leichter durchzuhalten.',
       'tr': 'Günlük zikri sürdürmeyi biraz kolaylaştırmak için yapıldı.',
       'ar': 'صُنع ليجعل المداومة على الذكر اليومي أسهل قليلاً.',
       'es': 'Creada para que mantener el dhikr diario sea un poco más fácil.',
@@ -1799,6 +2093,7 @@ class S {
     },
     'privacy': {
       'en': 'Privacy',
+      'de': 'Datenschutz',
       'tr': 'Gizlilik',
       'ar': 'الخصوصية',
       'es': 'Privacidad',
@@ -1807,6 +2102,7 @@ class S {
     },
     'privacyLocalTitle': {
       'en': 'What stays on your device',
+      'de': 'Was auf deinem Gerät bleibt',
       'tr': 'Cihazınızda ne kalıyor',
       'ar': 'ما يبقى على جهازك',
       'es': 'Qué permanece en tu dispositivo',
@@ -1815,6 +2111,7 @@ class S {
     },
     'privacyLocalBody': {
       'en': 'Your tap counts, daily/weekly/monthly totals, streak history, and favorites are stored locally on this device, so the app works fully offline.',
+      'de': 'Deine Zähldaten, Tages-/Wochen-/Monatssummen, Serienverlauf und Favoriten werden lokal auf diesem Gerät gespeichert, sodass die App vollständig offline funktioniert.',
       'tr': 'Çekim sayılarınız, günlük/haftalık/aylık toplamlarınız, seri geçmişiniz ve favorileriniz bu cihazda yerel olarak saklanır; bu sayede uygulama tamamen çevrimdışı çalışır.',
       'ar': 'تُحفظ أعداد نقراتك والإجماليات اليومية والأسبوعية والشهرية وسجل سلسلتك ومفضلاتك محليًا على هذا الجهاز، لذا يعمل التطبيق بالكامل دون اتصال.',
       'es': 'Tus conteos, totales diarios/semanales/mensuales, historial de rachas y favoritos se guardan localmente en este dispositivo, por lo que la app funciona totalmente sin conexión.',
@@ -1823,6 +2120,7 @@ class S {
     },
     'privacyAccountTitle': {
       'en': 'If you sign in',
+      'de': 'Wenn du dich anmeldest',
       'tr': 'Giriş yaparsanız',
       'ar': 'إذا سجّلت الدخول',
       'es': 'Si inicias sesión',
@@ -1831,6 +2129,7 @@ class S {
     },
     'privacyAccountBody': {
       'en': 'Signing in only stores your email, display name, goal targets, and earned badge ids in the cloud, so they can sync across your devices.',
+      'de': 'Die Anmeldung speichert nur deine E-Mail, deinen Anzeigenamen, deine Zielwerte und verdienten Abzeichen-IDs in der Cloud, damit sie geräteübergreifend synchronisiert werden können.',
       'tr': 'Giriş yapmak sadece e-postanızı, görünen adınızı, hedeflerinizi ve kazandığınız rozet kimliklerinizi bulutta saklar; böylece cihazlarınız arasında senkronize olabilirler.',
       'ar': 'يؤدي تسجيل الدخول فقط إلى تخزين بريدك الإلكتروني واسمك المعروض وأهدافك ومعرّفات الأوسمة التي كسبتها في السحابة، لمزامنتها عبر أجهزتك.',
       'es': 'Al iniciar sesión solo se guardan en la nube tu correo, nombre visible, metas y los ids de las insignias ganadas, para sincronizarlos entre tus dispositivos.',
@@ -1839,6 +2138,7 @@ class S {
     },
     'privacySharingTitle': {
       'en': 'Sharing',
+      'de': 'Weitergabe',
       'tr': 'Paylaşım',
       'ar': 'المشاركة',
       'es': 'Compartir',
@@ -1847,6 +2147,7 @@ class S {
     },
     'privacySharingBody': {
       'en': "Your dhikr data is never sold or shared with advertisers, and isn't shown to any other user.",
+      'de': 'Deine Zikr-Daten werden niemals verkauft oder an Werbetreibende weitergegeben und keinem anderen Nutzer angezeigt.',
       'tr': 'Zikir verileriniz hiçbir zaman satılmaz, reklamcılarla paylaşılmaz ve başka hiçbir kullanıcıya gösterilmez.',
       'ar': 'لا تُباع بياناتك أو تُشارك أبدًا مع المعلنين، ولا تُعرض لأي مستخدم آخر.',
       'es': 'Tus datos de dhikr nunca se venden ni se comparten con anunciantes, ni se muestran a ningún otro usuario.',
@@ -1855,6 +2156,7 @@ class S {
     },
     'privacyControlTitle': {
       'en': 'Your control',
+      'de': 'Deine Kontrolle',
       'tr': 'Kontrol sizde',
       'ar': 'أنت المتحكم',
       'es': 'Tu control',
@@ -1863,6 +2165,7 @@ class S {
     },
     'privacyControlBody': {
       'en': 'You can change your display name and language at any time from Settings, and signing out stops any further syncing.',
+      'de': 'Du kannst deinen Anzeigenamen und deine Sprache jederzeit in den Einstellungen ändern; das Abmelden stoppt jede weitere Synchronisierung.',
       'tr': 'Görünen adınızı ve dilinizi istediğiniz zaman Ayarlar\'dan değiştirebilirsiniz; çıkış yapmak daha fazla senkronizasyonu durdurur.',
       'ar': 'يمكنك تغيير اسمك المعروض ولغتك في أي وقت من الإعدادات، ويؤدي تسجيل الخروج إلى إيقاف أي مزامنة أخرى.',
       'es': 'Puedes cambiar tu nombre visible e idioma en cualquier momento desde Ajustes, y cerrar sesión detiene cualquier sincronización futura.',
@@ -1871,6 +2174,7 @@ class S {
     },
     'legalLinksTitle': {
       'en': 'Legal documents',
+      'de': 'Rechtliche Dokumente',
       'tr': 'Hukuki belgeler',
       'ar': 'المستندات القانونية',
       'es': 'Documentos legales',
@@ -1879,6 +2183,7 @@ class S {
     },
     'privacyPolicyLink': {
       'en': 'Privacy Policy (full text)',
+      'de': 'Datenschutzerklärung (vollständiger Text)',
       'tr': 'Gizlilik Politikası (tam metin)',
       'ar': 'سياسة الخصوصية (النص الكامل)',
       'es': 'Política de Privacidad (texto completo)',
@@ -1887,6 +2192,7 @@ class S {
     },
     'termsOfUseLink': {
       'en': 'Terms of Use',
+      'de': 'Nutzungsbedingungen',
       'tr': 'Kullanım Şartları',
       'ar': 'شروط الاستخدام',
       'es': 'Términos de Uso',
@@ -1895,6 +2201,7 @@ class S {
     },
     'contactSupportLink': {
       'en': 'Contact & Support',
+      'de': 'Kontakt & Support',
       'tr': 'İletişim ve Destek',
       'ar': 'التواصل والدعم',
       'es': 'Contacto y Soporte',
@@ -1903,6 +2210,7 @@ class S {
     },
     'legalLinkOpenError': {
       'en': "Couldn't open this link. Please try again later.",
+      'de': 'Dieser Link konnte nicht geöffnet werden. Bitte versuche es später erneut.',
       'tr': 'Bu bağlantı açılamadı. Lütfen daha sonra tekrar deneyin.',
       'ar': 'تعذر فتح هذا الرابط. يرجى المحاولة لاحقًا.',
       'es': 'No se pudo abrir este enlace. Inténtalo de nuevo más tarde.',
@@ -1911,6 +2219,7 @@ class S {
     },
     'language': {
       'en': 'Language',
+      'de': 'Sprache',
       'tr': 'Dil',
       'ar': 'اللغة',
       'es': 'Idioma',
@@ -1919,6 +2228,7 @@ class S {
     },
     'chooseLanguage': {
       'en': 'Choose the app language',
+      'de': 'App-Sprache wählen',
       'tr': 'Uygulama dilini seç',
       'ar': 'اختر لغة التطبيق',
       'es': 'Elige el idioma de la app',
@@ -1927,6 +2237,7 @@ class S {
     },
     'darkMode': {
       'en': 'Dark mode',
+      'de': 'Dunkelmodus',
       'tr': 'Karanlık mod',
       'ar': 'الوضع الداكن',
       'es': 'Modo oscuro',
@@ -1937,6 +2248,7 @@ class S {
     // chips and per-item tags on the dhikr and 99-Names lists.
     'whatFor': {
       'en': 'What for?',
+      'de': 'Wofür?',
       'tr': 'Ne için?',
       'ar': 'لأي غرض؟',
       'es': '¿Para qué?',
@@ -1945,6 +2257,7 @@ class S {
     },
     'allTopics': {
       'en': 'All',
+      'de': 'Alle',
       'tr': 'Tümü',
       'ar': 'الكل',
       'es': 'Todos',
@@ -1953,6 +2266,7 @@ class S {
     },
     'topic_healing': {
       'en': 'Healing',
+      'de': 'Heilung',
       'tr': 'Şifa',
       'ar': 'الشفاء',
       'es': 'Sanación',
@@ -1961,6 +2275,7 @@ class S {
     },
     'topic_provision': {
       'en': 'Provision & Abundance',
+      'de': 'Versorgung & Fülle',
       'tr': 'Rızık ve Bereket',
       'ar': 'الرزق والبركة',
       'es': 'Sustento y Abundancia',
@@ -1969,6 +2284,7 @@ class S {
     },
     'topic_hardship': {
       'en': 'Hardship & Distress',
+      'de': 'Not & Bedrängnis',
       'tr': 'Sıkıntı ve Dert',
       'ar': 'الكرب والضيق',
       'es': 'Dificultad y Angustia',
@@ -1977,6 +2293,7 @@ class S {
     },
     'topic_forgiveness': {
       'en': 'Forgiveness',
+      'de': 'Vergebung',
       'tr': 'Bağışlanma',
       'ar': 'المغفرة',
       'es': 'Perdón',
@@ -1985,6 +2302,7 @@ class S {
     },
     'topic_protection': {
       'en': 'Protection',
+      'de': 'Schutz',
       'tr': 'Korunma',
       'ar': 'الحماية',
       'es': 'Protección',
@@ -1993,6 +2311,7 @@ class S {
     },
     'topic_peace': {
       'en': 'Inner Peace',
+      'de': 'Innerer Frieden',
       'tr': 'Huzur',
       'ar': 'الطمأنينة',
       'es': 'Paz Interior',
@@ -2001,6 +2320,7 @@ class S {
     },
     'topic_knowledge': {
       'en': 'Knowledge & Memory',
+      'de': 'Wissen & Gedächtnis',
       'tr': 'İlim ve Hafıza',
       'ar': 'العلم والحفظ',
       'es': 'Conocimiento y Memoria',
@@ -2009,6 +2329,7 @@ class S {
     },
     'topic_familyLove': {
       'en': 'Family & Love',
+      'de': 'Familie & Liebe',
       'tr': 'Aile ve Sevgi',
       'ar': 'الأسرة والمحبة',
       'es': 'Familia y Amor',
@@ -2017,6 +2338,7 @@ class S {
     },
     'topic_gratitude': {
       'en': 'Gratitude',
+      'de': 'Dankbarkeit',
       'tr': 'Şükür',
       'ar': 'الشكر',
       'es': 'Gratitud',
@@ -2025,6 +2347,7 @@ class S {
     },
     'topic_guidance': {
       'en': 'Guidance',
+      'de': 'Rechtleitung',
       'tr': 'Hidayet',
       'ar': 'الهداية',
       'es': 'Guía',
@@ -2033,6 +2356,7 @@ class S {
     },
     'topic_patience': {
       'en': 'Patience',
+      'de': 'Geduld',
       'tr': 'Sabır',
       'ar': 'الصبر',
       'es': 'Paciencia',
@@ -2041,6 +2365,7 @@ class S {
     },
     'topic_duaAcceptance': {
       'en': 'Acceptance of Dua',
+      'de': 'Erhörung des Bittgebets',
       'tr': 'Duanın Kabulü',
       'ar': 'استجابة الدعاء',
       'es': 'Aceptación de la Súplica',
@@ -2049,6 +2374,7 @@ class S {
     },
     'topic_repentance': {
       'en': 'Repentance',
+      'de': 'Reue',
       'tr': 'Tevbe',
       'ar': 'التوبة',
       'es': 'Arrepentimiento',
@@ -2057,6 +2383,7 @@ class S {
     },
     'topic_mercy': {
       'en': 'Mercy & Compassion',
+      'de': 'Barmherzigkeit & Mitgefühl',
       'tr': 'Rahmet',
       'ar': 'الرحمة',
       'es': 'Misericordia',
@@ -2065,6 +2392,7 @@ class S {
     },
     'topic_strength': {
       'en': 'Strength & Resilience',
+      'de': 'Kraft & Widerstandsfähigkeit',
       'tr': 'Güç ve Dayanıklılık',
       'ar': 'القوة والصبر على الشدائد',
       'es': 'Fuerza y Resiliencia',
@@ -2073,6 +2401,7 @@ class S {
     },
     'topic_honor': {
       'en': 'Honor & Elevation',
+      'de': 'Ehre & Erhöhung',
       'tr': 'Onur ve Yükselme',
       'ar': 'العزة والرفعة',
       'es': 'Honor y Ascenso',
@@ -2081,6 +2410,7 @@ class S {
     },
     'topic_success': {
       'en': 'Success & Ease',
+      'de': 'Erfolg & Erleichterung',
       'tr': 'Başarı ve Kolaylık',
       'ar': 'النجاح واليسر',
       'es': 'Éxito y Facilidad',
@@ -2090,6 +2420,7 @@ class S {
     // Dua categories
     'cat_trust': {
       'en': 'Trust & Surrender',
+      'de': 'Vertrauen & Hingabe',
       'tr': 'Tevekkül ve Teslimiyet',
       'ar': 'التوكل والتسليم',
       'es': 'Confianza y Entrega',
@@ -2098,6 +2429,7 @@ class S {
     },
     'cat_forgiveness': {
       'en': 'Forgiveness & Repentance',
+      'de': 'Vergebung & Reue',
       'tr': 'Bağışlanma ve Tövbe',
       'ar': 'المغفرة والتوبة',
       'es': 'Perdón y Arrepentimiento',
@@ -2106,6 +2438,7 @@ class S {
     },
     'cat_protection': {
       'en': 'Protection & Refuge',
+      'de': 'Schutz & Zuflucht',
       'tr': 'Korunma ve Sığınma',
       'ar': 'الحماية والاستعاذة',
       'es': 'Protección y Refugio',
@@ -2114,6 +2447,7 @@ class S {
     },
     'cat_gratitude': {
       'en': 'Gratitude',
+      'de': 'Dankbarkeit',
       'tr': 'Şükür',
       'ar': 'الشكر',
       'es': 'Gratitud',
@@ -2122,6 +2456,7 @@ class S {
     },
     'cat_guidance': {
       'en': 'Guidance & Steadfastness',
+      'de': 'Rechtleitung & Standhaftigkeit',
       'tr': 'Hidayet ve Sebat',
       'ar': 'الهداية والثبات',
       'es': 'Guía y Firmeza',
@@ -2130,6 +2465,7 @@ class S {
     },
     'cat_peace': {
       'en': 'Peace & Mercy',
+      'de': 'Frieden & Barmherzigkeit',
       'tr': 'Huzur ve Rahmet',
       'ar': 'الطمأنينة والرحمة',
       'es': 'Paz y Misericordia',
@@ -2138,6 +2474,7 @@ class S {
     },
     'cat_afterlife': {
       'en': 'The Hereafter',
+      'de': 'Das Jenseits',
       'tr': 'Ahiret',
       'ar': 'الآخرة',
       'es': 'El Más Allá',
@@ -2146,6 +2483,7 @@ class S {
     },
     'cat_loveOfAllah': {
       'en': 'Love of Allah',
+      'de': 'Liebe zu Allah',
       'tr': "Allah Sevgisi",
       'ar': 'محبة الله',
       'es': 'Amor por Allah',
@@ -2154,6 +2492,7 @@ class S {
     },
     'cat_rabbana': {
       'en': "Qur'anic Rabbana Duas",
+      'de': 'Rabbana-Bittgebete aus dem Koran',
       'tr': "Kur'an'dan Rabbena Duaları",
       'ar': 'أدعية "ربنا" القرآنية',
       'es': 'Súplicas Coránicas "Rabbana"',
@@ -2162,6 +2501,7 @@ class S {
     },
     'cat_adam': {
       'en': "Prophet Adam's Dua",
+      'de': 'Bittgebet des Propheten Adam',
       'tr': "Hz. Âdem'in Duası",
       'ar': 'دعاء آدم عليه السلام',
       'es': 'Súplica del Profeta Adán',
@@ -2170,6 +2510,7 @@ class S {
     },
     'cat_nuh': {
       'en': "Prophet Nuh's Duas",
+      'de': 'Bittgebete des Propheten Nuh',
       'tr': "Hz. Nuh'un Duaları",
       'ar': 'أدعية نوح عليه السلام',
       'es': 'Súplicas del Profeta Nuh',
@@ -2178,6 +2519,7 @@ class S {
     },
     'cat_ibrahim': {
       'en': "Prophet Ibrahim's Duas",
+      'de': 'Bittgebete des Propheten Ibrahim',
       'tr': "Hz. İbrahim'in Duaları",
       'ar': 'أدعية إبراهيم عليه السلام',
       'es': 'Súplicas del Profeta Ibrahim',
@@ -2186,6 +2528,7 @@ class S {
     },
     'cat_yusuf': {
       'en': "Prophet Yusuf's Dua",
+      'de': 'Bittgebet des Propheten Yusuf',
       'tr': "Hz. Yusuf'un Duası",
       'ar': 'دعاء يوسف عليه السلام',
       'es': 'Súplica del Profeta Yusuf',
@@ -2194,6 +2537,7 @@ class S {
     },
     'cat_ayyub': {
       'en': "Prophet Ayyub's Dua",
+      'de': 'Bittgebet des Propheten Ayyub',
       'tr': "Hz. Eyyûb'un Duası",
       'ar': 'دعاء أيوب عليه السلام',
       'es': 'Súplica del Profeta Ayyub',
@@ -2202,6 +2546,7 @@ class S {
     },
     'cat_sulaiman': {
       'en': "Prophet Sulaiman's Duas",
+      'de': 'Bittgebete des Propheten Sulaiman',
       'tr': "Hz. Süleyman'ın Duaları",
       'ar': 'أدعية سليمان عليه السلام',
       'es': 'Súplicas del Profeta Sulaiman',
@@ -2210,6 +2555,7 @@ class S {
     },
     'cat_zakariya': {
       'en': "Prophet Zakariya's Duas",
+      'de': 'Bittgebete des Propheten Zakariya',
       'tr': "Hz. Zekeriyya'nın Duaları",
       'ar': 'أدعية زكريا عليه السلام',
       'es': 'Súplicas del Profeta Zakariya',
@@ -2218,6 +2564,7 @@ class S {
     },
     'cat_musa': {
       'en': "Prophet Musa's Duas",
+      'de': 'Bittgebete des Propheten Musa',
       'tr': "Hz. Musa'nın Duaları",
       'ar': 'أدعية موسى عليه السلام',
       'es': 'Súplicas del Profeta Musa',
@@ -2226,6 +2573,7 @@ class S {
     },
     'cat_yunus': {
       'en': "Prophet Yunus's Dua",
+      'de': 'Bittgebet des Propheten Yunus',
       'tr': "Hz. Yunus'un Duası",
       'ar': 'دعاء يونس عليه السلام',
       'es': 'Súplica del Profeta Yunus',
@@ -2234,6 +2582,7 @@ class S {
     },
     'cat_lut': {
       'en': "Prophet Lut's Duas",
+      'de': 'Bittgebete des Propheten Lut',
       'tr': "Hz. Lût'un Duaları",
       'ar': 'أدعية لوط عليه السلام',
       'es': 'Súplicas del Profeta Lut',
@@ -2242,6 +2591,7 @@ class S {
     },
     'cat_shuayb': {
       'en': "Prophet Shu'ayb's Duas",
+      'de': 'Bittgebete des Propheten Shu\'ayb',
       'tr': "Hz. Şuayb'ın Duaları",
       'ar': 'أدعية شعيب عليه السلام',
       'es': "Súplicas del Profeta Shu'ayb",
@@ -2250,6 +2600,7 @@ class S {
     },
     'cat_yaqub': {
       'en': "Prophet Ya'qub's Duas",
+      'de': 'Bittgebete des Propheten Ya\'qub',
       'tr': "Hz. Yakub'un Duaları",
       'ar': 'أدعية يعقوب عليه السلام',
       'es': "Súplicas del Profeta Ya'qub",
@@ -2258,6 +2609,7 @@ class S {
     },
     'cat_isa': {
       'en': "Prophet Isa's Dua",
+      'de': 'Bittgebet des Propheten Isa',
       'tr': "Hz. İsa'nın Duası",
       'ar': 'دعاء عيسى عليه السلام',
       'es': 'Súplica del Profeta Isa',
@@ -2266,6 +2618,7 @@ class S {
     },
     'cat_health': {
       'en': 'Pain, Health & Well-being',
+      'de': 'Schmerz, Gesundheit & Wohlbefinden',
       'tr': 'Ağrı, Sağlık ve İyi Oluş',
       'ar': 'الألم والصحة والعافية',
       'es': 'Dolor, Salud y Bienestar',
@@ -2274,6 +2627,7 @@ class S {
     },
     'cat_provision': {
       'en': 'Provision (Rizq) & Barakah',
+      'de': 'Versorgung (Rizq) & Segen',
       'tr': 'Rızık ve Bereket',
       'ar': 'الرزق والبركة',
       'es': 'Sustento (Rizq) y Bendición',
@@ -2282,6 +2636,7 @@ class S {
     },
     'cat_family': {
       'en': 'Marriage & Family',
+      'de': 'Ehe & Familie',
       'tr': 'Evlilik ve Aile',
       'ar': 'الزواج والأسرة',
       'es': 'Matrimonio y Familia',
@@ -2290,6 +2645,7 @@ class S {
     },
     'cat_stress': {
       'en': 'Stress, Anxiety & Sadness',
+      'de': 'Stress, Angst & Traurigkeit',
       'tr': 'Stres, Kaygı ve Üzüntü',
       'ar': 'التوتر والقلق والحزن',
       'es': 'Estrés, Ansiedad y Tristeza',
@@ -2298,6 +2654,7 @@ class S {
     },
     'cat_success': {
       'en': 'Exams, Knowledge & Success',
+      'de': 'Prüfungen, Wissen & Erfolg',
       'tr': 'Sınav, İlim ve Başarı',
       'ar': 'الامتحانات والعلم والنجاح',
       'es': 'Exámenes, Conocimiento y Éxito',
@@ -2308,6 +2665,7 @@ class S {
     // ---- Statistics / analytics screen ----
     'statsTitle': {
       'en': 'Statistics',
+      'de': 'Statistiken',
       'tr': 'İstatistikler',
       'ar': 'الإحصائيات',
       'es': 'Estadísticas',
@@ -2316,6 +2674,7 @@ class S {
     },
     'totalAllTime': {
       'en': 'All-time total',
+      'de': 'Gesamt (alle Zeit)',
       'tr': 'Toplam zikir',
       'ar': 'الإجمالي الكلي',
       'es': 'Total histórico',
@@ -2324,6 +2683,7 @@ class S {
     },
     'currentStreakLabel': {
       'en': 'Current streak',
+      'de': 'Aktuelle Serie',
       'tr': 'Mevcut seri',
       'ar': 'السلسلة الحالية',
       'es': 'Racha actual',
@@ -2332,6 +2692,7 @@ class S {
     },
     'longestStreakLabel': {
       'en': 'Longest streak',
+      'de': 'Längste Serie',
       'tr': 'En uzun seri',
       'ar': 'أطول سلسلة',
       'es': 'Racha más larga',
@@ -2340,6 +2701,7 @@ class S {
     },
     'activeDaysLabel': {
       'en': 'Active days',
+      'de': 'Aktive Tage',
       'tr': 'Aktif gün',
       'ar': 'أيام النشاط',
       'es': 'Días activos',
@@ -2348,6 +2710,7 @@ class S {
     },
     'daysUnit': {
       'en': 'days',
+      'de': 'Tage',
       'tr': 'gün',
       'ar': 'أيام',
       'es': 'días',
@@ -2356,6 +2719,7 @@ class S {
     },
     'dailyChartTitle': {
       'en': 'Daily — last 7 days',
+      'de': 'Täglich — letzte 7 Tage',
       'tr': 'Günlük — son 7 gün',
       'ar': 'يوميا — آخر 7 أيام',
       'es': 'Diario — últimos 7 días',
@@ -2364,6 +2728,7 @@ class S {
     },
     'weeklyChartTitle': {
       'en': 'Weekly — last 8 weeks',
+      'de': 'Wöchentlich — letzte 8 Wochen',
       'tr': 'Haftalık — son 8 hafta',
       'ar': 'أسبوعيا — آخر 8 أسابيع',
       'es': 'Semanal — últimas 8 semanas',
@@ -2372,6 +2737,7 @@ class S {
     },
     'monthlyChartTitle': {
       'en': 'Monthly — last 6 months',
+      'de': 'Monatlich — letzte 6 Monate',
       'tr': 'Aylık — son 6 ay',
       'ar': 'شهريا — آخر 6 أشهر',
       'es': 'Mensual — últimos 6 meses',
@@ -2380,6 +2746,7 @@ class S {
     },
     'chartAxisCount': {
       'en': 'Dhikr count',
+      'de': 'Zikr-Anzahl',
       'tr': 'Çekilen zikir sayısı',
       'ar': 'عدد الأذكار',
       'es': 'Cantidad de dhikrs',
@@ -2388,6 +2755,7 @@ class S {
     },
     'topDhikrsTitle': {
       'en': 'Most-recited dhikrs',
+      'de': 'Meistrezitierte Zikr',
       'tr': 'En çok çekilen zikirler',
       'ar': 'الأذكار الأكثر ترديدا',
       'es': 'Dhikrs más recitados',
@@ -2396,6 +2764,7 @@ class S {
     },
     'weekChangeUp': {
       'en': '{n}% more than last week',
+      'de': '{n}% mehr als letzte Woche',
       'tr': 'Geçen haftaya göre %{n} artış',
       'ar': 'زيادة {n}% عن الأسبوع الماضي',
       'es': '{n}% más que la semana pasada',
@@ -2404,6 +2773,7 @@ class S {
     },
     'weekChangeDown': {
       'en': '{n}% less than last week',
+      'de': '{n}% weniger als letzte Woche',
       'tr': 'Geçen haftaya göre %{n} azalış',
       'ar': 'انخفاض {n}% عن الأسبوع الماضي',
       'es': '{n}% menos que la semana pasada',
@@ -2412,6 +2782,7 @@ class S {
     },
     'weekChangeFlat': {
       'en': 'Same as last week',
+      'de': 'Gleich wie letzte Woche',
       'tr': 'Geçen haftayla aynı',
       'ar': 'كالأسبوع الماضي',
       'es': 'Igual que la semana pasada',
@@ -2420,6 +2791,7 @@ class S {
     },
     'noStatsYet': {
       'en': 'No dhikrs recited yet — your charts will fill in as you go.',
+      'de': 'Noch keine Zikr rezitiert — deine Diagramme füllen sich, sobald du loslegst.',
       'tr': 'Henüz zikir çekilmedi — zikir çektikçe grafikler dolacak.',
       'ar': 'لم يُذكر شيء بعد — ستمتلئ الرسوم البيانية مع تقدمك.',
       'es': 'Aún no se ha recitado ningún dhikr — tus gráficos se llenarán con el tiempo.',
@@ -2429,6 +2801,7 @@ class S {
 
     'statsPdfExportButton': {
       'en': 'Export PDF report',
+      'de': 'PDF-Bericht exportieren',
       'tr': 'PDF rapor dışa aktar',
       'ar': 'تصدير تقرير PDF',
       'es': 'Exportar informe en PDF',
@@ -2437,6 +2810,7 @@ class S {
     },
     'statsPdfPremiumLocked': {
       'en': "PDF export unlocks with Support — tap \u2764\ufe0f Support in Settings.",
+      'de': 'PDF-Export wird mit Unterstützen freigeschaltet — tippe auf ❤️ Unterstützen in den Einstellungen.',
       'tr': 'PDF dışa aktarma "Destekle" satın alımıyla açılır — Ayarlar\'dan açabilirsin.',
       'ar': 'يُفتح تصدير PDF بشراء "ادعم التطبيق" — من الإعدادات.',
       'es': 'La exportación a PDF se desbloquea con "Apoyar" — hazlo desde Ajustes.',
@@ -2445,6 +2819,7 @@ class S {
     },
     'statsPdfGenerating': {
       'en': 'Preparing your report…',
+      'de': 'Dein Bericht wird vorbereitet…',
       'tr': 'Raporun hazırlanıyor…',
       'ar': 'يتم تجهيز تقريرك…',
       'es': 'Preparando tu informe…',
@@ -2453,6 +2828,7 @@ class S {
     },
     'statsPdfGeneratedOn': {
       'en': 'Generated on {date}',
+      'de': 'Erstellt am {date}',
       'tr': '{date} tarihinde oluşturuldu',
       'ar': 'أُنشئ بتاريخ {date}',
       'es': 'Generado el {date}',
@@ -2461,6 +2837,7 @@ class S {
     },
     'genericErrorTryAgain': {
       'en': 'Something went wrong. Please try again.',
+      'de': 'Etwas ist schiefgegangen. Bitte versuche es erneut.',
       'tr': 'Bir şeyler ters gitti. Lütfen tekrar dene.',
       'ar': 'حدث خطأ ما. يرجى المحاولة مرة أخرى.',
       'es': 'Algo salió mal. Inténtalo de nuevo.',
@@ -2469,6 +2846,7 @@ class S {
     },
     'statsPdfBadgesCount': {
       'en': '{earned} of {total} earned',
+      'de': '{earned} von {total} verdient',
       'tr': '{total} rozetten {earned} tanesi kazanıldı',
       'ar': 'تم الحصول على {earned} من أصل {total}',
       'es': '{earned} de {total} obtenidas',
@@ -2477,6 +2855,7 @@ class S {
     },
     'statsPdfReportTitle': {
       'en': 'Dhikr Report',
+      'de': 'Zikr-Bericht',
       'tr': 'Zikir Raporu',
       'ar': 'تقرير الأذكار',
       'es': 'Informe de Dhikr',
@@ -2486,6 +2865,7 @@ class S {
 
     'supportSection': {
       'en': 'Support',
+      'de': 'Unterstützen',
       'tr': 'Destek',
       'ar': 'الدعم',
       'es': 'Apoyo',
@@ -2494,6 +2874,7 @@ class S {
     },
     'supportScreenTitle': {
       'en': 'Upgrade to Premium',
+      'de': 'Auf Premium upgraden',
       'tr': "Premium'a Geç",
       'ar': 'الترقية إلى بريميوم',
       'es': 'Mejorar a Premium',
@@ -2502,6 +2883,7 @@ class S {
     },
     'supportSettingsSubtitle': {
       'en': 'Premium skins & PDF reports',
+      'de': 'Premium-Designs & PDF-Berichte',
       'tr': 'Premium temalar ve PDF rapor',
       'ar': 'ثيمات مميزة وتقارير PDF',
       'es': 'Temas premium e informes en PDF',
@@ -2510,6 +2892,7 @@ class S {
     },
     'supportUnlockedTrailing': {
       'en': 'Unlocked ✓',
+      'de': 'Freigeschaltet ✓',
       'tr': 'Açık ✓',
       'ar': 'مفتوح ✓',
       'es': 'Desbloqueado ✓',
@@ -2518,6 +2901,7 @@ class S {
     },
     'supportHeadline': {
       'en': 'Daily Evrad Premium',
+      'de': 'Daily Evrad Premium',
       'tr': 'Daily Evrad Premium',
       'ar': 'Daily Evrad بريميوم',
       'es': 'Daily Evrad Premium',
@@ -2526,6 +2910,7 @@ class S {
     },
     'supportDescription': {
       'en': 'Choose a plan to unlock every premium bead skin and the PDF stats report, and help keep the app growing.',
+      'de': 'Wähle einen Plan, um jedes Premium-Perlen-Design und den PDF-Statistikbericht freizuschalten und das Wachstum der App zu unterstützen.',
       'tr': 'Tüm premium boncuk temalarını ve PDF istatistik raporunu açacak bir plan seç. Uygulamanın gelişmeye devam etmesine de destek olursun.',
       'ar': 'اختر خطة لفتح كل ثيمات السبحة المميزة وتقرير PDF الإحصائي، وساعد في تطوير التطبيق.',
       'es': 'Elige un plan para desbloquear todos los temas premium de cuentas y el informe de estadísticas en PDF, y ayuda a que la app siga creciendo.',
@@ -2534,6 +2919,7 @@ class S {
     },
     'premiumMonthlyPlanTitle': {
       'en': 'Monthly Plan',
+      'de': 'Monatsplan',
       'tr': 'Aylık Plan',
       'ar': 'الخطة الشهرية',
       'es': 'Plan mensual',
@@ -2542,6 +2928,7 @@ class S {
     },
     'premiumMonthlyPlanSubtitle': {
       'en': 'Monthly payment',
+      'de': 'Monatliche Zahlung',
       'tr': 'Aylık ödeme',
       'ar': 'دفع شهري',
       'es': 'Pago mensual',
@@ -2550,6 +2937,7 @@ class S {
     },
     'premiumAnnualPlanTitle': {
       'en': 'Annual Plan',
+      'de': 'Jahresplan',
       'tr': 'Yıllık Plan',
       'ar': 'الخطة السنوية',
       'es': 'Plan anual',
@@ -2558,6 +2946,7 @@ class S {
     },
     'premiumAnnualPlanSubtitle': {
       'en': 'Annual payment',
+      'de': 'Jährliche Zahlung',
       'tr': 'Yıllık ödeme',
       'ar': 'دفع سنوي',
       'es': 'Pago anual',
@@ -2566,6 +2955,7 @@ class S {
     },
     'premiumLifetimePlanTitle': {
       'en': 'Lifetime Plan',
+      'de': 'Lebenslanger Plan',
       'tr': 'Ömür Boyu Plan',
       'ar': 'خطة مدى الحياة',
       'es': 'Plan de por vida',
@@ -2574,6 +2964,7 @@ class S {
     },
     'premiumLifetimePlanSubtitle': {
       'en': 'One-time payment',
+      'de': 'Einmalige Zahlung',
       'tr': 'Tek seferlik ödeme',
       'ar': 'دفعة واحدة',
       'es': 'Pago único',
@@ -2582,6 +2973,7 @@ class S {
     },
     'premiumDiscountBadge': {
       'en': '50% Discount',
+      'de': '50% Rabatt',
       'tr': '%50 İndirim',
       'ar': 'خصم 50%',
       'es': '50% de descuento',
@@ -2590,6 +2982,7 @@ class S {
     },
     'premiumBestsellerBadge': {
       'en': 'Bestseller',
+      'de': 'Bestseller',
       'tr': 'En çok tercih edilen',
       'ar': 'الأكثر مبيعًا',
       'es': 'El más vendido',
@@ -2598,6 +2991,7 @@ class S {
     },
     'supportBenefitSkins': {
       'en': 'Every premium bead skin',
+      'de': 'Jedes Premium-Perlen-Design',
       'tr': 'Tüm premium boncuk temaları',
       'ar': 'كل ثيمات السبحة المميزة',
       'es': 'Todos los temas premium de cuentas',
@@ -2606,6 +3000,7 @@ class S {
     },
     'supportBenefitPdf': {
       'en': 'PDF stats report export',
+      'de': 'PDF-Statistikbericht-Export',
       'tr': 'PDF istatistik raporu dışa aktarma',
       'ar': 'تصدير تقرير PDF الإحصائي',
       'es': 'Exportación del informe de estadísticas en PDF',
@@ -2614,6 +3009,7 @@ class S {
     },
     'supportBuyButton': {
       'en': 'Continue — {price}',
+      'de': 'Weiter — {price}',
       'tr': 'Devam Et — {price}',
       'ar': 'متابعة — {price}',
       'es': 'Continuar — {price}',
@@ -2622,6 +3018,7 @@ class S {
     },
     'supportAlreadyUnlocked': {
       'en': "You're supporting the app — thank you! 🎉",
+      'de': 'Du unterstützt die App — danke! 🎉',
       'tr': 'Destekliyorsun, teşekkürler! 🎉',
       'ar': 'أنت تدعم التطبيق — شكرًا لك! 🎉',
       'es': '¡Estás apoyando la app, gracias! 🎉',
@@ -2630,6 +3027,7 @@ class S {
     },
     'supportRestoreButton': {
       'en': 'Restore purchases',
+      'de': 'Käufe wiederherstellen',
       'tr': 'Satın Alımları Geri Yükle',
       'ar': 'استعادة المشتريات',
       'es': 'Restaurar compras',
@@ -2638,6 +3036,7 @@ class S {
     },
     'supportRestoreInProgress': {
       'en': 'Checking your past purchases…',
+      'de': 'Deine früheren Käufe werden geprüft…',
       'tr': 'Satın alımların kontrol ediliyor…',
       'ar': 'يتم التحقق من مشترياتك السابقة…',
       'es': 'Comprobando tus compras anteriores…',
@@ -2646,6 +3045,7 @@ class S {
     },
     'supportUnavailable': {
       'en': "The store isn't reachable right now. Please try again later.",
+      'de': 'Der Store ist gerade nicht erreichbar. Bitte versuche es später erneut.',
       'tr': 'Mağazaya şu anda ulaşılamıyor. Lütfen daha sonra tekrar dene.',
       'ar': 'لا يمكن الوصول إلى المتجر حاليًا. حاول مرة أخرى لاحقًا.',
       'es': 'No se puede acceder a la tienda ahora. Inténtalo más tarde.',
@@ -2654,6 +3054,7 @@ class S {
     },
     'supportProductNotFound': {
       'en': "This item isn't available yet — please check back soon.",
+      'de': 'Dieser Artikel ist noch nicht verfügbar — schau bald wieder vorbei.',
       'tr': 'Bu ürün henüz mağazada yayında değil — yakında tekrar dene.',
       'ar': 'هذا المنتج غير متاح بعد — تحقق مرة أخرى قريبًا.',
       'es': 'Este artículo aún no está disponible — vuelve a intentarlo pronto.',
@@ -2662,6 +3063,7 @@ class S {
     },
     'supportRetryButton': {
       'en': 'Try again',
+      'de': 'Erneut versuchen',
       'tr': 'Tekrar Dene',
       'ar': 'حاول مرة أخرى',
       'es': 'Intentar de nuevo',
@@ -2671,32 +3073,33 @@ class S {
 
     // Short weekday abbreviations, keyed by DateTime.weekday (1 = Monday … 7
     // = Sunday), used under the daily chart's bars.
-    'wd_1': {'en': 'Mon', 'tr': 'Pzt', 'ar': 'اث', 'es': 'Lun', 'bn': 'সোম', 'hi': 'सोम'},
-    'wd_2': {'en': 'Tue', 'tr': 'Sal', 'ar': 'ثل', 'es': 'Mar', 'bn': 'মঙ্গল', 'hi': 'मंगल'},
-    'wd_3': {'en': 'Wed', 'tr': 'Çar', 'ar': 'أر', 'es': 'Mié', 'bn': 'বুধ', 'hi': 'बुध'},
-    'wd_4': {'en': 'Thu', 'tr': 'Per', 'ar': 'خم', 'es': 'Jue', 'bn': 'বৃহঃ', 'hi': 'गुरु'},
-    'wd_5': {'en': 'Fri', 'tr': 'Cum', 'ar': 'جم', 'es': 'Vie', 'bn': 'শুক্র', 'hi': 'शुक्र'},
-    'wd_6': {'en': 'Sat', 'tr': 'Cmt', 'ar': 'سب', 'es': 'Sáb', 'bn': 'শনি', 'hi': 'शनि'},
-    'wd_7': {'en': 'Sun', 'tr': 'Paz', 'ar': 'أح', 'es': 'Dom', 'bn': 'রবি', 'hi': 'रवि'},
+    'wd_1': {'en': 'Mon', 'de': 'Mo', 'tr': 'Pzt', 'ar': 'اث', 'es': 'Lun', 'bn': 'সোম', 'hi': 'सोम'},
+    'wd_2': {'en': 'Tue', 'de': 'Di', 'tr': 'Sal', 'ar': 'ثل', 'es': 'Mar', 'bn': 'মঙ্গল', 'hi': 'मंगल'},
+    'wd_3': {'en': 'Wed', 'de': 'Mi', 'tr': 'Çar', 'ar': 'أر', 'es': 'Mié', 'bn': 'বুধ', 'hi': 'बुध'},
+    'wd_4': {'en': 'Thu', 'de': 'Do', 'tr': 'Per', 'ar': 'خم', 'es': 'Jue', 'bn': 'বৃহঃ', 'hi': 'गुरु'},
+    'wd_5': {'en': 'Fri', 'de': 'Fr', 'tr': 'Cum', 'ar': 'جم', 'es': 'Vie', 'bn': 'শুক্র', 'hi': 'शुक्र'},
+    'wd_6': {'en': 'Sat', 'de': 'Sa', 'tr': 'Cmt', 'ar': 'سب', 'es': 'Sáb', 'bn': 'শনি', 'hi': 'शनि'},
+    'wd_7': {'en': 'Sun', 'de': 'So', 'tr': 'Paz', 'ar': 'أح', 'es': 'Dom', 'bn': 'রবি', 'hi': 'रवि'},
 
     // Short month abbreviations, keyed by calendar month (1 = January … 12
     // = December), used under the monthly chart's bars.
-    'mo_1': {'en': 'Jan', 'tr': 'Oca', 'ar': 'ينا', 'es': 'Ene', 'bn': 'জানু', 'hi': 'जन'},
-    'mo_2': {'en': 'Feb', 'tr': 'Şub', 'ar': 'فبر', 'es': 'Feb', 'bn': 'ফেব্রু', 'hi': 'फ़र'},
-    'mo_3': {'en': 'Mar', 'tr': 'Mar', 'ar': 'مار', 'es': 'Mar', 'bn': 'মার্চ', 'hi': 'मार्च'},
-    'mo_4': {'en': 'Apr', 'tr': 'Nis', 'ar': 'أبر', 'es': 'Abr', 'bn': 'এপ্রি', 'hi': 'अप्रैल'},
-    'mo_5': {'en': 'May', 'tr': 'May', 'ar': 'ماي', 'es': 'May', 'bn': 'মে', 'hi': 'मई'},
-    'mo_6': {'en': 'Jun', 'tr': 'Haz', 'ar': 'يون', 'es': 'Jun', 'bn': 'জুন', 'hi': 'जून'},
-    'mo_7': {'en': 'Jul', 'tr': 'Tem', 'ar': 'يول', 'es': 'Jul', 'bn': 'জুলা', 'hi': 'जुल'},
-    'mo_8': {'en': 'Aug', 'tr': 'Ağu', 'ar': 'أغس', 'es': 'Ago', 'bn': 'আগ', 'hi': 'अग'},
-    'mo_9': {'en': 'Sep', 'tr': 'Eyl', 'ar': 'سبت', 'es': 'Sep', 'bn': 'সেপ্টে', 'hi': 'सित'},
-    'mo_10': {'en': 'Oct', 'tr': 'Eki', 'ar': 'أكت', 'es': 'Oct', 'bn': 'অক্টো', 'hi': 'अक्तू'},
-    'mo_11': {'en': 'Nov', 'tr': 'Kas', 'ar': 'نوف', 'es': 'Nov', 'bn': 'নভে', 'hi': 'नव'},
-    'mo_12': {'en': 'Dec', 'tr': 'Ara', 'ar': 'ديس', 'es': 'Dic', 'bn': 'ডিসে', 'hi': 'दिस'},
+    'mo_1': {'en': 'Jan', 'de': 'Jan', 'tr': 'Oca', 'ar': 'ينا', 'es': 'Ene', 'bn': 'জানু', 'hi': 'जन'},
+    'mo_2': {'en': 'Feb', 'de': 'Feb', 'tr': 'Şub', 'ar': 'فبر', 'es': 'Feb', 'bn': 'ফেব্রু', 'hi': 'फ़र'},
+    'mo_3': {'en': 'Mar', 'de': 'Mär', 'tr': 'Mar', 'ar': 'مار', 'es': 'Mar', 'bn': 'মার্চ', 'hi': 'मार्च'},
+    'mo_4': {'en': 'Apr', 'de': 'Apr', 'tr': 'Nis', 'ar': 'أبر', 'es': 'Abr', 'bn': 'এপ্রি', 'hi': 'अप्रैल'},
+    'mo_5': {'en': 'May', 'de': 'Mai', 'tr': 'May', 'ar': 'ماي', 'es': 'May', 'bn': 'মে', 'hi': 'मई'},
+    'mo_6': {'en': 'Jun', 'de': 'Jun', 'tr': 'Haz', 'ar': 'يون', 'es': 'Jun', 'bn': 'জুন', 'hi': 'जून'},
+    'mo_7': {'en': 'Jul', 'de': 'Jul', 'tr': 'Tem', 'ar': 'يول', 'es': 'Jul', 'bn': 'জুলা', 'hi': 'जुल'},
+    'mo_8': {'en': 'Aug', 'de': 'Aug', 'tr': 'Ağu', 'ar': 'أغس', 'es': 'Ago', 'bn': 'আগ', 'hi': 'अग'},
+    'mo_9': {'en': 'Sep', 'de': 'Sep', 'tr': 'Eyl', 'ar': 'سبت', 'es': 'Sep', 'bn': 'সেপ্টে', 'hi': 'सित'},
+    'mo_10': {'en': 'Oct', 'de': 'Okt', 'tr': 'Eki', 'ar': 'أكت', 'es': 'Oct', 'bn': 'অক্টো', 'hi': 'अक्तू'},
+    'mo_11': {'en': 'Nov', 'de': 'Nov', 'tr': 'Kas', 'ar': 'نوف', 'es': 'Nov', 'bn': 'নভে', 'hi': 'नव'},
+    'mo_12': {'en': 'Dec', 'de': 'Dez', 'tr': 'Ara', 'ar': 'ديس', 'es': 'Dic', 'bn': 'ডিসে', 'hi': 'दिस'},
 
     // ---- Prophets' duas (separate sub-page under Duas) ----
     'duaProphetsTitle': {
       'en': "Prophets' Duas",
+      'de': 'Bittgebete der Propheten',
       'tr': 'Peygamberlerin Duaları',
       'ar': 'أدعية الأنبياء',
       'es': 'Súplicas de los Profetas',
@@ -2705,6 +3108,7 @@ class S {
     },
     'prophetsCount': {
       'en': '{n} prophets',
+      'de': '{n} Propheten',
       'tr': '{n} peygamber',
       'ar': '{n} أنبياء',
       'es': '{n} profetas',
@@ -2715,6 +3119,7 @@ class S {
     // ---- Custom (user-created) dhikr ----
     'addCustomDhikr': {
       'en': 'Add custom dhikr',
+      'de': 'Eigenen Zikr hinzufügen',
       'tr': 'Özel zikir ekle',
       'ar': 'إضافة ذكر مخصص',
       'es': 'Añadir dhikr personalizado',
@@ -2723,6 +3128,7 @@ class S {
     },
     'createCustomDhikrTitle': {
       'en': 'Create a custom dhikr',
+      'de': 'Eigenen Zikr erstellen',
       'tr': 'Özel bir zikir oluştur',
       'ar': 'إنشاء ذكر مخصص',
       'es': 'Crear un dhikr personalizado',
@@ -2731,6 +3137,7 @@ class S {
     },
     'customDhikrArabicLabel': {
       'en': 'Arabic text (optional)',
+      'de': 'Arabischer Text (optional)',
       'tr': 'Arapça metin (opsiyonel)',
       'ar': 'النص العربي (اختياري)',
       'es': 'Texto en árabe (opcional)',
@@ -2739,6 +3146,7 @@ class S {
     },
     'customDhikrTransliterationLabel': {
       'en': 'Name / transliteration',
+      'de': 'Name / Umschrift',
       'tr': 'Adı / okunuşu',
       'ar': 'الاسم / النطق',
       'es': 'Nombre / transliteración',
@@ -2747,6 +3155,7 @@ class S {
     },
     'customDhikrMeaningLabel': {
       'en': 'Meaning / translation',
+      'de': 'Bedeutung / Übersetzung',
       'tr': 'Anlamı / çevirisi',
       'ar': 'المعنى / الترجمة',
       'es': 'Significado / traducción',
@@ -2755,6 +3164,7 @@ class S {
     },
     'customDhikrTargetLabel': {
       'en': 'Default target',
+      'de': 'Standardziel',
       'tr': 'Varsayılan hedef',
       'ar': 'الهدف الافتراضي',
       'es': 'Objetivo predeterminado',
@@ -2763,6 +3173,7 @@ class S {
     },
     'customDhikrTransliterationRequired': {
       'en': 'Please enter a name',
+      'de': 'Bitte gib einen Namen ein',
       'tr': 'Lütfen bir isim girin',
       'ar': 'يرجى إدخال اسم',
       'es': 'Por favor, introduce un nombre',
@@ -2771,6 +3182,7 @@ class S {
     },
     'customDhikrMeaningRequired': {
       'en': 'Please enter a meaning',
+      'de': 'Bitte gib eine Bedeutung ein',
       'tr': 'Lütfen bir anlam girin',
       'ar': 'يرجى إدخال المعنى',
       'es': 'Por favor, introduce un significado',
@@ -2779,6 +3191,7 @@ class S {
     },
     'customDhikrTargetRequired': {
       'en': 'Please enter a target count',
+      'de': 'Bitte gib eine Zielzahl ein',
       'tr': 'Lütfen bir hedef sayı girin',
       'ar': 'يرجى إدخال عدد مستهدف',
       'es': 'Por favor, introduce una cantidad objetivo',
@@ -2787,6 +3200,7 @@ class S {
     },
     'createDhikrAction': {
       'en': 'Create',
+      'de': 'Erstellen',
       'tr': 'Oluştur',
       'ar': 'إنشاء',
       'es': 'Crear',
@@ -2795,6 +3209,7 @@ class S {
     },
     'customDhikrCreated': {
       'en': 'Custom dhikr created',
+      'de': 'Eigener Zikr erstellt',
       'tr': 'Özel zikir oluşturuldu',
       'ar': 'تم إنشاء الذكر المخصص',
       'es': 'Dhikr personalizado creado',
@@ -2803,6 +3218,7 @@ class S {
     },
     'customDhikrBadge': {
       'en': 'Custom',
+      'de': 'Eigene',
       'tr': 'Özel',
       'ar': 'مخصص',
       'es': 'Personalizado',
@@ -2811,6 +3227,7 @@ class S {
     },
     'deleteCustomDhikr': {
       'en': 'Delete custom dhikr',
+      'de': 'Eigenen Zikr löschen',
       'tr': 'Özel zikri sil',
       'ar': 'حذف الذكر المخصص',
       'es': 'Eliminar dhikr personalizado',
@@ -2819,6 +3236,7 @@ class S {
     },
     'deleteCustomDhikrConfirmBody': {
       'en': 'This removes it along with its recorded progress. This cannot be undone.',
+      'de': 'Dies entfernt ihn zusammen mit seinem erfassten Fortschritt. Dies kann nicht rückgängig gemacht werden.',
       'tr': 'Bu, zikri ve kayıtlı ilerlemesini kaldırır. Bu işlem geri alınamaz.',
       'ar': 'سيؤدي هذا إلى إزالته مع التقدم المسجل له. لا يمكن التراجع عن هذا.',
       'es': 'Esto lo elimina junto con su progreso registrado. Esto no se puede deshacer.',

@@ -52,7 +52,7 @@ class PdfReportService {
       AppLanguage.ar => 'assets/fonts/pdf/NotoSansArabic.ttf',
       AppLanguage.bn => 'assets/fonts/pdf/NotoSansBengali.ttf',
       AppLanguage.hi => 'assets/fonts/pdf/NotoSansDevanagari.ttf',
-      AppLanguage.en || AppLanguage.tr || AppLanguage.es => null,
+      AppLanguage.en || AppLanguage.tr || AppLanguage.es || AppLanguage.de => null,
     };
     if (asset == null) return null;
     return _loadFont(asset);

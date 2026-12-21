@@ -59,6 +59,11 @@ class AboutScreen extends ConsumerWidget {
                   leading: const Icon(Icons.military_tech_outlined),
                   title: Text(S.t(lang, 'aboutFeatureBadges')),
                 ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.calendar_month_outlined),
+                  title: Text(S.t(lang, 'aboutFeaturePrayer')),
+                ),
               ],
             ),
           ),

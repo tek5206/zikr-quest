@@ -23,7 +23,9 @@ class NafileScreen extends ConsumerStatefulWidget {
 }
 
 class _NafileScreenState extends ConsumerState<NafileScreen> {
-  final Set<String> _expanded = {};
+  // A single open card id rather than a Set: opening one nafile prayer's
+  // detail now closes whichever other one was open, accordion-style.
+  String? _expandedId;
   final Set<String> _sourcesExpanded = {};
 
   Widget _sectionLabel(BuildContext context, String text) {
@@ -42,7 +44,7 @@ class _NafileScreenState extends ConsumerState<NafileScreen> {
   }
 
   Widget _prayerCard(BuildContext context, AppLanguage lang, NafilePrayer prayer) {
-    final isExpanded = _expanded.contains(prayer.id);
+    final isExpanded = _expandedId == prayer.id;
     final sourcesOpen = _sourcesExpanded.contains(prayer.id);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     // "Sources" (hadith/ayet citations) used plain navy text and icons —
@@ -54,9 +56,14 @@ class _NafileScreenState extends ConsumerState<NafileScreen> {
       child: InkWell(
         onTap: () => setState(() {
           if (isExpanded) {
-            _expanded.remove(prayer.id);
+            _expandedId = null;
           } else {
-            _expanded.add(prayer.id);
+            // Opening a different card closes whatever was open — only one
+            // nafile prayer's detail is expanded at a time — and its own
+            // "Sources" dropdown collapses with it so it doesn't reopen
+            // pre-expanded next time this card is tapped.
+            _sourcesExpanded.remove(_expandedId);
+            _expandedId = prayer.id;
           }
         }),
         child: Padding(

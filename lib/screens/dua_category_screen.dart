@@ -84,6 +84,8 @@ class _DuaCategoryScreenState extends ConsumerState<DuaCategoryScreen> {
         return 'hi-IN';
       case AppLanguage.en:
         return 'en-US';
+      case AppLanguage.de:
+        return 'de-DE';
     }
   }
 

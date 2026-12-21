@@ -14,7 +14,7 @@ import '../state/stats_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ltr_app_bar.dart';
 import '../widgets/menu_button.dart';
-import 'prayer_tracker_screen.dart';
+import 'missed_prayers_screen.dart';
 
 /// The screen the raised center nav button ("Anasayfa") jumps to — a
 /// dashboard, not the dhikr-picking list (that already has its own
@@ -76,8 +76,20 @@ class HomeDashboardScreen extends ConsumerWidget {
         children: [
           _AyahCard(lang: lang),
           const SizedBox(height: 14),
+          // The four at-a-glance numbers people actually check this screen
+          // for — all-time total, today's total, the last dhikr pulled, and
+          // the all-time favorite — as one even 2x2 table rather than a
+          // lopsided row-plus-leftover-tile layout.
           Row(
             children: [
+              Expanded(
+                child: _StatTile(
+                  icon: Icons.all_inclusive,
+                  label: S.t(lang, 'allTimeDhikrTotalLabel'),
+                  value: '${stats.totalAllTime}',
+                ),
+              ),
+              const SizedBox(width: 10),
               Expanded(
                 child: _StatTile(
                   icon: Icons.auto_awesome,
@@ -85,32 +97,36 @@ class HomeDashboardScreen extends ConsumerWidget {
                   value: '${stats.todayTotal}',
                 ),
               ),
-              if (lastLabel != null) ...[
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _StatTile(
-                    icon: Icons.history,
-                    label: S.t(lang, 'lastDhikrLabel'),
-                    value: lastLabel,
-                  ),
-                ),
-              ],
             ],
           ),
-          if (mostPulled != null) ...[
-            const SizedBox(height: 10),
-            _StatTile(
-              icon: Icons.emoji_events,
-              label: S.t(lang, 'mostPulledDhikrLabel'),
-              value: '${labelFor(mostPulled.dhikr)} · ${mostPulled.total}',
-            ),
-          ],
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _StatTile(
+                  icon: Icons.history,
+                  label: S.t(lang, 'lastDhikrLabel'),
+                  value: lastLabel ?? '—',
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _StatTile(
+                  icon: Icons.emoji_events,
+                  label: S.t(lang, 'mostPulledDhikrLabel'),
+                  value: mostPulled == null
+                      ? '—'
+                      : '${labelFor(mostPulled.dhikr)} · ${mostPulled.total}',
+                ),
+              ),
+            ],
+          ),
           if (pendingQada > 0) ...[
             const SizedBox(height: 10),
             InkWell(
               borderRadius: BorderRadius.circular(12),
               onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const PrayerTrackerScreen()),
+                MaterialPageRoute(builder: (_) => const MissedPrayersScreen()),
               ),
               child: Container(
                 width: double.infinity,

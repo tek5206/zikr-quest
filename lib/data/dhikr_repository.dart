@@ -639,4 +639,31 @@ class DhikrRepository {
     }
     return count;
   }
+
+  /// Every still-outstanding kaza (missed, not yet made up) record — the
+  /// detail list behind the home dashboard's kaza reminder banner. Each
+  /// entry is the day it was missed plus which vakit prayer (`vakitPrayers`
+  /// id) it was, newest first.
+  List<({DateTime date, String vakitId})> get pendingQadaRecords {
+    final out = <({DateTime date, String vakitId})>[];
+    for (final key in _prayerBox.keys) {
+      final k = key as String;
+      if (!k.startsWith('missed_')) continue;
+      if (_prayerBox.get(k, defaultValue: false) != true) continue;
+      final suffix = k.substring('missed_'.length); // "<date>_<vakitId>"
+      if (_prayerBox.get('qada_$suffix', defaultValue: false) == true) continue;
+      // suffix is "yyyy-MM-dd_<vakitId>" — the date portion is always the
+      // first 10 characters (fixed-width ISO date), so splitting on the
+      // first underscore after it is safe even though vakit ids themselves
+      // contain no underscores today.
+      if (suffix.length < 11) continue;
+      final dateStr = suffix.substring(0, 10);
+      final vakitId = suffix.substring(11);
+      final date = DateTime.tryParse(dateStr);
+      if (date == null) continue;
+      out.add((date: date, vakitId: vakitId));
+    }
+    out.sort((a, b) => b.date.compareTo(a.date));
+    return out;
+  }
 }

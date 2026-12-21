@@ -115,9 +115,11 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
   bool get _autoPlaying => _autoTimer != null;
 
   /// Auto-count speed, as a multiplier of the base 1-tap-per-second pace —
-  /// 0.5x ticks every 2s, 1.5x every ~667ms, and so on.
+  /// 0.5x ticks every 2s, 0.15x roughly every 6.7s, and so on. 1.5x was
+  /// dropped and 0.15x added — this is meant for slow, deliberate dhikr
+  /// pacing, not a race to go faster than 1x.
   double _autoSpeed = 1.0;
-  static const List<double> _autoSpeedOptions = [0.25, 0.5, 1.0, 1.5];
+  static const List<double> _autoSpeedOptions = [0.15, 0.25, 0.5, 1.0];
 
   String _autoSpeedLabel(double speed) {
     final trimmed = speed == speed.roundToDouble()

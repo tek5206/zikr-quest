@@ -30,6 +30,7 @@ const List<AyahVerse> ayahVerses = [
     text: {
       'tr': "İman edenlerin kalpleri ancak Allah'ın zikriyle mutmain olur.",
       'en': 'Verily, it is in the remembrance of Allah that hearts find rest.',
+      'de': 'Wahrlich, im Gedenken Gottes finden die Herzen Ruhe.',
       'ar': 'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ',
       'es': 'En verdad, es con el recuerdo de Dios que los corazones hallan sosiego.',
       'bn': 'নিশ্চয়ই আল্লাহর স্মরণেই অন্তর প্রশান্তি লাভ করে।',
@@ -38,6 +39,7 @@ const List<AyahVerse> ayahVerses = [
     citation: {
       'tr': "Ra'd, 28",
       'en': "Ar-Ra'd, 28",
+      'de': 'Ar-Ra\'d, 28',
       'ar': 'الرعد، 28',
       'es': "Ar-Ra'd, 28",
       'bn': "Ar-Ra'd, 28",
@@ -48,6 +50,7 @@ const List<AyahVerse> ayahVerses = [
     text: {
       'tr': 'Beni zikrediniz, anınız ki ben de sizi anayım. Bana şükredin ve küfre sapmayın.',
       'en': 'So remember Me; I will remember you. And be grateful to Me and do not deny Me.',
+      'de': 'So gedenkt Meiner, Ich werde euer gedenken; seid Mir dankbar und seid nicht undankbar.',
       'ar': 'فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ',
       'es':
           'Así pues, recordadme, que Yo os recordaré; sed agradecidos conmigo y no seáis desagradecidos.',
@@ -58,6 +61,7 @@ const List<AyahVerse> ayahVerses = [
     citation: {
       'tr': 'Bakara, 152',
       'en': 'Al-Baqarah, 152',
+      'de': 'Al-Baqarah, 152',
       'ar': 'البقرة، 152',
       'es': 'Al-Baqarah, 152',
       'bn': 'Al-Baqarah, 152',
@@ -70,6 +74,7 @@ const List<AyahVerse> ayahVerses = [
           "Allah'ı nefsinde, içinde huşû ve korku ile an, gece gündüz açık gizli onu zikret...",
       'en':
           'And remember your Lord within yourself in humility and in fear, without raising your voice, in the mornings and the evenings, and do not be among the heedless.',
+      'de': 'Und gedenke deines Herrn in deinem Inneren, in Demut und Furcht, ohne die Stimme zu erheben, morgens und abends, und sei nicht unter den Unachtsamen.',
       'ar':
           'وَاذْكُر رَّبَّكَ فِي نَفْسِكَ تَضَرُّعًا وَخِيفَةً وَدُونَ الْجَهْرِ مِنَ الْقَوْلِ بِالْغُدُوِّ وَالْآصَالِ وَلَا تَكُن مِّنَ الْغَافِلِينَ',
       'es':
@@ -82,6 +87,7 @@ const List<AyahVerse> ayahVerses = [
     citation: {
       'tr': "A'râf, 205",
       'en': "Al-A'raf, 205",
+      'de': 'Al-A\'raf, 205',
       'ar': 'الأعراف، 205',
       'es': "Al-A'raf, 205",
       'bn': "Al-A'raf, 205",
@@ -92,6 +98,7 @@ const List<AyahVerse> ayahVerses = [
     text: {
       'tr': "Allah'ı çok zikret ve gece gündüz onu tesbih et.",
       'en': 'Remember your Lord much, and glorify Him in the evening and the morning.',
+      'de': 'Gedenke deines Herrn oft und preise Ihn abends und morgens.',
       'ar': 'وَاذْكُر رَّبَّكَ كَثِيرًا وَسَبِّحْ بِالْعَشِيِّ وَالْإِبْكَارِ',
       'es': 'Recuerda mucho a tu Señor y glorifícalo al atardecer y al amanecer.',
       'bn': 'তোমার প্রভুকে অধিক স্মরণ করো এবং সকাল-সন্ধ্যায় তাঁর পবিত্রতা ঘোষণা করো।',
@@ -100,6 +107,7 @@ const List<AyahVerse> ayahVerses = [
     citation: {
       'tr': 'Âl-i İmrân, 41',
       'en': 'Aal-e-Imran, 41',
+      'de': 'Aal-e-Imran, 41',
       'ar': 'آل عمران، 41',
       'es': 'Al-i Imran, 41',
       'bn': 'Al-i Imran, 41',
@@ -112,6 +120,7 @@ const List<AyahVerse> ayahVerses = [
           "Kalpleri, Allah'ı zikretmek husûsunda katılaşmış olanlara yazıklar olsun; işte bunlar apaçık dalâlettedirler.",
       'en':
           'So woe to those whose hearts are hardened against the remembrance of Allah — they are clearly astray.',
+      'de': 'So wehe denen, deren Herzen gegen das Gedenken Gottes verhärtet sind — sie befinden sich in offenkundigem Irrtum.',
       'ar': 'فَوَيْلٌ لِّلْقَاسِيَةِ قُلُوبُهُم مِّن ذِكْرِ اللَّهِ ۚ أُولَٰئِكَ فِي ضَلَالٍ مُّبِينٍ',
       'es':
           '¡Ay de aquellos cuyos corazones se han endurecido ante el recuerdo de Dios! Ésos están en un extravío evidente.',
@@ -123,6 +132,7 @@ const List<AyahVerse> ayahVerses = [
     citation: {
       'tr': 'ez-Zümer, 22',
       'en': 'Az-Zumar, 22',
+      'de': 'Az-Zumar, 22',
       'ar': 'الزمر، 22',
       'es': 'Az-Zumar, 22',
       'bn': 'Az-Zumar, 22',
@@ -135,6 +145,7 @@ const List<AyahVerse> ayahVerses = [
           'Namaz kılınız, muhakkak ki namaz, insanları kötülüklerden ve inkara sapmaktan korur. Allah\'ı anmak en büyük ibâdettir.',
       'en':
           'Establish prayer; indeed, prayer restrains from immorality and wrongdoing. And the remembrance of Allah is greater.',
+      'de': 'Verrichte das Gebet; wahrlich, das Gebet hält von Schändlichem und Bösem ab. Und das Gedenken Gottes ist das Größte.',
       'ar': 'وَأَقِمِ الصَّلَاةَ ۖ إِنَّ الصَّلَاةَ تَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنكَرِ ۗ وَلَذِكْرُ اللَّهِ أَكْبَرُ',
       'es':
           'Realiza la oración; en verdad, la oración aparta de lo indecente y lo reprobable. Y el recuerdo de Dios es aún mayor.',
@@ -146,6 +157,7 @@ const List<AyahVerse> ayahVerses = [
     citation: {
       'tr': 'Ankebût, 45',
       'en': 'Al-Ankabut, 45',
+      'de': 'Al-Ankabut, 45',
       'ar': 'العنكبوت، 45',
       'es': 'Al-Ankabut, 45',
       'bn': 'Al-Ankabut, 45',
@@ -158,6 +170,7 @@ const List<AyahVerse> ayahVerses = [
           "Allah'ın azabından korkarak, Rabbının rahmetini umarak gecenin (ilerleyen) saatlerinde secdeye kapananlar, ayakta durur hâlde tâat ve ibâdet eden kimseler, Allah'ın rahmet ve mağfiretine nâil olurlar.",
       'en':
           'Is one who is devoutly obedient during periods of the night, prostrating and standing, fearing the Hereafter and hoping for the mercy of his Lord, [like one who does not]?',
+      'de': 'Ist etwa der, der in den Stunden der Nacht andächtig ist, niederfallend und stehend, das Jenseits fürchtend und auf die Barmherzigkeit seines Herrn hoffend, [wie der, der es nicht tut]?',
       'ar': 'أَمَّنْ هُوَ قَانِتٌ آنَاءَ اللَّيْلِ سَاجِدًا وَقَائِمًا يَحْذَرُ الْآخِرَةَ وَيَرْجُو رَحْمَةَ رَبِّهِ',
       'es':
           '¿Acaso quien se postra y permanece de pie devotamente durante las horas de la noche, temiendo la otra vida y esperando la misericordia de su Señor, es igual a quien no lo hace?',
@@ -169,6 +182,7 @@ const List<AyahVerse> ayahVerses = [
     citation: {
       'tr': 'Zümer, 9',
       'en': 'Az-Zumar, 9',
+      'de': 'Az-Zumar, 9',
       'ar': 'الزمر، 9',
       'es': 'Az-Zumar, 9',
       'bn': 'Az-Zumar, 9',
@@ -181,6 +195,7 @@ const List<AyahVerse> ayahVerses = [
           "Onlar, ayakta iken, otururken, yan yatarken Allah'ı zikrederler ve göklerin ve yerin yaratılışı konusunda düşünürler. (Ve derler ki:) \"Rabbimiz, Sen bunu boşuna yaratmadın. Sen pek Yücesin, bizi ateşin azabından koru.\"",
       'en':
           'Those who remember Allah while standing, sitting, or lying on their sides and reflect upon the creation of the heavens and the earth: "Our Lord, You did not create this aimlessly; exalted are You, so protect us from the punishment of the Fire."',
+      'de': 'Diejenigen, die Gottes im Stehen, Sitzen und auf ihrer Seite liegend gedenken und über die Erschaffung der Himmel und der Erde nachdenken: "Unser Herr, Du hast dies nicht umsonst erschaffen; gepriesen seist Du, so bewahre uns vor der Strafe des Feuers."',
       'ar':
           'الَّذِينَ يَذْكُرُونَ اللَّهَ قِيَامًا وَقُعُودًا وَعَلَىٰ جُنُوبِهِمْ وَيَتَفَكَّرُونَ فِي خَلْقِ السَّمَاوَاتِ وَالْأَرْضِ رَبَّنَا مَا خَلَقْتَ هَٰذَا بَاطِلًا سُبْحَانَكَ فَقِنَا عَذَابَ النَّارِ',
       'es':
@@ -193,6 +208,7 @@ const List<AyahVerse> ayahVerses = [
     citation: {
       'tr': 'Âl-i İmrân, 191',
       'en': 'Aal-e-Imran, 191',
+      'de': 'Aal-e-Imran, 191',
       'ar': 'آل عمران، 191',
       'es': 'Al-i Imran, 191',
       'bn': 'Al-i Imran, 191',
@@ -205,6 +221,7 @@ const List<AyahVerse> ayahVerses = [
           "Namazı bitirdiğinizde, Allah'ı ayaktayken, otururken ve yan yatarken zikredin. Artık 'güvenliğe kavuşursanız' namazı dosdoğru kılın. Çünkü namaz, mü'minler üzerinde vakitleri belirlenmiş bir farzdır.",
       'en':
           'When you have completed the prayer, remember Allah standing, sitting, and lying on your sides. And when you are secure, establish prayer; indeed, prayer has been decreed upon the believers at specified times.',
+      'de': 'Wenn ihr das Gebet beendet habt, gedenkt Gottes im Stehen, Sitzen und auf eurer Seite liegend. Und wenn ihr in Sicherheit seid, verrichtet das Gebet; denn das Gebet ist den Gläubigen zu festgesetzten Zeiten vorgeschrieben.',
       'ar':
           'فَإِذَا قَضَيْتُمُ الصَّلَاةَ فَاذْكُرُوا اللَّهَ قِيَامًا وَقُعُودًا وَعَلَىٰ جُنُوبِكُمْ ۚ فَإِذَا اطْمَأْنَنتُمْ فَأَقِيمُوا الصَّلَاةَ ۚ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا',
       'es':
@@ -217,6 +234,7 @@ const List<AyahVerse> ayahVerses = [
     citation: {
       'tr': 'Nisâ, 103',
       'en': 'An-Nisa, 103',
+      'de': 'An-Nisa, 103',
       'ar': 'النساء، 103',
       'es': 'An-Nisa, 103',
       'bn': 'An-Nisa, 103',
@@ -229,6 +247,7 @@ const List<AyahVerse> ayahVerses = [
           "Ey iman edenler, bir toplulukla karşı karşıya geldiğiniz zaman, dayanıklılık gösterin ve Allah'ı çokça zikredin. Ki kurtuluş (felah) bulasınız.",
       'en':
           'O you who believe, when you encounter a company [of the enemy], stand firm and remember Allah much, that you may be successful.',
+      'de': 'O ihr, die ihr glaubt, wenn ihr auf eine Schar trefft, so steht fest und gedenkt Gottes oft, auf dass ihr Erfolg habt.',
       'ar': 'يَا أَيُّهَا الَّذِينَ آمَنُوا إِذَا لَقِيتُمْ فِئَةً فَاثْبُتُوا وَاذْكُرُوا اللَّهَ كَثِيرًا لَّعَلَّكُمْ تُفْلِحُونَ',
       'es':
           '¡Oh, los que creéis! Cuando os enfrentéis a una tropa, manteneos firmes y recordad mucho a Dios, para que triunféis.',
@@ -240,6 +259,7 @@ const List<AyahVerse> ayahVerses = [
     citation: {
       'tr': 'Enfâl, 45',
       'en': 'Al-Anfal, 45',
+      'de': 'Al-Anfal, 45',
       'ar': 'الأنفال، 45',
       'es': 'Al-Anfal, 45',
       'bn': 'Al-Anfal, 45',
@@ -252,6 +272,7 @@ const List<AyahVerse> ayahVerses = [
           "Andolsun, sizin için, Allah'ı ve ahiret gününü umanlar ve Allah'ı çokça zikredenler için Allah'ın Resûlü'nde güzel bir örnek vardır.",
       'en':
           'There has certainly been for you in the Messenger of Allah an excellent example for whoever hopes in Allah and the Last Day and remembers Allah often.',
+      'de': 'Wahrlich, im Gesandten Gottes habt ihr ein schönes Vorbild für jeden, der auf Gott und den Jüngsten Tag hofft und Gottes oft gedenkt.',
       'ar':
           'لَّقَدْ كَانَ لَكُمْ فِي رَسُولِ اللَّهِ أُسْوَةٌ حَسَنَةٌ لِّمَن كَانَ يَرْجُو اللَّهَ وَالْيَوْمَ الْآخِرَ وَذَكَرَ اللَّهَ كَثِيرًا',
       'es':
@@ -264,6 +285,7 @@ const List<AyahVerse> ayahVerses = [
     citation: {
       'tr': 'Ahzâb, 21',
       'en': 'Al-Ahzab, 21',
+      'de': 'Al-Ahzab, 21',
       'ar': 'الأحزاب، 21',
       'es': 'Al-Ahzab, 21',
       'bn': 'Al-Ahzab, 21',
@@ -274,6 +296,7 @@ const List<AyahVerse> ayahVerses = [
     text: {
       'tr': "Ey iman edenler, Allah'ı çokça zikredin.",
       'en': 'O you who believe, remember Allah with much remembrance.',
+      'de': 'O ihr, die ihr glaubt, gedenkt Gottes in reichlichem Gedenken.',
       'ar': 'يَا أَيُّهَا الَّذِينَ آمَنُوا اذْكُرُوا اللَّهَ ذِكْرًا كَثِيرًا',
       'es': '¡Oh, los que creéis! Recordad mucho a Dios.',
       'bn': 'হে ঈমানদারগণ! আল্লাহকে অধিক পরিমাণে স্মরণ করো।',
@@ -282,6 +305,7 @@ const List<AyahVerse> ayahVerses = [
     citation: {
       'tr': 'Ahzâb, 41',
       'en': 'Al-Ahzab, 41',
+      'de': 'Al-Ahzab, 41',
       'ar': 'الأحزاب، 41',
       'es': 'Al-Ahzab, 41',
       'bn': 'Al-Ahzab, 41',
@@ -293,6 +317,7 @@ const List<AyahVerse> ayahVerses = [
       'tr':
           "Andolsun Biz Kur'an'ı zikr (öğüt alıp düşünmek) için kolaylaştırdık. Fakat öğüt alıp-düşünen var mı?",
       'en': 'And We have certainly made the Qur\'an easy for remembrance, so is there any who will remember?',
+      'de': 'Und Wir haben den Koran wahrlich leicht gemacht zur Ermahnung; gibt es also einen, der sich ermahnen lässt?',
       'ar': 'وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ',
       'es': 'Y en verdad, hemos hecho fácil el Corán para el recuerdo; ¿hay alguien que recapacite?',
       'bn': 'আর আমি কুরআনকে উপদেশ গ্রহণের জন্য সহজ করে দিয়েছি; তবে কি কোনো উপদেশ গ্রহণকারী আছে?',
@@ -301,6 +326,7 @@ const List<AyahVerse> ayahVerses = [
     citation: {
       'tr': 'Kamer, 32',
       'en': 'Al-Qamar, 32',
+      'de': 'Al-Qamar, 32',
       'ar': 'القمر، 32',
       'es': 'Al-Qamar, 32',
       'bn': 'Al-Qamar, 32',
@@ -311,6 +337,7 @@ const List<AyahVerse> ayahVerses = [
     text: {
       'tr': "Rabbinin ismini zikret ve herşeyden kendini çekerek yalnızca O'na yönel.",
       'en': 'And remember the name of your Lord and devote yourself to Him with [complete] devotion.',
+      'de': 'Und gedenke des Namens deines Herrn und widme dich Ihm in völliger Hingabe.',
       'ar': 'وَاذْكُرِ اسْمَ رَبِّكَ وَتَبَتَّلْ إِلَيْهِ تَبْتِيلًا',
       'es': 'Y recuerda el nombre de tu Señor, y dedícate a Él por completo.',
       'bn': 'আর তোমার প্রভুর নাম স্মরণ করো এবং তাঁর দিকেই একনিষ্ঠভাবে মনোনিবেশ করো।',
@@ -319,6 +346,7 @@ const List<AyahVerse> ayahVerses = [
     citation: {
       'tr': 'Müzzemmil, 8',
       'en': 'Al-Muzzammil, 8',
+      'de': 'Al-Muzzammil, 8',
       'ar': 'المزمل، 8',
       'es': 'Al-Muzzammil, 8',
       'bn': 'Al-Muzzammil, 8',
@@ -329,6 +357,7 @@ const List<AyahVerse> ayahVerses = [
     text: {
       'tr': 'Ve sabah, akşam Rabbinin adını zikret.',
       'en': 'And remember the name of your Lord morning and evening.',
+      'de': 'Und gedenke des Namens deines Herrn morgens und abends.',
       'ar': 'وَاذْكُرِ اسْمَ رَبِّكَ بُكْرَةً وَأَصِيلًا',
       'es': 'Y recuerda el nombre de tu Señor por la mañana y por la tarde.',
       'bn': 'আর সকাল-সন্ধ্যায় তোমার প্রভুর নাম স্মরণ করো।',
@@ -337,6 +366,7 @@ const List<AyahVerse> ayahVerses = [
     citation: {
       'tr': 'İnsan, 25',
       'en': 'Al-Insan, 25',
+      'de': 'Al-Insan, 25',
       'ar': 'الإنسان، 25',
       'es': 'Al-Insan, 25',
       'bn': 'Al-Insan, 25',
@@ -349,6 +379,7 @@ const List<AyahVerse> ayahVerses = [
           "Ey îmân edenler! Sakın mallarınız ve evlâtlarınız, sizi Allâh'ı zikretmekten alıkoymasın! Kim böyle yaparsa, işte onlar hüsrâna uğrayanların ta kendileridir.",
       'en':
           'O you who believe, let not your wealth and your children divert you from the remembrance of Allah. And whoever does that — it is those who are the losers.',
+      'de': 'O ihr, die ihr glaubt, lasst nicht euren Besitz und eure Kinder euch vom Gedenken Gottes ablenken. Und wer das tut — das sind die Verlierer.',
       'ar':
           'يَا أَيُّهَا الَّذِينَ آمَنُوا لَا تُلْهِكُمْ أَمْوَالُكُمْ وَلَا أَوْلَادُكُمْ عَن ذِكْرِ اللَّهِ ۚ وَمَن يَفْعَلْ ذَٰلِكَ فَأُولَٰئِكَ هُمُ الْخَاسِرُونَ',
       'es':
@@ -361,6 +392,7 @@ const List<AyahVerse> ayahVerses = [
     citation: {
       'tr': 'Münâfikûn, 9',
       'en': 'Al-Munafiqun, 9',
+      'de': 'Al-Munafiqun, 9',
       'ar': 'المنافقون، 9',
       'es': 'Al-Munafiqun, 9',
       'bn': 'Al-Munafiqun, 9',
@@ -373,6 +405,7 @@ const List<AyahVerse> ayahVerses = [
           "Öyle erler vardır ki, onları ne ticaret ne de alışveriş Allâh'ı zikretmekten, namaz kılmaktan ve zekât vermekten alıkoyamaz. Onlar, kalplerin ve gözlerin (dehşetten) allak bullak olduğu bir günden (kıyâmetten) korkarlar.",
       'en':
           'Men whom neither commerce nor sale distracts from the remembrance of Allah and establishment of prayer and giving of zakah; they fear a Day in which hearts and eyes will [fearfully] turn about.',
+      'de': 'Männer, die weder Handel noch Kauf vom Gedenken Gottes, von der Verrichtung des Gebets und der Entrichtung der Zakat ablenken; sie fürchten einen Tag, an dem die Herzen und Blicke sich wenden werden.',
       'ar':
           'رِجَالٌ لَّا تُلْهِيهِمْ تِجَارَةٌ وَلَا بَيْعٌ عَن ذِكْرِ اللَّهِ وَإِقَامِ الصَّلَاةِ وَإِيتَاءِ الزَّكَاةِ يَخَافُونَ يَوْمًا تَتَقَلَّبُ فِيهِ الْقُلُوبُ وَالْأَبْصَارُ',
       'es':
@@ -385,6 +418,7 @@ const List<AyahVerse> ayahVerses = [
     citation: {
       'tr': 'Nûr, 37',
       'en': 'An-Nur, 37',
+      'de': 'An-Nur, 37',
       'ar': 'النور، 37',
       'es': 'An-Nur, 37',
       'bn': 'An-Nur, 37',
@@ -397,6 +431,7 @@ const List<AyahVerse> ayahVerses = [
           "Allah, kimin göğsünü İslam'a açmışsa, artık o, Rabbinden bir nur üzerinedir, (öyle) değil mi? Fakat Allah'ın zikrinden (yana) kalpleri katılaşmış olanların vay haline. İşte onlar, apaçık bir sapıklık içindedirler.",
       'en':
           'So is one whose breast Allah has expanded for Islam, so he is upon a light from his Lord? Then woe to those whose hearts are hardened to the remembrance of Allah — it is they who are in manifest error.',
+      'de': 'Ist denn der, dem Gott die Brust für den Islam geweitet hat, sodass er sich auf einem Licht von seinem Herrn befindet, [dem gleich, der es nicht ist]? Wehe aber denen, deren Herzen gegen das Gedenken Gottes verhärtet sind — sie befinden sich in offenkundigem Irrtum.',
       'ar':
           'أَفَمَن شَرَحَ اللَّهُ صَدْرَهُ لِلْإِسْلَامِ فَهُوَ عَلَىٰ نُورٍ مِّن رَّبِّهِ ۚ فَوَيْلٌ لِّلْقَاسِيَةِ قُلُوبُهُم مِّن ذِكْرِ اللَّهِ ۚ أُولَٰئِكَ فِي ضَلَالٍ مُّبِينٍ',
       'es':
@@ -409,6 +444,7 @@ const List<AyahVerse> ayahVerses = [
     citation: {
       'tr': 'ez-Zümer, 22',
       'en': 'Az-Zumar, 22',
+      'de': 'Az-Zumar, 22',
       'ar': 'الزمر، 22',
       'es': 'Az-Zumar, 22',
       'bn': 'Az-Zumar, 22',
@@ -421,6 +457,7 @@ const List<AyahVerse> ayahVerses = [
           "(Rasûlüm!) Sana vahyedilen Kitab'ı oku ve namazı kıl! Muhakkak ki namaz, hayâsızlıktan ve kötülükten alıkoyar. Allâh'ı zikretmek, şüphesiz en büyük iştir. Allah yaptıklarınızı bilir.",
       'en':
           'Recite what has been revealed to you of the Book and establish prayer; indeed, prayer restrains from immorality and wrongdoing. And the remembrance of Allah is greater. And Allah knows what you do.',
+      'de': '(O Gesandter!) Verlies, was dir vom Buch offenbart wurde, und verrichte das Gebet; wahrlich, das Gebet hält von Schändlichem und Bösem ab. Und das Gedenken Gottes ist das Größte. Und Gott weiß, was ihr tut.',
       'ar':
           'اتْلُ مَا أُوحِيَ إِلَيْكَ مِنَ الْكِتَابِ وَأَقِمِ الصَّلَاةَ ۖ إِنَّ الصَّلَاةَ تَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنكَرِ ۗ وَلَذِكْرُ اللَّهِ أَكْبَرُ ۗ وَاللَّهُ يَعْلَمُ مَا تَصْنَعُونَ',
       'es':
@@ -433,6 +470,7 @@ const List<AyahVerse> ayahVerses = [
     citation: {
       'tr': 'Ankebût, 45',
       'en': 'Al-Ankabut, 45',
+      'de': 'Al-Ankabut, 45',
       'ar': 'العنكبوت، 45',
       'es': 'Al-Ankabut, 45',
       'bn': 'Al-Ankabut, 45',
