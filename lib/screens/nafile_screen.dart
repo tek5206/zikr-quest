@@ -195,6 +195,15 @@ class _NafileScreenState extends ConsumerState<NafileScreen> {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Column(
+        // Stretch: without this, each row below shrink-wraps to its own
+        // text width (the Padding/Column pair has nothing forcing it
+        // wider) and this outer Column's default CrossAxisAlignment.center
+        // then centers that narrower block in the card — exactly the
+        // "short rows look centered, the one long row looks fine" bug
+        // reported. Stretching every row to the card's full width first
+        // is what makes the inner Column's CrossAxisAlignment.start
+        // actually flush the text to the left edge.
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (var i = 0; i < vakitPrayers.length; i++) ...[
             if (i > 0) const Divider(height: 1),
