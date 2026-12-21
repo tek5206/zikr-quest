@@ -582,42 +582,60 @@ class _SettingsTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      leading: _IconBadge(icon: icon, color: color),
-      // A long trailingText (e.g. a mosque bead-skin's name) used to have
-      // no width limit of its own, so it just kept growing and squeezed
-      // this title down until "Beads" itself had no room left and wrapped
-      // onto two lines. maxLines/overflow here is the actual fix — it
-      // guarantees the title never wraps, whatever trailingText turns out
-      // to be; the ConstrainedBox below is what makes that trade-off land
-      // on the (usually much shorter) trailing value instead.
-      title: Text(
-        title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14.5),
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (trailingText != null) ...[
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 108),
-              child: Text(
-                trailingText!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.end,
-                style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
-              ),
-            ),
-            const SizedBox(width: 6),
-          ],
-          Icon(Icons.chevron_right, color: scheme.onSurfaceVariant, size: 20),
-        ],
-      ),
+    // A plain ListTile hands its `title` an Expanded slot and its `trailing`
+    // slot whatever width it asks for *first* -- so a long trailingText (a
+    // mosque bead-skin's name, say) could still claim more room than the
+    // row actually had left over, squeezing "Beads" itself down until it
+    // wrapped onto two lines. Building the row by hand instead flips that
+    // priority: the title gets its own natural, unconstrained width (it's
+    // one of this screen's short, fixed labels, so that's always enough to
+    // show it in full on one line) and only the trailing value -- the part
+    // that can vary in length -- is given the flexible, ellipsizing slot.
+    return InkWell(
       onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+        child: Row(
+          children: [
+            _IconBadge(icon: icon, color: color),
+            const SizedBox(width: 12),
+            Text(
+              title,
+              maxLines: 1,
+              style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14.5),
+            ),
+            if (trailingText != null) ...[
+              const SizedBox(width: 10),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  // A soft pill tinted with this row's own icon color, not
+                  // just bare text -- a current value reads as a small
+                  // status/tag rather than an afterthought, and the tint
+                  // ties it back to the icon badge beside it.
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: color.withAlpha(28),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      trailingText!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: TextStyle(color: color, fontSize: 12.5, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
+              ),
+            ] else
+              const Spacer(),
+            const SizedBox(width: 6),
+            Icon(Icons.chevron_right, color: scheme.onSurfaceVariant, size: 20),
+          ],
+        ),
+      ),
     );
   }
 }
