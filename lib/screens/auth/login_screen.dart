@@ -104,7 +104,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const Center(child: AppLogo(size: 72)),
                   const SizedBox(height: 8),
                   Text(
-                    _signInMode ? S.t(lang, 'signInTitle') : S.t(lang, 'createAccountTitle'),
+                    // Sign-in keeps its own heading, but the create-account
+                    // screen shows the app's name here instead of a generic
+                    // "Create your account" — the app bar above still says
+                    // that, this is just the big welcoming heading under
+                    // the logo.
+                    _signInMode ? S.t(lang, 'signInTitle') : S.t(lang, 'appTitle'),
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
