@@ -25,6 +25,13 @@ class AppTheme {
   /// a white card, where plain gold reads too pale).
   static const ochre = Color(0xFFB46617);
 
+  /// A clear mid-blue used only for the "nafile prayed" calendar indicator
+  /// — kept well apart from [gold] (used for "qada done") so the two don't
+  /// read as the same status at a glance, and saturated enough to stay
+  /// visible on both the pale [goldTint] light background and the near-
+  /// black [charcoalNavy] dark background.
+  static const nafileAccent = Color(0xFF2F80ED);
+
   /// A soft, light tint of [gold] used as the overall page background in
   /// light mode — keeps the brand gold present everywhere without the
   /// full-saturation color fighting with body text.

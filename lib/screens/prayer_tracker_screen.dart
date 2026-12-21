@@ -241,12 +241,17 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
                                   height: 5,
                                   margin: const EdgeInsets.symmetric(horizontal: 1),
                                   decoration: BoxDecoration(
-                                    // Always gold — this used to turn white
-                                    // on the selected day, which read as a
-                                    // dark-mode bug (today's cell starts out
+                                    // A distinct blue, not gold — gold is
+                                    // already "qada done" on the main status
+                                    // dot, and the two read as the same
+                                    // thing when they're the same colour.
+                                    // Fixed (not theme-swapped) in both
+                                    // modes — this used to turn white on the
+                                    // selected day, which read as a dark-
+                                    // mode bug (today's cell starts out
                                     // selected), even though the colour
                                     // itself never changed with the theme.
-                                    color: AppTheme.gold,
+                                    color: AppTheme.nafileAccent,
                                     shape: BoxShape.circle,
                                     border: isSelected
                                         ? Border.all(color: Colors.white, width: 0.6)
@@ -273,7 +278,7 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
                 _legendDot(context, AppTheme.sage, S.t(lang, 'legendPrayedDot')),
                 _legendDot(context, AppTheme.gold, S.t(lang, 'legendQadaDoneDot')),
                 _legendDot(context, Colors.redAccent, S.t(lang, 'legendMissedDot')),
-                _legendDot(context, AppTheme.gold, S.t(lang, 'legendNafileDot')),
+                _legendDot(context, AppTheme.nafileAccent, S.t(lang, 'legendNafileDot')),
               ],
             ),
           ),

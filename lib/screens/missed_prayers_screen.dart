@@ -76,10 +76,11 @@ class MissedPrayersScreen extends ConsumerWidget {
                     children: [
                       Text(
                         _fullDateLabel(lang, date),
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: isDark ? Colors.white : AppTheme.charcoalNavy,
-                            ),
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: isDark ? Colors.white : AppTheme.charcoalNavy,
+                        ),
                       ),
                       const SizedBox(height: 6),
                       Card(
@@ -122,23 +123,76 @@ class _MissedRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ListTile(
-      leading: const Icon(Icons.notification_important_outlined, color: Colors.redAccent),
-      title: Text(prayer?.localizedName(lang) ?? vakitId),
-      subtitle: Text(
-        S.t(lang, 'prayerMissedLabel'),
-        style: const TextStyle(color: Colors.redAccent),
-      ),
-      trailing: FilledButton.tonal(
-        onPressed: () async {
-          final repo = ref.read(dhikrRepositoryProvider);
-          await repo.setQadaDone(date, vakitId, true);
-          // ignore: unused_result
-          ref.invalidate(pendingQadaCountProvider);
-          // ignore: unused_result
-          ref.invalidate(pendingQadaRecordsProvider);
-        },
-        child: Text(S.t(lang, 'qadaLabel')),
+    // A plain ListTile's title/trailing share one Row with no size cap on
+    // either side — a long button label (English's "Qada (make-up) done")
+    // ends up demanding most of the width, squeezing the prayer name's
+    // column down until it wraps letter by letter. Laying this out by hand
+    // instead: the name column gets Expanded (so it always has the room it
+    // needs), and the button gets a fixed, two-line-capable width of its
+    // own rather than fighting the title for space.
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: Colors.redAccent.withAlpha(36),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.notification_important_rounded, color: Colors.redAccent, size: 17),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  prayer?.localizedName(lang) ?? vakitId,
+                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  S.t(lang, 'prayerMissedLabel'),
+                  style: const TextStyle(
+                    color: Colors.redAccent,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: 96,
+            child: FilledButton.tonal(
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              onPressed: () async {
+                final repo = ref.read(dhikrRepositoryProvider);
+                await repo.setQadaDone(date, vakitId, true);
+                // ignore: unused_result
+                ref.invalidate(pendingQadaCountProvider);
+                // ignore: unused_result
+                ref.invalidate(pendingQadaRecordsProvider);
+              },
+              child: Text(
+                S.t(lang, 'qadaLabel'),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

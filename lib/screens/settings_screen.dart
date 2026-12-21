@@ -259,6 +259,21 @@ class SettingsScreen extends ConsumerWidget {
                   MaterialPageRoute(builder: (_) => const ProfileEditScreen()),
                 ),
               ),
+              // Guest-only: the upgrade CTA now lives right under the
+              // "Guest" name itself (it used to sit in its own card at the
+              // very bottom of the whole menu), so it's seen immediately
+              // rather than only after scrolling all the way down.
+              if (isGuest) ...[
+                const _SettingsDivider(),
+                _SettingsTile(
+                  icon: Icons.person_add_alt_1_rounded,
+                  color: scheme.primary,
+                  title: S.t(lang, 'createAccountButton'),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const LoginScreen()),
+                  ),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: 24),
@@ -416,33 +431,9 @@ class SettingsScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 28),
-          if (isGuest)
-            _SettingsCard(
-              children: [
-                _SettingsTile(
-                  icon: Icons.person_add_alt_1_rounded,
-                  color: scheme.primary,
-                  title: S.t(lang, 'createAccountButton'),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const LoginScreen()),
-                  ),
-                ),
-                const _SettingsDivider(),
-                // Plain status row (no chevron/onTap, unlike the tile
-                // above) just naming the current account type — not a
-                // navigable action, so it's a bare ListTile rather than
-                // a _SettingsTile.
-                ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                  leading: _IconBadge(icon: Icons.person_outline_rounded, color: scheme.onSurfaceVariant),
-                  title: Text(
-                    S.t(lang, 'guest'),
-                    style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14.5),
-                  ),
-                ),
-              ],
-            )
-          else
+          // Logged-in only: guests have nothing to log out of or delete —
+          // their upgrade option now sits at the top, under their name.
+          if (!isGuest)
             _SettingsCard(
               children: [
                 ListTile(

@@ -153,7 +153,7 @@ class _NafileScreenState extends ConsumerState<NafileScreen> {
                                   .map((s) => Padding(
                                         padding: const EdgeInsets.only(bottom: 2),
                                         child: Text(
-                                          '• $s',
+                                          s,
                                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                                 color: isDark
                                                     ? Colors.white70
