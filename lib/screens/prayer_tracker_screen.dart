@@ -77,14 +77,19 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
     return qadaDone >= missed ? AppTheme.gold : Colors.redAccent;
   }
 
-  /// A day has any nafile prayed, shown as a small gold dot alongside the
-  /// green/red vakit-status dot.
-  bool _dayHasNafile(DateTime day) {
+  /// How many distinct nafile (voluntary) prayers were done on [day] — 0
+  /// means none, shown as no indicator at all (nafile is opt-in, so
+  /// "nothing done" isn't a status worth marking, unlike a missed vakit
+  /// prayer). 1 shows a single small gold dot; 2 or more shows two, so a
+  /// day with several nafile prayed is visibly distinct from a day with
+  /// just one.
+  int _nafileDoneCountOn(DateTime day) {
     final repo = ref.read(dhikrRepositoryProvider);
+    var count = 0;
     for (final p in nafilePrayers) {
-      if (repo.isNafileDone(day, p.id)) return true;
+      if (repo.isNafileDone(day, p.id)) count++;
     }
-    return false;
+    return count;
   }
 
   void _refresh() {
@@ -171,13 +176,19 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
                 final day = DateTime(_visibleMonth.year, _visibleMonth.month, index - leadingBlanks + 1);
                 final isSelected = _isSameDay(day, _selectedDate);
                 final isToday = _isSameDay(day, today);
-                // Future days show no status dot yet — there's nothing to
-                // report. Today and past days are green ("kılınan") unless
-                // a vakit prayer on that day was explicitly marked missed,
-                // in which case they're red ("kaçırılan").
                 final isFuture = day.isAfter(DateTime(today.year, today.month, today.day));
-                final dotColor = isFuture ? AppTheme.sage : _dayDotColor(day);
-                final hasNafile = _dayHasNafile(day);
+                final missedCount = _missedCountOn(day);
+                // A future day with nothing recorded shows no vakit dot —
+                // there's genuinely nothing to report yet, and a default
+                // green dot would wrongly read as "already prayed". But if
+                // a vakit was explicitly marked missed on that day (e.g. a
+                // future date the user tapped ahead to while testing, or
+                // just browsing ahead), its status should still show and
+                // keep responding to qada exactly like any other day —
+                // red while outstanding, gold once the qada is done.
+                final showVakitDot = !isFuture || missedCount > 0;
+                final dotColor = _dayDotColor(day);
+                final nafileCount = _nafileDoneCountOn(day);
                 return InkWell(
                   borderRadius: BorderRadius.circular(10),
                   onTap: () => setState(() => _selectedDate = day),
@@ -205,12 +216,12 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
                             fontWeight: isSelected || isToday ? FontWeight.w700 : FontWeight.w500,
                           ),
                         ),
-                        if (!isFuture || hasNafile) ...[
+                        if (showVakitDot || nafileCount > 0) ...[
                           const SizedBox(height: 2),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              if (!isFuture)
+                              if (showVakitDot)
                                 Container(
                                   width: 5,
                                   height: 5,
@@ -220,7 +231,11 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
                                     shape: BoxShape.circle,
                                   ),
                                 ),
-                              if (hasNafile)
+                              // One dot per nafile prayed that day, capped at
+                              // two — a day with two or more reads visibly
+                              // different from a day with just one, without
+                              // needing to count past "several" in a 5px dot.
+                              for (var i = 0; i < nafileCount.clamp(0, 2); i++)
                                 Container(
                                   width: 5,
                                   height: 5,
@@ -258,6 +273,7 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
                 _legendDot(context, AppTheme.sage, S.t(lang, 'legendPrayedDot')),
                 _legendDot(context, AppTheme.gold, S.t(lang, 'legendQadaDoneDot')),
                 _legendDot(context, Colors.redAccent, S.t(lang, 'legendMissedDot')),
+                _legendDot(context, AppTheme.gold, S.t(lang, 'legendNafileDot')),
               ],
             ),
           ),
@@ -273,7 +289,8 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
                       .titleSmall
                       ?.copyWith(fontWeight: FontWeight.w700),
                 ),
-                if (!_selectedDate.isAfter(DateTime(today.year, today.month, today.day))) ...[
+                if (!_selectedDate.isAfter(DateTime(today.year, today.month, today.day)) ||
+                    _missedCountOn(_selectedDate) > 0) ...[
                   const SizedBox(height: 4),
                   Builder(builder: (context) {
                     final missed = _missedCountOn(_selectedDate);
