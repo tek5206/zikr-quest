@@ -20,6 +20,7 @@ import '../widgets/app_switch.dart';
 import 'about_screen.dart';
 import 'auth/delete_account_screen.dart';
 import 'auth/login_screen.dart';
+import 'backup_screen.dart';
 import 'badges_screen.dart';
 import 'bead_skin_screen.dart';
 import 'favorites_screen.dart';
@@ -311,6 +312,15 @@ class SettingsScreen extends ConsumerWidget {
                 trailingText: premiumUnlocked ? S.t(lang, 'supportUnlockedTrailing') : null,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const SupportScreen()),
+                ),
+              ),
+              const _SettingsDivider(),
+              _SettingsTile(
+                icon: Icons.cloud_sync_outlined,
+                color: Colors.teal,
+                title: S.t(lang, 'backupScreenTitle'),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const BackupScreen()),
                 ),
               ),
             ],

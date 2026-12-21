@@ -734,4 +734,52 @@ class DhikrRepository {
     out.sort((a, b) => b.date.compareTo(a.date));
     return out;
   }
+
+  // ---- Cloud backup/restore ------------------------------------------------
+  //
+  // Everything this app keeps locally lives in these same 4 Hive boxes, and
+  // every value in them is already a plain int/bool/String or a List of
+  // Maps of those (dhikr counts, settings, custom dhikrs, favorites, bead
+  // skin choice, reminders, custom per-dhikr targets, prayer-tracking
+  // flags) — nothing here is a Dart object that needs its own encode/decode
+  // step, so the whole local state round-trips through a single JSON-safe
+  // Map, straight to/from one Firestore document field.
+  //
+  // This is a manual, explicit "snapshot" backup/restore (see
+  // BackupScreen), not continuous two-way sync: restoring fully replaces
+  // whatever is on this device rather than merging, which sidesteps the
+  // much harder problem of reconciling two devices' histories.
+
+  /// Everything in all 4 local boxes, ready to upload as one Firestore
+  /// document field.
+  Map<String, dynamic> exportAllDataForBackup() {
+    return {
+      'progress': progressBox.toMap().map((k, v) => MapEntry(k as String, v)),
+      'daily': dailyBox.toMap().map((k, v) => MapEntry(k as String, v)),
+      'meta': _metaBox.toMap().map((k, v) => MapEntry(k as String, v)),
+      'prayer': _prayerBox.toMap().map((k, v) => MapEntry(k as String, v)),
+    };
+  }
+
+  /// Replaces every local box's contents with what's in [data] (as
+  /// produced by [exportAllDataForBackup], round-tripped through
+  /// Firestore). Destructive and total on purpose — see note above.
+  Future<void> restoreAllDataFromBackup(Map<String, dynamic> data) async {
+    Map<String, dynamic> section(String key) =>
+        Map<String, dynamic>.from(data[key] as Map? ?? const {});
+
+    await progressBox.clear();
+    await progressBox.putAll(section('progress').cast<String, int>());
+
+    await dailyBox.clear();
+    await dailyBox.putAll(section('daily').cast<String, int>());
+
+    await _metaBox.clear();
+    await _metaBox.putAll(section('meta'));
+
+    await _prayerBox.clear();
+    await _prayerBox.putAll(section('prayer').cast<String, bool>());
+
+    await _syncHomeWidget();
+  }
 }

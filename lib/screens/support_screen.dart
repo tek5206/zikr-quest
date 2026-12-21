@@ -174,9 +174,9 @@ class _CompareFeature {
 /// running the full height of the table (the standard pricing-page way of
 /// drawing the eye to the better option), each row carrying an icon and a
 /// one-line description under its name rather than a bare label. Limited,
-/// deliberately, to the two things that actually differ between the two
-/// tiers in this app (bead skins, the PDF stats export) — nothing here is
-/// a feature the app doesn't really have.
+/// deliberately, to the things that actually differ between the two tiers
+/// in this app (bead skins, the PDF stats export, the yearly heatmap,
+/// cloud backup) — nothing here is a feature the app doesn't really have.
 class _FeatureComparisonTable extends StatelessWidget {
   final AppLanguage lang;
   const _FeatureComparisonTable({required this.lang});
@@ -200,6 +200,20 @@ class _FeatureComparisonTable extends StatelessWidget {
         icon: Icons.picture_as_pdf_outlined,
         label: S.t(lang, 'supportComparePdfRow'),
         description: S.t(lang, 'supportComparePdfDesc'),
+        free: false,
+        premium: true,
+      ),
+      _CompareFeature.status(
+        icon: Icons.calendar_view_month_rounded,
+        label: S.t(lang, 'supportCompareHeatmapRow'),
+        description: S.t(lang, 'supportCompareHeatmapDesc'),
+        free: false,
+        premium: true,
+      ),
+      _CompareFeature.status(
+        icon: Icons.cloud_sync_outlined,
+        label: S.t(lang, 'supportCompareBackupRow'),
+        description: S.t(lang, 'supportCompareBackupDesc'),
         free: false,
         premium: true,
       ),

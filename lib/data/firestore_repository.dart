@@ -176,6 +176,37 @@ class FirestoreRepository {
     return results;
   }
 
+  // ---- Local-data backup/restore -------------------------------------------
+  //
+  // A manual snapshot of everything DhikrRepository keeps locally (see its
+  // exportAllDataForBackup/restoreAllDataFromBackup), stored as one field on
+  // the same users/{uid} doc used for targets. Premium-gated and triggered
+  // explicitly from BackupScreen — not a continuous sync.
+
+  Future<void> uploadLocalBackup(String uid, Map<String, dynamic> data) {
+    return _userDoc(uid).set({
+      'localBackup': data,
+      'localBackupUpdatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
+  /// The raw backup map, or null if this account has never backed up.
+  Future<Map<String, dynamic>?> downloadLocalBackup(String uid) async {
+    final doc = await _userDoc(uid).get();
+    final raw = doc.data()?['localBackup'];
+    if (raw == null) return null;
+    return Map<String, dynamic>.from(raw as Map);
+  }
+
+  /// When the last backup was taken, or null if there isn't one yet — shown
+  /// on BackupScreen so the user knows how stale (or fresh) it is before
+  /// they decide whether to back up again or restore.
+  Future<DateTime?> localBackupUpdatedAt(String uid) async {
+    final doc = await _userDoc(uid).get();
+    final ts = doc.data()?['localBackupUpdatedAt'];
+    return ts is Timestamp ? ts.toDate() : null;
+  }
+
   // ---- Account deletion ---------------------------------------------------
 
   /// Deletes every piece of cloud data tied to [uid]: earned badges,
