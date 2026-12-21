@@ -111,12 +111,17 @@ class _MainShellState extends ConsumerState<MainShell> {
                         curve: Curves.easeOutBack,
                         scale: selected ? 1 : 0.5,
                         child: Transform.translate(
-                          offset: const Offset(0, -6),
+                          // Pushed up enough to clear the bar's own top
+                          // edge (y=0 of this 68-tall box) the same way
+                          // the center Home button straddles it — see the
+                          // _glassNavBar doc comment for how the bar no
+                          // longer clips this.
+                          offset: const Offset(0, -22),
                           child: _navBubble(asset),
                         ),
                       ),
                       Transform.translate(
-                        offset: const Offset(0, -6),
+                        offset: const Offset(0, -22),
                         child: Text(
                           label,
                           maxLines: 1,
@@ -139,36 +144,35 @@ class _MainShellState extends ConsumerState<MainShell> {
     );
   }
 
-  /// The frosted-glass bubble a selected side item's icon pops up into —
-  /// its own small blur, a soft diagonal white sheen, a thin bright rim and
-  /// a drop shadow, so it reads as a separate little pane of glass lifted
-  /// off the bar rather than just a bigger icon.
+  /// The bubble a selected side item's icon pops up into — deliberately
+  /// styled just like [_homeButton] (navy fill, gold ring, white icon,
+  /// drop shadow) rather than a different look of its own, so every
+  /// destination raises into the *same* kind of button when active; only
+  /// [_homeButton] is bigger and permanently raised, being the bar's one
+  /// always-on-top destination.
   Widget _navBubble(String asset) {
-    return ClipOval(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-        child: Container(
-          width: 44,
-          height: 44,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Colors.white.withAlpha(235), Colors.white.withAlpha(120)],
-            ),
-            border: Border.all(color: Colors.white, width: 1.2),
-            boxShadow: [
-              BoxShadow(
-                color: AppTheme.charcoalNavy.withAlpha(70),
-                blurRadius: 10,
-                offset: const Offset(0, 5),
-              ),
-            ],
+    return Container(
+      width: 44,
+      height: 44,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: AppTheme.navy,
+        shape: BoxShape.circle,
+        border: Border.all(color: AppTheme.gold, width: 2),
+        boxShadow: [
+          BoxShadow(
+            color: AppTheme.charcoalNavy.withAlpha(90),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
           ),
-          child: _navIcon(asset, selected: true, size: 22),
-        ),
+        ],
+      ),
+      child: Image.asset(
+        asset,
+        width: 21,
+        height: 21,
+        color: Colors.white,
+        colorBlendMode: BlendMode.srcIn,
       ),
     );
   }
@@ -180,42 +184,60 @@ class _MainShellState extends ConsumerState<MainShell> {
   /// Forced to stay left-to-right regardless of the app's language — unlike
   /// the screen content, chrome like this shouldn't mirror in Arabic (see
   /// the same treatment on AppBar leading icons).
+  ///
+  /// The blurred gold pane and the row of tap targets are two separate
+  /// layers rather than one nested tree: the pane alone is clipped to the
+  /// bar's rounded top corners, while the tap-target row sits on top,
+  /// unclipped. That's what lets a selected side item's bubble (see
+  /// [_sideItem]) actually poke up past the bar's top edge instead of
+  /// being cut off at it — the same thing the raised Home button always
+  /// got "for free" by living in Scaffold's separate floatingActionButton
+  /// slot. The outer Stack's own size still comes from the pane alone (the
+  /// tap-target layer is Positioned.fill to match it), so this doesn't
+  /// change how tall Scaffold thinks the bar is, which keeps the Home
+  /// button's centerDocked position exactly where it was.
   Widget _glassNavBar(Widget navBar) {
     return Directionality(
       textDirection: TextDirection.ltr,
-      child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              // A top-to-bottom gradient instead of a flat fill, plus the
-              // thin bright rim below — the two things that read as "glass"
-              // rather than just "a translucent gold bar": a soft highlight
-              // where light would catch the pane's top edge, fading toward
-              // its own base color lower down.
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  AppTheme.gold.withAlpha(176),
-                  AppTheme.gold.withAlpha(224),
-                ],
-              ),
-              border: const Border(
-                top: BorderSide(color: Colors.white70, width: 0.8),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppTheme.charcoalNavy.withAlpha(46),
-                  blurRadius: 20,
-                  offset: const Offset(0, -4),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  // A top-to-bottom gradient instead of a flat fill, plus
+                  // the thin bright rim below — the two things that read
+                  // as "glass" rather than just "a translucent gold bar":
+                  // a soft highlight where light would catch the pane's
+                  // top edge, fading toward its own base color lower down.
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      AppTheme.gold.withAlpha(176),
+                      AppTheme.gold.withAlpha(224),
+                    ],
+                  ),
+                  border: const Border(
+                    top: BorderSide(color: Colors.white70, width: 0.8),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppTheme.charcoalNavy.withAlpha(46),
+                      blurRadius: 20,
+                      offset: const Offset(0, -4),
+                    ),
+                  ],
                 ),
-              ],
+                child: const SafeArea(top: false, child: SizedBox(height: 68)),
+              ),
             ),
-            child: SafeArea(top: false, child: navBar),
           ),
-        ),
+          Positioned.fill(child: SafeArea(top: false, child: navBar)),
+        ],
       ),
     );
   }
