@@ -4,9 +4,9 @@ import '../services/purchase_service.dart';
 
 final purchaseServiceProvider = Provider<PurchaseService>((ref) => PurchaseService());
 
-/// All 3 premium plans' store listings (price, title) — re-fetched whenever
-/// the support screen invalidates it (its "try again" button) if the first
-/// query came back unavailable/not-found for the plan the user picked.
-final premiumPlansProvider = FutureProvider<Map<PremiumPlan, SupportProductInfo>>((ref) {
-  return ref.read(purchaseServiceProvider).queryPlans();
+/// The Support product's store listing (price, title) — re-fetched whenever
+/// the support screen invalidates it (its "try again" button) after an
+/// unavailable/not-found result.
+final supportProductProvider = FutureProvider<SupportProductInfo>((ref) {
+  return ref.read(purchaseServiceProvider).querySupportProduct();
 });

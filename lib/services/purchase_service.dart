@@ -1,42 +1,18 @@
 import 'package:in_app_purchase/in_app_purchase.dart';
 
-/// Premium is offered as 3 plans — monthly and annual auto-renewing
-/// subscriptions, plus a lifetime one-time purchase — all unlocking the
-/// exact same thing (every premium bead skin and the PDF stats export, see
-/// [premiumUnlockedProvider] in bead_skin_provider.dart). [kSupportProductId]
-/// is kept as the lifetime plan's id (unchanged from the app's original
-/// single-product "Destekle" purchase) so nothing changes for whichever
-/// store listing already exists under that id.
+/// Premium is a single lifetime, one-time "Destekle" (Support) purchase —
+/// never a subscription, matching what the app's own marketing/website
+/// says. It unlocks every premium bead skin, the PDF stats export, the
+/// yearly heatmap and cloud backup (see [premiumUnlockedProvider] in
+/// bead_skin_provider.dart).
 ///
-/// These exact identifiers must be created in both App Store Connect and
-/// Google Play Console — the monthly/annual ones as auto-renewing
-/// subscriptions, the lifetime one as a non-consumable (iOS) / managed
-/// (Android) in-app product — before [PurchaseService.queryPlans] will
-/// report them as [SupportProductStatus.available]. Until then it reports
-/// [SupportProductStatus.notFound] for whichever plan isn't set up yet,
-/// which the UI shows plainly rather than letting the user tap into a
-/// purchase that can't succeed.
-const String kPremiumMonthlyProductId = 'com.enes.zikrquest.premium_monthly';
-const String kPremiumAnnualProductId = 'com.enes.zikrquest.premium_annual';
+/// This exact identifier must be created in both App Store Connect and
+/// Google Play Console as a non-consumable (iOS) / managed (Android)
+/// in-app product before [PurchaseService.querySupportProduct] will report
+/// it as [SupportProductStatus.available]. Until then it reports
+/// [SupportProductStatus.notFound], which the UI shows plainly rather than
+/// letting the user tap into a purchase that can't succeed.
 const String kSupportProductId = 'com.enes.zikrquest.support';
-
-/// All 3 plan ids — anything purchased under any one of these unlocks the
-/// same premium features (see app.dart's purchase-stream listener).
-const Set<String> kPremiumProductIds = {
-  kPremiumMonthlyProductId,
-  kPremiumAnnualProductId,
-  kSupportProductId,
-};
-
-enum PremiumPlan { monthly, annual, lifetime }
-
-extension PremiumPlanProductId on PremiumPlan {
-  String get productId => switch (this) {
-        PremiumPlan.monthly => kPremiumMonthlyProductId,
-        PremiumPlan.annual => kPremiumAnnualProductId,
-        PremiumPlan.lifetime => kSupportProductId,
-      };
-}
 
 enum SupportProductStatus {
   /// Still asking the store for its listing.
@@ -60,10 +36,10 @@ class SupportProductInfo {
   const SupportProductInfo(this.status, [this.product]);
 }
 
-/// Thin wrapper around the `in_app_purchase` plugin, scoped to the app's 3
-/// premium plans. Keeping all store calls behind one small class (rather
-/// than spreading `InAppPurchase.instance` calls across screens) is what
-/// makes it possible to swap in server-side receipt verification later
+/// Thin wrapper around the `in_app_purchase` plugin, scoped to the app's
+/// single premium product. Keeping all store calls behind one small class
+/// (rather than spreading `InAppPurchase.instance` calls across screens) is
+/// what makes it possible to swap in server-side receipt verification later
 /// without touching any UI code.
 class PurchaseService {
   final InAppPurchase _iap = InAppPurchase.instance;
@@ -74,27 +50,18 @@ class PurchaseService {
   /// matter which screen is on top when the store responds.
   Stream<List<PurchaseDetails>> get purchaseStream => _iap.purchaseStream;
 
-  /// Looks up all 3 plans' store listings in one round trip.
-  Future<Map<PremiumPlan, SupportProductInfo>> queryPlans() async {
+  /// Looks up the Support product's store listing.
+  Future<SupportProductInfo> querySupportProduct() async {
     if (!await _iap.isAvailable()) {
-      return {
-        for (final plan in PremiumPlan.values)
-          plan: const SupportProductInfo(SupportProductStatus.storeUnavailable),
-      };
+      return const SupportProductInfo(SupportProductStatus.storeUnavailable);
     }
-    final response = await _iap.queryProductDetails(kPremiumProductIds);
-    final byId = {for (final p in response.productDetails) p.id: p};
-    return {
-      for (final plan in PremiumPlan.values)
-        plan: byId.containsKey(plan.productId)
-            ? SupportProductInfo(SupportProductStatus.available, byId[plan.productId])
-            : const SupportProductInfo(SupportProductStatus.notFound),
-    };
+    final response = await _iap.queryProductDetails({kSupportProductId});
+    if (response.productDetails.isEmpty) {
+      return const SupportProductInfo(SupportProductStatus.notFound);
+    }
+    return SupportProductInfo(SupportProductStatus.available, response.productDetails.first);
   }
 
-  /// Subscriptions and non-consumables both go through this same call in
-  /// the `in_app_purchase` plugin — auto-renewal itself is configured on
-  /// the product in the store console, not chosen here.
   Future<void> buy(ProductDetails product) {
     return _iap.buyNonConsumable(purchaseParam: PurchaseParam(productDetails: product));
   }
@@ -103,8 +70,7 @@ class PurchaseService {
   /// account — called once on every app launch (app.dart) so a reinstall
   /// or a new device picks the purchase back up automatically, and also
   /// exposed as a manual "Restore purchases" button (required by App
-  /// Store review guidelines for non-consumables, and useful for
-  /// subscriptions too).
+  /// Store review guidelines for non-consumables).
   Future<void> restore() => _iap.restorePurchases();
 
   Future<void> completePurchase(PurchaseDetails details) {
