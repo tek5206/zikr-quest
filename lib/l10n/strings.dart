@@ -1623,15 +1623,6 @@ class S {
       'bn': 'Apple দিয়ে চালিয়ে যান',
       'hi': 'Apple से जारी रखें',
     },
-    'guestAccountSubtitle': {
-      'en': 'Create an account to back up and sync your progress',
-      'de': 'Erstelle ein Konto, um deinen Fortschritt zu sichern und zu synchronisieren',
-      'tr': 'İlerlemeni yedeklemek ve senkronize etmek için hesap oluştur',
-      'ar': 'أنشئ حسابًا لنسخ تقدمك احتياطيًا ومزامنته',
-      'es': 'Crea una cuenta para hacer copia de seguridad y sincronizar tu progreso',
-      'bn': 'আপনার অগ্রগতি ব্যাকআপ ও সিঙ্ক করতে একটি অ্যাকাউন্ট তৈরি করুন',
-      'hi': 'अपनी प्रगति का बैकअप लेने और सिंक करने के लिए खाता बनाएं',
-    },
     'reminders': {
       'en': 'Reminders',
       'de': 'Erinnerungen',

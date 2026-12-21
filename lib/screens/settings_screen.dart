@@ -423,9 +423,21 @@ class SettingsScreen extends ConsumerWidget {
                   icon: Icons.person_add_alt_1_rounded,
                   color: scheme.primary,
                   title: S.t(lang, 'createAccountButton'),
-                  subtitle: S.t(lang, 'guestAccountSubtitle'),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const LoginScreen()),
+                  ),
+                ),
+                const _SettingsDivider(),
+                // Plain status row (no chevron/onTap, unlike the tile
+                // above) just naming the current account type — not a
+                // navigable action, so it's a bare ListTile rather than
+                // a _SettingsTile.
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  leading: _IconBadge(icon: Icons.person_outline_rounded, color: scheme.onSurfaceVariant),
+                  title: Text(
+                    S.t(lang, 'guest'),
+                    style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14.5),
                   ),
                 ),
               ],
