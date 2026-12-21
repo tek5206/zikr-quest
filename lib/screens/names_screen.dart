@@ -174,7 +174,12 @@ class _NameCard extends StatelessWidget {
       },
       child: Container(
         decoration: BoxDecoration(
-          color: scheme.surface,
+          // Same card-on-page formula as everywhere else: white on the
+          // cream page background in light mode, navy on the near-black
+          // page background in dark mode. (scheme.surface was equal to
+          // the dark scaffold background itself, so these cards used to
+          // be invisible there but for a faint border.)
+          color: AppTheme.cardColor(context),
           borderRadius: radius,
           border: Border.all(color: isDark ? Colors.white24 : AppTheme.navy.withAlpha(18)),
         ),

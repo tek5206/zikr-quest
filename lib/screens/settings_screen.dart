@@ -188,15 +188,13 @@ class SettingsScreen extends ConsumerWidget {
     final initial = displayName.isNotEmpty ? displayName.substring(0, 1).toUpperCase() : '?';
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    // The hamburger-menu panel (embedded: true) gets a distinct sage-green
-    // background in dark mode specifically, per design request — the
-    // full-page Settings route (embedded: false) keeps the regular
-    // theme-driven surface in both brightnesses.
-    final bodyBackground =
-        embedded && isDark ? AppTheme.sage : scheme.surfaceContainerLowest;
 
     return Scaffold(
-      backgroundColor: bodyBackground,
+      // No background override here: this inherits the same
+      // scaffoldBackgroundColor every other screen uses (the warm goldTint
+      // in light mode, charcoalNavy in dark mode) so the hamburger-menu
+      // panel and the full-page route both match the rest of the app
+      // instead of having their own one-off background.
       appBar: embedded ? null : AppBar(title: Text(S.t(lang, 'settings'))),
       body: Column(
         children: [
@@ -207,10 +205,7 @@ class SettingsScreen extends ConsumerWidget {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  // On the sage-green dark-mode panel background the old
-                  // dark charcoal handle nearly disappeared; use a light
-                  // handle there instead.
-                  color: embedded && isDark
+                  color: isDark
                       ? Colors.white.withAlpha(140)
                       : AppTheme.charcoalNavy.withAlpha(64),
                   borderRadius: BorderRadius.circular(2),
@@ -223,13 +218,6 @@ class SettingsScreen extends ConsumerWidget {
                 S.t(lang, 'settings'),
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w800,
-                      // The theme's default dark-mode title color is
-                      // plain white-ish onSurface, which contrasts well
-                      // against the usual charcoalNavy scaffold but only
-                      // ~3.3:1 against this panel's medium-toned sage
-                      // background -- below WCAG AA's 4.5:1 for normal
-                      // text. charcoalNavy-on-sage measures ~4.8:1.
-                      color: embedded && isDark ? AppTheme.charcoalNavy : null,
                     ),
               ),
             ),
@@ -313,7 +301,7 @@ class SettingsScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 24),
-          _SectionLabel(S.t(lang, 'supportSection'), onSage: embedded && isDark),
+          _SectionLabel(S.t(lang, 'supportSection')),
           _SettingsCard(
             children: [
               _SettingsTile(
@@ -334,7 +322,7 @@ class SettingsScreen extends ConsumerWidget {
           // Order within the card is deliberate too — premium-adjacent
           // items (bead skins, friends) first, then stats/favorites,
           // then goals/reminders, badges last.
-          _SectionLabel(S.t(lang, 'activitySection'), onSage: embedded && isDark),
+          _SectionLabel(S.t(lang, 'activitySection')),
           _SettingsCard(
             children: [
               _SettingsTile(
@@ -407,7 +395,7 @@ class SettingsScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 24),
-          _SectionLabel(S.t(lang, 'preferences'), onSage: embedded && isDark),
+          _SectionLabel(S.t(lang, 'preferences')),
           _SettingsCard(
             children: [
               _SettingsTile(
@@ -446,7 +434,7 @@ class SettingsScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 24),
-          _SectionLabel(S.t(lang, 'aboutSection'), onSage: embedded && isDark),
+          _SectionLabel(S.t(lang, 'aboutSection')),
           _SettingsCard(
             children: [
               _SettingsTile(
@@ -519,14 +507,11 @@ class _SettingsCard extends StatelessWidget {
     // ListTile's own Material ancestor, which swallows the tap ink splash
     // and the ListTile's own background. Using Material here instead makes
     // this the nearest Material ancestor, so splashes render correctly.
-    // In dark mode, Material 3's auto-derived surfaceContainerHigh comes out
-    // as a washed-out grey that clashes with the rest of the app's deep
-    // forest-green brand surfaces (scaffold/app bar both use charcoalNavy).
-    // Use the brand's own navy instead so every section card (Support,
-    // Activity, Preferences, About) reads as part of the same dark palette.
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    // Same card-on-page formula as every other screen: white in light
+    // mode, navy in dark mode — so this group of rows reads as the same
+    // kind of card as a dhikr or 99-Names card.
     return Material(
-      color: isDark ? AppTheme.navy : Theme.of(context).colorScheme.surfaceContainerHigh,
+      color: AppTheme.cardColor(context),
       borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
       child: Column(children: children),
@@ -645,14 +630,7 @@ class _SettingsSwitchTile extends StatelessWidget {
 
 class _SectionLabel extends StatelessWidget {
   final String text;
-  // Set when this label sits on the hamburger-menu panel's sage-green
-  // dark-mode background (see the `bodyBackground`/embedded-and-isDark
-  // check in _SettingsScreenState.build). The theme's default
-  // onSurfaceVariant grey is tuned for the regular charcoalNavy scaffold
-  // and measures well under WCAG AA contrast against sage at this small
-  // (10.5px) size; charcoalNavy itself measures ~4.8:1 there instead.
-  final bool onSage;
-  const _SectionLabel(this.text, {this.onSage = false});
+  const _SectionLabel(this.text);
 
   @override
   Widget build(BuildContext context) {
@@ -663,7 +641,7 @@ class _SectionLabel extends StatelessWidget {
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
               fontSize: 10.5,
               letterSpacing: 0.6,
-              color: onSage ? AppTheme.charcoalNavy : Theme.of(context).colorScheme.onSurfaceVariant,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w700,
             ),
       ),

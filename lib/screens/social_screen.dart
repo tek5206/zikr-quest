@@ -173,9 +173,7 @@ class _LeaderboardRow extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: isYou
-            ? AppTheme.gold.withAlpha(28)
-            : Theme.of(context).colorScheme.surfaceContainerHigh,
+        color: isYou ? AppTheme.gold.withAlpha(28) : AppTheme.cardColor(context),
         borderRadius: BorderRadius.circular(14),
         border: isYou ? Border.all(color: AppTheme.gold, width: 1.2) : null,
       ),
@@ -347,7 +345,7 @@ class _FriendsTabState extends ConsumerState<_FriendsTab> {
       children: [
         Container(
           decoration: BoxDecoration(
-            color: scheme.surfaceContainerHigh,
+            color: AppTheme.cardColor(context),
             borderRadius: BorderRadius.circular(16),
           ),
           padding: const EdgeInsets.all(16),
