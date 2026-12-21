@@ -5,7 +5,7 @@ import '../l10n/app_language.dart';
 import '../l10n/strings.dart';
 import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
-import '../theme/app_theme.dart';
+import '../widgets/initials_avatar.dart';
 import '../widgets/ltr_app_bar.dart';
 
 /// Lets the signed-in user edit their own display name. Email is shown but
@@ -54,27 +54,16 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
       _initialized = true;
     }
 
-    final initial = (profile?.displayName?.isNotEmpty == true
-            ? profile!.displayName!
-            : profile?.email ?? '?')
-        .substring(0, 1)
-        .toUpperCase();
+    final avatarName = profile?.displayName?.isNotEmpty == true
+        ? profile!.displayName!
+        : (profile?.email ?? '?');
 
     return Scaffold(
       appBar: LtrAppBar(AppBar(title: Text(S.t(lang, 'editProfile')))),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Center(
-            child: CircleAvatar(
-              radius: 40,
-              backgroundColor: AppTheme.navy,
-              child: Text(
-                initial,
-                style: const TextStyle(fontSize: 30, color: Colors.white),
-              ),
-            ),
-          ),
+          Center(child: InitialsAvatar(name: avatarName, radius: 40)),
           const SizedBox(height: 24),
           Text(S.t(lang, 'displayName'), style: Theme.of(context).textTheme.labelLarge),
           const SizedBox(height: 8),

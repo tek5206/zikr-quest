@@ -17,6 +17,7 @@ import '../state/sound_haptic_providers.dart';
 import '../state/theme_mode_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_switch.dart';
+import '../widgets/initials_avatar.dart';
 import 'about_screen.dart';
 import 'auth/delete_account_screen.dart';
 import 'auth/login_screen.dart';
@@ -186,7 +187,6 @@ class SettingsScreen extends ConsumerWidget {
     final displayName = profile?.displayName?.isNotEmpty == true
         ? profile!.displayName!
         : (profile?.email ?? S.t(lang, 'guest'));
-    final initial = displayName.isNotEmpty ? displayName.substring(0, 1).toUpperCase() : '?';
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -233,11 +233,7 @@ class SettingsScreen extends ConsumerWidget {
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 minLeadingWidth: 0,
-                leading: CircleAvatar(
-                  radius: 26,
-                  backgroundColor: AppTheme.navy,
-                  child: Text(initial, style: const TextStyle(fontSize: 20, color: Colors.white)),
-                ),
+                leading: InitialsAvatar(name: displayName, radius: 26),
                 title: Text(
                   displayName,
                   style: Theme.of(context)
@@ -589,14 +585,32 @@ class _SettingsTile extends StatelessWidget {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       leading: _IconBadge(icon: icon, color: color),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14.5)),
+      // A long trailingText (e.g. a mosque bead-skin's name) used to have
+      // no width limit of its own, so it just kept growing and squeezed
+      // this title down until "Beads" itself had no room left and wrapped
+      // onto two lines. maxLines/overflow here is the actual fix — it
+      // guarantees the title never wraps, whatever trailingText turns out
+      // to be; the ConstrainedBox below is what makes that trade-off land
+      // on the (usually much shorter) trailing value instead.
+      title: Text(
+        title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14.5),
+      ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (trailingText != null) ...[
-            Text(
-              trailingText!,
-              style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 108),
+              child: Text(
+                trailingText!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+                style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
+              ),
             ),
             const SizedBox(width: 6),
           ],

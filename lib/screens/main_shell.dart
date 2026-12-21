@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -44,14 +42,17 @@ class _MainShellState extends ConsumerState<MainShell> {
   ];
 
   /// Tints a line-art PNG icon, dimmed when its destination isn't selected.
+  /// White rather than a dark tone — the bar itself is now a dark floating
+  /// pill (see [_glassNavBar]), so a flat/unselected icon needs to read
+  /// against that dark fill rather than the old light-gold one.
   static Widget _navIcon(String asset, {required bool selected, double size = 23}) {
     return Opacity(
-      opacity: selected ? 1 : 0.6,
+      opacity: selected ? 1 : 0.75,
       child: Image.asset(
         asset,
         width: size,
         height: size,
-        color: selected ? AppTheme.navy : AppTheme.charcoalNavy,
+        color: selected ? AppTheme.navy : Colors.white,
         colorBlendMode: BlendMode.srcIn,
       ),
     );
@@ -93,7 +94,7 @@ class _MainShellState extends ConsumerState<MainShell> {
                   style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w500,
-                    color: AppTheme.charcoalNavy.withAlpha(158),
+                    color: Colors.white.withAlpha(168),
                     decoration: TextDecoration.none,
                   ),
                 ),
@@ -162,7 +163,7 @@ class _MainShellState extends ConsumerState<MainShell> {
                         style: const TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w800,
-                          color: AppTheme.navy,
+                          color: Colors.white,
                           decoration: TextDecoration.none,
                         ),
                       ),
@@ -178,30 +179,37 @@ class _MainShellState extends ConsumerState<MainShell> {
       child: IgnorePointer(
         child: SafeArea(
           top: false,
-          child: SizedBox(
-            height: 68,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      slot('assets/icons/tasbih.png', S.t(lang, 'dhikrsTab'), 1),
-                      slot('assets/icons/allah.png', S.t(lang, 'namesTab'), 2),
-                    ],
+          // Matches _glassNavBar's own Padding exactly (same numbers, same
+          // order) so this overlay's slots land pixel-for-pixel over the
+          // real floating pill's slots underneath, now that the pill is
+          // inset from the screen edges rather than flush with them.
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
+            child: SizedBox(
+              height: 68,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        slot('assets/icons/tasbih.png', S.t(lang, 'dhikrsTab'), 1),
+                        slot('assets/icons/allah.png', S.t(lang, 'namesTab'), 2),
+                      ],
+                    ),
                   ),
-                ),
-                slot('assets/icons/home_nav.png', S.t(lang, 'homeTab'), 0),
-                Expanded(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      slot('assets/icons/dua_hands.png', S.t(lang, 'duasTab'), 3),
-                      slot('assets/icons/nafile.png', S.t(lang, 'nafileTab'), 4),
-                    ],
+                  slot('assets/icons/home_nav.png', S.t(lang, 'homeTab'), 0),
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        slot('assets/icons/dua_hands.png', S.t(lang, 'duasTab'), 3),
+                        slot('assets/icons/nafile.png', S.t(lang, 'nafileTab'), 4),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -210,22 +218,27 @@ class _MainShellState extends ConsumerState<MainShell> {
   }
 
   /// The bubble any selected destination's icon pops up into — Home
-  /// included, now that every destination shares one look: navy fill,
-  /// gold ring, white icon, drop shadow, the same size for all five.
+  /// included, now that every destination shares one look: a gold-to-ochre
+  /// gradient fill (the bar itself is dark now, so this is what carries the
+  /// brand's warm accent) with a dark icon for contrast on top of it, and a
+  /// drop shadow to sell the "floating above the bar" effect.
   Widget _navBubble(String asset) {
     return Container(
       width: 58,
       height: 58,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppTheme.navy,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppTheme.gold, AppTheme.ochre],
+        ),
         shape: BoxShape.circle,
-        border: Border.all(color: AppTheme.gold, width: 2.4),
         boxShadow: [
           BoxShadow(
-            color: AppTheme.charcoalNavy.withAlpha(90),
-            blurRadius: 10,
-            offset: const Offset(0, 5),
+            color: AppTheme.gold.withAlpha(110),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -233,59 +246,69 @@ class _MainShellState extends ConsumerState<MainShell> {
         asset,
         width: 28,
         height: 28,
-        color: Colors.white,
+        color: AppTheme.charcoalNavy,
         colorBlendMode: BlendMode.srcIn,
       ),
     );
   }
 
-  /// A frosted-glass wrapper: a blurred, semi-transparent gold pane floating
-  /// over the tab content, which scrolls underneath it (Scaffold below has
+  /// The nav bar itself: a dark, fully-rounded floating pill inset from the
+  /// screen edges on every side (rather than the old edge-to-edge glass
+  /// bar) — the tab content scrolls underneath it (Scaffold below has
   /// `extendBody: true`, and each tab reserves bottom padding via
-  /// AppTheme.navBarClearance so its last item never sits under the glass).
-  /// Forced to stay left-to-right regardless of the app's language — unlike
-  /// the screen content, chrome like this shouldn't mirror in Arabic (see
-  /// the same treatment on AppBar leading icons).
+  /// AppTheme.navBarClearance so its last item never sits under it). Forced
+  /// to stay left-to-right regardless of the app's language — unlike the
+  /// screen content, chrome like this shouldn't mirror in Arabic (see the
+  /// same treatment on AppBar leading icons).
   ///
   /// Deliberately a single clipped tree, nothing fancier — the bar itself
   /// never needs to let anything poke up past its own top edge; that's
   /// handled entirely by [_overlayBubbleRow] painting in its own layer
   /// above the whole Scaffold instead (see that method's doc comment for
-  /// why splitting this widget to do it in-place broke Home's docking).
+  /// why splitting this widget to do it in-place broke Home's docking). The
+  /// margin/SafeArea handling here and in [_overlayBubbleRow] must stay in
+  /// lockstep (same numbers, same order) or the floating bubble drifts out
+  /// of alignment with the pill's own slots.
   Widget _glassNavBar(Widget navBar) {
     return Directionality(
       textDirection: TextDirection.ltr,
-      child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
+          // The shadow has to live on an unclipped outer DecoratedBox (a
+          // ClipRRect would clip the shadow itself away), with the actual
+          // clipping -- keeping ripples and anything else the Row paints
+          // inside the pill's rounded corners -- done by the ClipRRect
+          // wrapping just the fill+content beneath it.
           child: DecoratedBox(
             decoration: BoxDecoration(
-              // A top-to-bottom gradient instead of a flat fill, plus the
-              // thin bright rim below — the two things that read as "glass"
-              // rather than just "a translucent gold bar": a soft highlight
-              // where light would catch the pane's top edge, fading toward
-              // its own base color lower down.
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  AppTheme.gold.withAlpha(176),
-                  AppTheme.gold.withAlpha(224),
-                ],
-              ),
-              border: const Border(
-                top: BorderSide(color: Colors.white70, width: 0.8),
-              ),
+              borderRadius: BorderRadius.circular(34),
               boxShadow: [
                 BoxShadow(
-                  color: AppTheme.charcoalNavy.withAlpha(46),
-                  blurRadius: 20,
-                  offset: const Offset(0, -4),
+                  color: AppTheme.charcoalNavy.withAlpha(110),
+                  blurRadius: 22,
+                  offset: const Offset(0, 10),
                 ),
               ],
             ),
-            child: SafeArea(top: false, child: navBar),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(34),
+              child: DecoratedBox(
+                decoration: const BoxDecoration(
+                  // A top-to-bottom gradient between two very close dark
+                  // shades rather than a flat fill -- just enough depth to
+                  // read as a solid object, not a flat cutout, without it
+                  // looking glassy.
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [AppTheme.charcoalNavy, AppTheme.navy],
+                  ),
+                ),
+                child: navBar,
+              ),
+            ),
           ),
         ),
       ),
