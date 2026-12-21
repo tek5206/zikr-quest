@@ -141,11 +141,18 @@ class _NafileScreenState extends ConsumerState<NafileScreen> {
                             ],
                           ),
                         ),
-                        AnimatedCrossFade(
-                          duration: const Duration(milliseconds: 160),
-                          crossFadeState:
-                              sourcesOpen ? CrossFadeState.showFirst : CrossFadeState.showSecond,
-                          firstChild: Padding(
+                        // A plain conditional rather than AnimatedCrossFade:
+                        // nested inside the outer card's own CrossFade and
+                        // this Card's Clip.antiAlias, the animated version
+                        // could settle on an under-measured height mid-
+                        // transition and clip the last source line instead
+                        // of showing a resize — a longer citation list just
+                        // silently lost text with no overflow warning
+                        // (clipBehavior suppresses that banner too). A
+                        // plain if lets the column size to its real content
+                        // every time, at the cost of the fade-in.
+                        if (sourcesOpen)
+                          Padding(
                             padding: const EdgeInsets.only(top: 6),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -165,8 +172,6 @@ class _NafileScreenState extends ConsumerState<NafileScreen> {
                                   .toList(),
                             ),
                           ),
-                          secondChild: const SizedBox(width: double.infinity),
-                        ),
                       ],
                     ],
                   ),

@@ -262,15 +262,45 @@ class SettingsScreen extends ConsumerWidget {
               // Guest-only: the upgrade CTA now lives right under the
               // "Guest" name itself (it used to sit in its own card at the
               // very bottom of the whole menu), so it's seen immediately
-              // rather than only after scrolling all the way down.
+              // rather than only after scrolling all the way down. Its own
+              // distinct look (solid gold badge, bold label) rather than
+              // the generic muted-tint _SettingsTile style — it's the one
+              // row in this card meant to read as an upgrade prompt, not
+              // just another menu item.
               if (isGuest) ...[
                 const _SettingsDivider(),
-                _SettingsTile(
-                  icon: Icons.person_add_alt_1_rounded,
-                  color: scheme.primary,
-                  title: S.t(lang, 'createAccountButton'),
+                InkWell(
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const LoginScreen()),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 34,
+                          height: 34,
+                          decoration: const BoxDecoration(
+                            color: AppTheme.gold,
+                            shape: BoxShape.circle,
+                          ),
+                          alignment: Alignment.center,
+                          child: const Icon(
+                            Icons.person_add_alt_1_rounded,
+                            size: 17,
+                            color: AppTheme.charcoalNavy,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            S.t(lang, 'createAccountButton'),
+                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
+                          ),
+                        ),
+                        Icon(Icons.chevron_right, color: scheme.onSurfaceVariant, size: 20),
+                      ],
+                    ),
                   ),
                 ),
               ],

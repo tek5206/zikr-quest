@@ -145,35 +145,33 @@ class _MissedRow extends ConsumerWidget {
             child: const Icon(Icons.notification_important_rounded, color: Colors.redAccent, size: 17),
           ),
           const SizedBox(width: 12),
+          // Just the prayer name now — the red icon badge and the whole
+          // screen being titled "Missed Prayers" already say what every row
+          // here is, so a repeated "Missed" label under each one was just
+          // noise.
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  prayer?.localizedName(lang) ?? vakitId,
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  S.t(lang, 'prayerMissedLabel'),
-                  style: const TextStyle(
-                    color: Colors.redAccent,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
+            child: Text(
+              prayer?.localizedName(lang) ?? vakitId,
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
             ),
           ),
           const SizedBox(width: 10),
+          // A slim outlined button rather than a solid filled one — the
+          // tonal fill came out as a heavy, fully-saturated gold block that
+          // dominated the row; an outline keeps the same gold "this marks
+          // qada" meaning (matching the calendar legend) without the visual
+          // weight.
           SizedBox(
-            width: 96,
-            child: FilledButton.tonal(
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            width: 92,
+            height: 32,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppTheme.gold,
+                side: BorderSide(color: AppTheme.gold.withAlpha(150)),
+                padding: const EdgeInsets.symmetric(horizontal: 6),
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
               onPressed: () async {
                 final repo = ref.read(dhikrRepositoryProvider);
