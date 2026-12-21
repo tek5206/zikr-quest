@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_language.dart';
 import '../l10n/content_translations.dart';
+import '../l10n/nafile_translations.dart';
 import '../l10n/strings.dart';
 import '../models/dhikr.dart';
 import '../services/pdf_report_service.dart';
@@ -217,6 +218,16 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
             lang: lang,
           ),
           const SizedBox(height: 24),
+          _SectionLabel(S.t(lang, 'nafileWeeklyChartTitle')),
+          const SizedBox(height: 10),
+          _ChartCard(
+            lang: lang,
+            axisLabel: S.t(lang, 'nafileAxisCount'),
+            child: _NafileWeeklyBarChart(values: stats.nafileDaily, lang: lang),
+          ),
+          const SizedBox(height: 10),
+          _NafileBreakdownCard(entries: stats.nafileWeeklyBreakdown, lang: lang),
+          const SizedBox(height: 24),
           _PdfExportButton(
             isLocked: !ref.watch(premiumUnlockedProvider),
             isLoading: _isGeneratingPdf,
@@ -253,7 +264,11 @@ class _SectionLabel extends StatelessWidget {
 class _ChartCard extends StatelessWidget {
   final Widget child;
   final AppLanguage lang;
-  const _ChartCard({required this.child, required this.lang});
+  /// Rotated axis caption; defaults to the dhikr-count label used by the
+  /// three dhikr charts above. The nafile chart passes its own so it reads
+  /// "Nafile prayers" instead of "Dhikr count".
+  final String? axisLabel;
+  const _ChartCard({required this.child, required this.lang, this.axisLabel});
 
   @override
   Widget build(BuildContext context) {
@@ -278,7 +293,7 @@ class _ChartCard extends StatelessWidget {
                   child: RotatedBox(
                     quarterTurns: 3,
                     child: Text(
-                      S.t(lang, 'chartAxisCount'),
+                      axisLabel ?? S.t(lang, 'chartAxisCount'),
                       maxLines: 1,
                       softWrap: false,
                       overflow: TextOverflow.visible,
@@ -751,6 +766,195 @@ class _TopDhikrRow extends StatelessWidget {
             minHeight: 7,
             backgroundColor: color.withAlpha(30),
             valueColor: AlwaysStoppedAnimation(color),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Bar chart for the last 7 days' nafile (voluntary prayer) count — how
+/// many distinct nafile prayers were marked done each day. Deliberately its
+/// own blue (AppTheme.nafileAccent) rather than the dhikr charts' navy/gold,
+/// matching the same color used for the nafile dot on the prayer calendar.
+class _NafileWeeklyBarChart extends StatelessWidget {
+  final List<int> values;
+  final AppLanguage lang;
+  const _NafileWeeklyBarChart({required this.values, required this.lang});
+
+  @override
+  Widget build(BuildContext context) {
+    final bounds = _axisBoundsFor(values);
+    final now = DateTime.now();
+
+    return BarChart(
+      BarChartData(
+        maxY: bounds.maxY,
+        alignment: BarChartAlignment.spaceAround,
+        barTouchData: BarTouchData(
+          touchTooltipData: BarTouchTooltipData(
+            getTooltipItem: (group, groupIndex, rod, rodIndex) =>
+                BarTooltipItem('${rod.toY.round()}', const TextStyle(color: Colors.white)),
+          ),
+        ),
+        titlesData: FlTitlesData(
+          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          leftTitles: _valueAxisTitles(context, bounds.interval),
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 24,
+              getTitlesWidget: (value, meta) {
+                final i = value.toInt();
+                if (i < 0 || i >= values.length) return const SizedBox.shrink();
+                final date = now.subtract(Duration(days: values.length - 1 - i));
+                return Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    S.t(lang, 'wd_${date.weekday}'),
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+        borderData: FlBorderData(show: false),
+        gridData: _gridFor(context, bounds.interval),
+        barGroups: [
+          for (var i = 0; i < values.length; i++)
+            BarChartGroupData(
+              x: i,
+              barRods: [
+                BarChartRodData(
+                  toY: values[i].toDouble(),
+                  color: AppTheme.nafileAccent,
+                  width: 18,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Ranked list of which nafile prayers were actually prayed this week and
+/// how many of the last 7 days each one was done — the nafile counterpart
+/// of [_TopDhikrsCard], reusing the same row layout (name + count + bar).
+class _NafileBreakdownCard extends StatelessWidget {
+  final List<MapEntry<String, int>> entries;
+  final AppLanguage lang;
+  const _NafileBreakdownCard({required this.entries, required this.lang});
+
+  @override
+  Widget build(BuildContext context) {
+    if (entries.isEmpty) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            S.t(lang, 'noNafileStatsYet'),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+          ),
+        ),
+      );
+    }
+    final maxVal = entries.first.value;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              S.t(lang, 'nafileMostPrayedTitle').toUpperCase(),
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    letterSpacing: 0.4,
+                    fontWeight: FontWeight.w700,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+            ),
+            const SizedBox(height: 8),
+            for (final entry in entries)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: _NafileBreakdownRow(
+                  name: nafilePrayers
+                      .firstWhere(
+                        (p) => p.id == entry.key,
+                        orElse: () => NafilePrayer(
+                          id: entry.key,
+                          name: {'en': entry.key},
+                          rekat: const {},
+                          bestTime: const {},
+                          description: const {},
+                        ),
+                      )
+                      .localizedName(lang),
+                  countLabel: S.t(lang, 'timesUnit', {'n': '${entry.value}'}),
+                  fraction: maxVal == 0 ? 0 : entry.value / maxVal,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A single row in [_NafileBreakdownCard]: prayer name, a "{n}x" count, and
+/// a proportional bar. Deliberately its own tiny widget rather than reusing
+/// [_TopDhikrRow] — that row's name goes through
+/// [ContentTranslations.dhikrTransliteration], which returns an empty
+/// string in Arabic for any id it doesn't recognize as a real dhikr/name,
+/// and a nafile id would never match. [name] here is already the fully
+/// localized nafile name, so there's no translation lookup to go wrong.
+class _NafileBreakdownRow extends StatelessWidget {
+  final String name;
+  final String countLabel;
+  final double fraction;
+  const _NafileBreakdownRow({
+    required this.name,
+    required this.countLabel,
+    required this.fraction,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(countLabel, style: Theme.of(context).textTheme.bodyMedium),
+          ],
+        ),
+        const SizedBox(height: 4),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: LinearProgressIndicator(
+            value: fraction.clamp(0, 1),
+            minHeight: 7,
+            backgroundColor: AppTheme.nafileAccent.withAlpha(30),
+            valueColor: const AlwaysStoppedAnimation(AppTheme.nafileAccent),
           ),
         ),
       ],

@@ -41,6 +41,15 @@ class DhikrStats {
   /// compare against (previous week had zero activity).
   final double? weekChangePercent;
 
+  /// How many distinct nafile (voluntary) prayers were done on each of the
+  /// last 7 days, oldest first — last element is today. Same shape as
+  /// [daily], just for nafile prayers instead of dhikr taps.
+  final List<int> nafileDaily;
+
+  /// Which nafile prayers were done this week and how many times (out of
+  /// the last 7 days), highest first — only ones prayed at least once.
+  final List<MapEntry<String, int>> nafileWeeklyBreakdown;
+
   const DhikrStats({
     required this.daily,
     required this.weekly,
@@ -53,6 +62,8 @@ class DhikrStats {
     required this.weekChangePercent,
     required this.todayTotal,
     required this.lastActiveDhikrId,
+    required this.nafileDaily,
+    required this.nafileWeeklyBreakdown,
   });
 }
 
@@ -73,5 +84,7 @@ final dhikrStatsProvider = Provider<DhikrStats>((ref) {
     weekChangePercent: change,
     todayTotal: repo.todayTotalAll,
     lastActiveDhikrId: repo.lastActiveDhikrId,
+    nafileDaily: repo.nafileDailyTotalsSeries(days: 7),
+    nafileWeeklyBreakdown: repo.nafileWeeklyBreakdown(days: 7),
   );
 });

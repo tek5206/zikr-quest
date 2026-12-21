@@ -80,9 +80,8 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
   /// How many distinct nafile (voluntary) prayers were done on [day] — 0
   /// means none, shown as no indicator at all (nafile is opt-in, so
   /// "nothing done" isn't a status worth marking, unlike a missed vakit
-  /// prayer). 1 shows a single small gold dot; 2 or more shows two, so a
-  /// day with several nafile prayed is visibly distinct from a day with
-  /// just one.
+  /// prayer). Any count above 0 shows the same single blue dot — it's a
+  /// yes/no marker for the day, not a running tally.
   int _nafileDoneCountOn(DateTime day) {
     final repo = ref.read(dhikrRepositoryProvider);
     var count = 0;
@@ -231,11 +230,10 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
                                     shape: BoxShape.circle,
                                   ),
                                 ),
-                              // One dot per nafile prayed that day, capped at
-                              // two — a day with two or more reads visibly
-                              // different from a day with just one, without
-                              // needing to count past "several" in a 5px dot.
-                              for (var i = 0; i < nafileCount.clamp(0, 2); i++)
+                              // A single dot just means "at least one nafile
+                              // prayed today" — it's a yes/no marker, not a
+                              // counter, so 1 and 4 look the same.
+                              if (nafileCount > 0)
                                 Container(
                                   width: 5,
                                   height: 5,

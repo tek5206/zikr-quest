@@ -622,6 +622,54 @@ class DhikrRepository {
     }
   }
 
+  /// How many distinct nafile prayers were marked done on each of the last
+  /// [days] days (today included), oldest first — last element is today.
+  /// Feeds the Statistics screen's weekly nafile chart, mirroring
+  /// [dailyTotalsSeries]'s own day-by-day shape.
+  List<int> nafileDailyTotalsSeries({int days = 7}) {
+    final now = DateTime.now();
+    return [
+      for (var i = days - 1; i >= 0; i--) _nafileDoneCountOn(now.subtract(Duration(days: i))),
+    ];
+  }
+
+  int _nafileDoneCountOn(DateTime date) {
+    final dateStr = _dateKey(date);
+    var count = 0;
+    for (final key in _prayerBox.keys) {
+      final k = key as String;
+      if (!k.startsWith('nafiledone_$dateStr_')) continue;
+      if (_prayerBox.get(k, defaultValue: false) == true) count++;
+    }
+    return count;
+  }
+
+  /// How many times each nafile prayer id was marked done within the last
+  /// [days] days (today included), highest first — only ids prayed at
+  /// least once. Feeds the Statistics screen's "most prayed this week"
+  /// nafile breakdown, the nafile counterpart of [topDhikrTotals].
+  List<MapEntry<String, int>> nafileWeeklyBreakdown({int days = 7}) {
+    final now = DateTime.now();
+    final cutoff = DateTime(now.year, now.month, now.day).subtract(Duration(days: days - 1));
+    final totals = <String, int>{};
+    for (final key in _prayerBox.keys) {
+      final k = key as String;
+      if (!k.startsWith('nafiledone_')) continue;
+      if (_prayerBox.get(k, defaultValue: false) != true) continue;
+      // "nafiledone_<date>_<nafileId>" — the date portion is always the
+      // first 10 characters (fixed-width ISO date) right after the prefix,
+      // same layout as the missed_/qada_ keys above.
+      final suffix = k.substring('nafiledone_'.length);
+      if (suffix.length < 11) continue;
+      final date = DateTime.tryParse(suffix.substring(0, 10));
+      if (date == null || date.isBefore(cutoff)) continue;
+      final nafileId = suffix.substring(11);
+      totals[nafileId] = (totals[nafileId] ?? 0) + 1;
+    }
+    final entries = totals.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    return entries;
+  }
+
   /// Kaçırılmış ama henüz kazası kılınmamış vakit namazı sayısı (tüm
   /// zaman, tüm günler) — Ana ekrandaki kaza hatırlatma rozetinde
   /// kullanılır. `_prayerBox`'taki tüm `missed_` anahtarlarını tarar ve
