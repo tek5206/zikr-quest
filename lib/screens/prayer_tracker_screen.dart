@@ -65,16 +65,22 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
     return count;
   }
 
-  /// The calendar grid's main status dot colour for [day]:
-  ///  - green ([AppTheme.sage]) — every vakit prayer prayed on time
-  ///  - yellow ([AppTheme.gold]) — one or more were missed, but their qada
-  ///    (make-up) is now done
+  /// The calendar grid's main status dot colour for [day], for days that
+  /// have at least one missed vakit prayer recorded ([_missedCountOn] > 0
+  /// — callers check that before using this):
+  ///  - yellow ([AppTheme.gold]) — every missed prayer's qada (make-up) is
+  ///    now done
   ///  - red (`Colors.redAccent`) — one or more missed and still outstanding
+  ///
+  /// A day with nothing missed shows no dot at all rather than a green
+  /// "all good" one — every vakit prayer is assumed prayed by default (see
+  /// the Hive-storage note above [DhikrRepository.isPrayerMissed]), so a
+  /// green dot on every ordinary day would just repeat that default back
+  /// without telling you anything new. A dot here only ever means "look at
+  /// this day", not "this day went fine".
   Color _dayDotColor(DateTime day) {
-    final missed = _missedCountOn(day);
-    if (missed == 0) return AppTheme.sage;
     final qadaDone = _qadaDoneCountOn(day);
-    return qadaDone >= missed ? AppTheme.gold : Colors.redAccent;
+    return qadaDone >= _missedCountOn(day) ? AppTheme.gold : Colors.redAccent;
   }
 
   /// How many distinct nafile (voluntary) prayers were done on [day] — 0
@@ -175,17 +181,13 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
                 final day = DateTime(_visibleMonth.year, _visibleMonth.month, index - leadingBlanks + 1);
                 final isSelected = _isSameDay(day, _selectedDate);
                 final isToday = _isSameDay(day, today);
-                final isFuture = day.isAfter(DateTime(today.year, today.month, today.day));
                 final missedCount = _missedCountOn(day);
-                // A future day with nothing recorded shows no vakit dot —
-                // there's genuinely nothing to report yet, and a default
-                // green dot would wrongly read as "already prayed". But if
-                // a vakit was explicitly marked missed on that day (e.g. a
-                // future date the user tapped ahead to while testing, or
-                // just browsing ahead), its status should still show and
-                // keep responding to qada exactly like any other day —
-                // red while outstanding, gold once the qada is done.
-                final showVakitDot = !isFuture || missedCount > 0;
+                // The vakit dot only ever marks an exception — a missed
+                // prayer, still outstanding (red) or made up (gold) — never
+                // an "all prayed" default, so an ordinary day (nothing
+                // missed, whether it's in the past or still to come) shows
+                // no dot at all.
+                final showVakitDot = missedCount > 0;
                 final dotColor = _dayDotColor(day);
                 final nafileCount = _nafileDoneCountOn(day);
                 return InkWell(
@@ -273,7 +275,6 @@ class _PrayerTrackerScreenState extends ConsumerState<PrayerTrackerScreen> {
               runSpacing: 4,
               alignment: WrapAlignment.center,
               children: [
-                _legendDot(context, AppTheme.sage, S.t(lang, 'legendPrayedDot')),
                 _legendDot(context, AppTheme.gold, S.t(lang, 'legendQadaDoneDot')),
                 _legendDot(context, Colors.redAccent, S.t(lang, 'legendMissedDot')),
                 _legendDot(context, AppTheme.nafileAccent, S.t(lang, 'legendNafileDot')),

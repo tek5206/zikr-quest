@@ -264,15 +264,6 @@ class S {
       'bn': '{count}টি নামাজ ছুটে গেছে',
       'hi': '{count} नमाज़ें छूटीं',
     },
-    'legendPrayedDot': {
-      'en': 'Prayed',
-      'de': 'Gebetet',
-      'tr': 'Kıldığın',
-      'ar': 'صلّيت',
-      'es': 'Rezada',
-      'bn': 'পড়েছেন',
-      'hi': 'पढ़ ली',
-    },
     'legendQadaDoneDot': {
       'en': 'Qada done',
       'de': 'Qada erledigt',
