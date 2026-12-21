@@ -480,8 +480,14 @@ class _SettingsCard extends StatelessWidget {
     // ListTile's own Material ancestor, which swallows the tap ink splash
     // and the ListTile's own background. Using Material here instead makes
     // this the nearest Material ancestor, so splashes render correctly.
+    // In dark mode, Material 3's auto-derived surfaceContainerHigh comes out
+    // as a washed-out grey that clashes with the rest of the app's deep
+    // forest-green brand surfaces (scaffold/app bar both use charcoalNavy).
+    // Use the brand's own navy instead so every section card (Support,
+    // Activity, Preferences, About) reads as part of the same dark palette.
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Material(
-      color: Theme.of(context).colorScheme.surfaceContainerHigh,
+      color: isDark ? AppTheme.navy : Theme.of(context).colorScheme.surfaceContainerHigh,
       borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
       child: Column(children: children),
