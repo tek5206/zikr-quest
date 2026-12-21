@@ -544,13 +544,12 @@ class _IconBadge extends StatelessWidget {
   }
 }
 
-/// A navigation row: colored icon badge, title, optional subtitle, and
-/// either a trailing value + chevron or just a chevron.
+/// A navigation row: colored icon badge, title, and either a trailing value
+/// + chevron or just a chevron.
 class _SettingsTile extends StatelessWidget {
   final IconData icon;
   final Color color;
   final String title;
-  final String? subtitle;
   final String? trailingText;
   final VoidCallback onTap;
 
@@ -559,7 +558,6 @@ class _SettingsTile extends StatelessWidget {
     required this.color,
     required this.title,
     required this.onTap,
-    this.subtitle,
     this.trailingText,
   });
 
@@ -570,7 +568,6 @@ class _SettingsTile extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       leading: _IconBadge(icon: icon, color: color),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14.5)),
-      subtitle: subtitle == null ? null : Text(subtitle!, style: const TextStyle(fontSize: 12.5)),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
