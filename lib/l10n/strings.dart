@@ -2246,6 +2246,15 @@ class S {
       'bn': 'সব',
       'hi': 'सभी',
     },
+    'topic_custom': {
+      'en': 'Custom',
+      'de': 'Eigene',
+      'tr': 'Özel',
+      'ar': 'مخصص',
+      'es': 'Personalizado',
+      'bn': 'কাস্টম',
+      'hi': 'कस्टम',
+    },
     'topic_healing': {
       'en': 'Healing',
       'de': 'Heilung',
@@ -3088,6 +3097,15 @@ class S {
       'bn': 'সবগুলো',
       'hi': 'सभी',
     },
+    'supportCompareBeadSkinsDesc': {
+      'en': 'Change how your tasbih beads look',
+      'de': 'Ändere das Aussehen deiner Tasbih-Perlen',
+      'tr': 'Tesbih boncuklarının görünümünü değiştir',
+      'ar': 'غيّر مظهر حبات التسبيح',
+      'es': 'Cambia el aspecto de tus cuentas de tasbih',
+      'bn': 'আপনার তসবিহ পুঁতির চেহারা পরিবর্তন করুন',
+      'hi': 'अपनी तस्बीह के मोतियों का रूप बदलें',
+    },
     'supportComparePdfRow': {
       'en': 'PDF stats report',
       'de': 'PDF-Statistikbericht',
@@ -3096,6 +3114,15 @@ class S {
       'es': 'Informe de estadísticas en PDF',
       'bn': 'পিডিএফ পরিসংখ্যান রিপোর্ট',
       'hi': 'पीडीएफ़ आँकड़ा रिपोर्ट',
+    },
+    'supportComparePdfDesc': {
+      'en': 'Export and share your dhikr progress',
+      'de': 'Exportiere und teile deinen Zikr-Fortschritt',
+      'tr': 'Zikir ilerlemeni dışa aktar ve paylaş',
+      'ar': 'صدّر وشارك تقدمك في الذكر',
+      'es': 'Exporta y comparte tu progreso de dhikr',
+      'bn': 'আপনার জিকিরের অগ্রগতি রপ্তানি ও শেয়ার করুন',
+      'hi': 'अपनी ज़िक्र प्रगति निर्यात करें और साझा करें',
     },
     'supportBuyButton': {
       'en': 'Continue — {price}',

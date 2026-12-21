@@ -240,4 +240,11 @@ const Map<String, List<DhikrTopic>> dhikrTopics = {
 
 };
 
-List<DhikrTopic> topicsFor(String dhikrId) => dhikrTopics[dhikrId] ?? const [];
+/// Any id not in [dhikrTopics] is a user-created dhikr (built-ins and the
+/// 99 Names are all hand-entered above; see `DhikrRepository.addCustomDhikr`,
+/// whose ids always start with `custom_`) — tag it [DhikrTopic.custom]
+/// rather than leaving it with no topic at all, so it still shows up when
+/// filtering the "Ne için?" chips instead of only ever appearing under
+/// "All".
+List<DhikrTopic> topicsFor(String dhikrId) =>
+    dhikrTopics[dhikrId] ?? const [DhikrTopic.custom];

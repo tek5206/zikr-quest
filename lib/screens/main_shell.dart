@@ -37,13 +37,13 @@ class _MainShellState extends ConsumerState<MainShell> {
   ];
 
   /// Tints a line-art PNG icon, dimmed when its destination isn't selected.
-  static Widget _navIcon(String asset, {required bool selected}) {
+  static Widget _navIcon(String asset, {required bool selected, double size = 23}) {
     return Opacity(
       opacity: selected ? 1 : 0.6,
       child: Image.asset(
         asset,
-        width: 23,
-        height: 23,
+        width: size,
+        height: size,
         color: selected ? AppTheme.navy : AppTheme.charcoalNavy,
         colorBlendMode: BlendMode.srcIn,
       ),
@@ -51,35 +51,123 @@ class _MainShellState extends ConsumerState<MainShell> {
   }
 
   /// One of the three flat side destinations (everything except Home, which
-  /// is the raised center button below). A plain tap target — icon above a
-  /// label, bolder/darker when selected — rather than the pill-indicator
-  /// look the old 4-destination NavigationBar used, since that widget
-  /// can't lay out an empty center gap for the Home button to float over.
-  /// Returns bare content (no outer Expanded) so callers control how much
-  /// width each side of the center gap gets.
+  /// is the raised center button below). Selecting one now echoes the
+  /// Home button's own raised look: the icon lifts into a small frosted
+  /// glass bubble sitting just above the bar's resting line — its own
+  /// blur, white-gradient sheen and drop shadow, same glassmorphism
+  /// language as [_glassNavBar] itself — while an unselected item stays
+  /// flat, dim, inline icon-over-label. Fixed-width (rather than the old
+  /// bare content sized to its own children) so the bubble's extra width
+  /// doesn't nudge the row's spaceEvenly spacing around as it animates in.
   Widget _sideItem(String asset, String label, int index) {
     final selected = _index == index;
     return InkWell(
+      borderRadius: BorderRadius.circular(16),
       onTap: () => setState(() => _index = index),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
+      child: SizedBox(
+        width: 60,
+        height: 68,
+        child: Stack(
+          alignment: Alignment.bottomCenter,
+          clipBehavior: Clip.none,
           children: [
-            _navIcon(asset, selected: selected),
-            const SizedBox(height: 3),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: selected ? 11.5 : 10.5,
-                fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
-                color: AppTheme.charcoalNavy.withAlpha(selected ? 255 : 158),
+            AnimatedOpacity(
+              duration: const Duration(milliseconds: 160),
+              opacity: selected ? 0 : 1,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 11),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _navIcon(asset, selected: false),
+                    const SizedBox(height: 3),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w500,
+                        color: AppTheme.charcoalNavy.withAlpha(158),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            IgnorePointer(
+              ignoring: !selected,
+              child: AnimatedOpacity(
+                duration: const Duration(milliseconds: 200),
+                opacity: selected ? 1 : 0,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AnimatedScale(
+                        duration: const Duration(milliseconds: 260),
+                        curve: Curves.easeOutBack,
+                        scale: selected ? 1 : 0.5,
+                        child: Transform.translate(
+                          offset: const Offset(0, -6),
+                          child: _navBubble(asset),
+                        ),
+                      ),
+                      Transform.translate(
+                        offset: const Offset(0, -6),
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                            color: AppTheme.navy,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// The frosted-glass bubble a selected side item's icon pops up into —
+  /// its own small blur, a soft diagonal white sheen, a thin bright rim and
+  /// a drop shadow, so it reads as a separate little pane of glass lifted
+  /// off the bar rather than just a bigger icon.
+  Widget _navBubble(String asset) {
+    return ClipOval(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+        child: Container(
+          width: 44,
+          height: 44,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Colors.white.withAlpha(235), Colors.white.withAlpha(120)],
+            ),
+            border: Border.all(color: Colors.white, width: 1.2),
+            boxShadow: [
+              BoxShadow(
+                color: AppTheme.charcoalNavy.withAlpha(70),
+                blurRadius: 10,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: _navIcon(asset, selected: true, size: 22),
         ),
       ),
     );
@@ -98,12 +186,24 @@ class _MainShellState extends ConsumerState<MainShell> {
       child: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+          filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: AppTheme.gold.withAlpha(214),
+              // A top-to-bottom gradient instead of a flat fill, plus the
+              // thin bright rim below — the two things that read as "glass"
+              // rather than just "a translucent gold bar": a soft highlight
+              // where light would catch the pane's top edge, fading toward
+              // its own base color lower down.
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  AppTheme.gold.withAlpha(176),
+                  AppTheme.gold.withAlpha(224),
+                ],
+              ),
               border: const Border(
-                top: BorderSide(color: Colors.white54, width: 0.6),
+                top: BorderSide(color: Colors.white70, width: 0.8),
               ),
               boxShadow: [
                 BoxShadow(

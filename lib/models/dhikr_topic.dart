@@ -8,6 +8,12 @@ import '../l10n/strings.dart';
 /// Derived from each dhikr's/Name's own traditional meaning and intention,
 /// never invented per-item.
 enum DhikrTopic {
+  /// Not a traditional category — the fallback tag for any dhikr with no
+  /// hand-authored topic in `dhikr_topics.dart`'s map, which in practice
+  /// means a user-created one (see `DhikrRepository.addCustomDhikr`'s
+  /// `custom_` id prefix). Lets a custom dhikr still surface under one
+  /// "Ne için?" filter chip instead of only ever showing up in "All".
+  custom,
   healing,
   provision,
   hardship,
@@ -30,6 +36,8 @@ enum DhikrTopic {
 extension DhikrTopicLabel on DhikrTopic {
   String get _key {
     switch (this) {
+      case DhikrTopic.custom:
+        return 'topic_custom';
       case DhikrTopic.healing:
         return 'topic_healing';
       case DhikrTopic.provision:
@@ -73,6 +81,8 @@ extension DhikrTopicLabel on DhikrTopic {
   /// A small representative icon for the chip.
   IconData get icon {
     switch (this) {
+      case DhikrTopic.custom:
+        return Icons.edit_note_outlined;
       case DhikrTopic.healing:
         return Icons.healing_outlined;
       case DhikrTopic.provision:

@@ -133,11 +133,50 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
   }
 }
 
-/// A small "Free vs. Premium" table — only the two things that actually
-/// differ between the two tiers (bead skins, the PDF stats export), laid
-/// out as two value columns under a shared row label, the way a pricing
-/// comparison reads anywhere else. Keeps the sales pitch honest: nothing
-/// listed here is a feature the app doesn't actually have.
+/// One line of [_FeatureComparisonTable]: an icon + label + one-line
+/// description on the left, and either a plain value string or a
+/// positive/negative status for the Free and Premium columns.
+class _CompareFeature {
+  final IconData icon;
+  final String label;
+  final String description;
+  // Either a short value string (e.g. "5 basic") or a bool status
+  // (check/cross) — a row uses one pair or the other, never both.
+  final String? freeValue;
+  final String? premiumValue;
+  final bool? freeStatus;
+  final bool? premiumStatus;
+
+  const _CompareFeature.value({
+    required this.icon,
+    required this.label,
+    required this.description,
+    required String free,
+    required String premium,
+  })  : freeValue = free,
+        premiumValue = premium,
+        freeStatus = null,
+        premiumStatus = null;
+
+  const _CompareFeature.status({
+    required this.icon,
+    required this.label,
+    required this.description,
+    required bool free,
+    required bool premium,
+  })  : freeValue = null,
+        premiumValue = null,
+        freeStatus = free,
+        premiumStatus = premium;
+}
+
+/// A "Free vs. Premium" comparison card: a gold-highlighted Premium column
+/// running the full height of the table (the standard pricing-page way of
+/// drawing the eye to the better option), each row carrying an icon and a
+/// one-line description under its name rather than a bare label. Limited,
+/// deliberately, to the two things that actually differ between the two
+/// tiers in this app (bead skins, the PDF stats export) — nothing here is
+/// a feature the app doesn't really have.
 class _FeatureComparisonTable extends StatelessWidget {
   final AppLanguage lang;
   const _FeatureComparisonTable({required this.lang});
@@ -146,103 +185,209 @@ class _FeatureComparisonTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final labelColor = isDark ? Colors.white : AppTheme.charcoalNavy;
+    final descColor = Theme.of(context).colorScheme.onSurfaceVariant;
+    final premiumTint = AppTheme.gold.withAlpha(isDark ? 32 : 24);
+
+    final features = [
+      _CompareFeature.value(
+        icon: Icons.palette_outlined,
+        label: S.t(lang, 'supportCompareBeadSkinsRow'),
+        description: S.t(lang, 'supportCompareBeadSkinsDesc'),
+        free: S.t(lang, 'supportCompareBeadSkinsFree'),
+        premium: S.t(lang, 'supportCompareBeadSkinsPremium'),
+      ),
+      _CompareFeature.status(
+        icon: Icons.picture_as_pdf_outlined,
+        label: S.t(lang, 'supportComparePdfRow'),
+        description: S.t(lang, 'supportComparePdfDesc'),
+        free: false,
+        premium: true,
+      ),
+    ];
+
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 4),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              S.t(lang, 'supportCompareTitle'),
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
-            ),
-            const SizedBox(height: 14),
             Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Expanded(flex: 3, child: SizedBox()),
+                const Icon(Icons.workspace_premium_rounded, size: 18, color: AppTheme.gold),
+                const SizedBox(width: 6),
+                Text(
+                  S.t(lang, 'supportCompareTitle'),
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            // Column headers — the Premium one sits on the same gold tint
+            // that continues down behind every row below it, with just its
+            // top corners rounded so it reads as one continuous highlighted
+            // column rather than a separate chip per row.
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Expanded(flex: 5, child: SizedBox()),
                 Expanded(
-                  flex: 2,
+                  flex: 3,
                   child: Text(
                     S.t(lang, 'supportCompareFreeHeader'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      fontSize: 12.5,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontSize: 12,
+                      letterSpacing: 0.2,
+                      color: descColor,
                     ),
                   ),
                 ),
+                const SizedBox(width: 4),
                 Expanded(
-                  flex: 2,
-                  child: Text(
-                    S.t(lang, 'supportComparePremiumHeader'),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 12.5,
-                      color: AppTheme.gold,
+                  flex: 3,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    decoration: BoxDecoration(
+                      color: premiumTint,
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                    ),
+                    child: Text(
+                      S.t(lang, 'supportComparePremiumHeader'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12.5,
+                        letterSpacing: 0.2,
+                        color: AppTheme.gold,
+                      ),
                     ),
                   ),
                 ),
               ],
             ),
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 10),
-              child: Divider(height: 1),
-            ),
-            _compareRow(
-              label: S.t(lang, 'supportCompareBeadSkinsRow'),
-              labelColor: labelColor,
-              free: Text(
-                S.t(lang, 'supportCompareBeadSkinsFree'),
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12.5),
+            for (var i = 0; i < features.length; i++)
+              _featureRow(
+                context,
+                features[i],
+                labelColor: labelColor,
+                descColor: descColor,
+                premiumTint: premiumTint,
+                isLast: i == features.length - 1,
               ),
-              premium: Text(
-                S.t(lang, 'supportCompareBeadSkinsPremium'),
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.gold,
-                ),
-              ),
-            ),
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 10),
-              child: Divider(height: 1),
-            ),
-            _compareRow(
-              label: S.t(lang, 'supportComparePdfRow'),
-              labelColor: labelColor,
-              free: Icon(Icons.close_rounded,
-                  size: 18, color: Theme.of(context).colorScheme.onSurfaceVariant),
-              premium: const Icon(Icons.check_rounded, size: 20, color: AppTheme.gold),
-            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _compareRow({
-    required String label,
+  Widget _featureRow(
+    BuildContext context,
+    _CompareFeature feature, {
     required Color labelColor,
-    required Widget free,
-    required Widget premium,
+    required Color descColor,
+    required Color premiumTint,
+    required bool isLast,
   }) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          flex: 3,
-          child: Text(
-            label,
-            style: TextStyle(fontWeight: FontWeight.w500, fontSize: 13, color: labelColor),
+          flex: 5,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 30,
+                  height: 30,
+                  margin: const EdgeInsets.only(top: 1),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: (labelColor == Colors.white ? Colors.white : AppTheme.navy)
+                        .withAlpha(labelColor == Colors.white ? 24 : 16),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(feature.icon, size: 15, color: labelColor),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        feature.label,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                          color: labelColor,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        feature.description,
+                        style: TextStyle(fontSize: 11, color: descColor, height: 1.25),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-        Expanded(flex: 2, child: Center(child: free)),
-        Expanded(flex: 2, child: Center(child: premium)),
+        Expanded(
+          flex: 3,
+          child: Center(child: _cellValue(context, feature.freeValue, feature.freeStatus, false)),
+        ),
+        const SizedBox(width: 4),
+        Expanded(
+          flex: 3,
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            decoration: BoxDecoration(
+              color: premiumTint,
+              borderRadius: isLast
+                  ? const BorderRadius.vertical(bottom: Radius.circular(12))
+                  : BorderRadius.zero,
+            ),
+            child: Center(
+              child: _cellValue(context, feature.premiumValue, feature.premiumStatus, true),
+            ),
+          ),
+        ),
       ],
+    );
+  }
+
+  /// Either the plain value text, or a small filled circular check/cross
+  /// badge — reads less like a raw Material icon and more like a deliberate
+  /// pricing-table glyph.
+  Widget _cellValue(BuildContext context, String? value, bool? status, bool isPremiumColumn) {
+    if (value != null) {
+      return Text(
+        value,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: 12.5,
+          fontWeight: isPremiumColumn ? FontWeight.w700 : FontWeight.w500,
+          color: isPremiumColumn ? AppTheme.gold : Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+      );
+    }
+    final positive = status ?? false;
+    final color = positive ? AppTheme.gold : Theme.of(context).colorScheme.onSurfaceVariant;
+    return Container(
+      width: 20,
+      height: 20,
+      decoration: BoxDecoration(color: color.withAlpha(positive ? 46 : 28), shape: BoxShape.circle),
+      child: Icon(
+        positive ? Icons.check_rounded : Icons.close_rounded,
+        size: 14,
+        color: color,
+      ),
     );
   }
 }
