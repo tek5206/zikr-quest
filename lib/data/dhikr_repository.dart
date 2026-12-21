@@ -638,7 +638,7 @@ class DhikrRepository {
     var count = 0;
     for (final key in _prayerBox.keys) {
       final k = key as String;
-      if (!k.startsWith('nafiledone_$dateStr_')) continue;
+      if (!k.startsWith('nafiledone_${dateStr}_')) continue;
       if (_prayerBox.get(k, defaultValue: false) == true) count++;
     }
     return count;
