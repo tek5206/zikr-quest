@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/app_language.dart';
 import '../l10n/strings.dart';
 import '../state/locale_provider.dart';
+import '../state/providers.dart';
 import '../theme/app_theme.dart';
 import 'duas_screen.dart';
 import 'home_dashboard_screen.dart';
@@ -28,6 +29,10 @@ class MainShell extends ConsumerStatefulWidget {
 }
 
 class _MainShellState extends ConsumerState<MainShell> {
+  // The real source of truth is mainShellTabIndexProvider (see providers.dart
+  // for why — other tabs listen to it to reset their own transient state
+  // when they stop being the visible one). This field just mirrors it for
+  // convenience inside this widget's own build methods below.
   int _index = 0;
 
   static const _tabs = [
@@ -63,7 +68,10 @@ class _MainShellState extends ConsumerState<MainShell> {
     final selected = _index == index;
     return InkWell(
       borderRadius: BorderRadius.circular(16),
-      onTap: () => setState(() => _index = index),
+      onTap: () {
+        setState(() => _index = index);
+        ref.read(mainShellTabIndexProvider.notifier).state = index;
+      },
       child: SizedBox(
         width: 60,
         height: 68,

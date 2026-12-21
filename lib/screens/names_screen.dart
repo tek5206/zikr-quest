@@ -8,12 +8,16 @@ import '../l10n/strings.dart';
 import '../models/dhikr_topic.dart';
 import '../models/divine_name.dart';
 import '../state/locale_provider.dart';
+import '../state/providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ltr_app_bar.dart';
 import '../widgets/menu_button.dart';
 import '../widgets/pressable_scale.dart';
 import '../widgets/topic_filter_bar.dart';
 import 'counter_screen.dart';
+
+/// This tab's own index in MainShell's bottom nav (see mainShellTabIndexProvider).
+const int _kNamesTabIndex = 2;
 
 /// Shows the 99 Names of Allah (Al-Asma al-Husna) with their Arabic script,
 /// transliteration, meaning, and their classical Abjad (ebced) value.
@@ -63,6 +67,19 @@ class _NamesScreenState extends ConsumerState<NamesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // This tab stays mounted in MainShell's IndexedStack while another tab
+    // shows, so switching tabs never disposes this State on its own — left
+    // alone, the search text and topic filter would still be there the next
+    // time this tab is shown. Reset the moment the user switches away.
+    ref.listen<int>(mainShellTabIndexProvider, (previous, next) {
+      if (previous == _kNamesTabIndex && next != _kNamesTabIndex) {
+        setState(() {
+          _searchCtrl.clear();
+          _query = '';
+          _selectedTopic = null;
+        });
+      }
+    });
     final results = _filtered;
     final lang = ref.watch(languageProvider);
     return Scaffold(

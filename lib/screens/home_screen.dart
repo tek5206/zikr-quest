@@ -18,6 +18,9 @@ import '../widgets/topic_filter_bar.dart';
 import 'counter_screen.dart';
 import 'custom_dhikr_screen.dart';
 
+/// This tab's own index in MainShell's bottom nav (see mainShellTabIndexProvider).
+const int _kDhikrsTabIndex = 1;
+
 /// Dhikr selection screen: the user taps a dhikr to move to its counter.
 /// Has a search field and a "Ne için?" topic filter bar, like the 99 Names
 /// screen.
@@ -59,6 +62,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // This tab stays mounted in MainShell's IndexedStack while another tab
+    // shows, so switching tabs never disposes this State on its own — left
+    // alone, the search text and topic filter would still be there the next
+    // time this tab is shown. Reset the moment the user switches away.
+    ref.listen<int>(mainShellTabIndexProvider, (previous, next) {
+      if (previous == _kDhikrsTabIndex && next != _kDhikrsTabIndex) {
+        setState(() {
+          _searchCtrl.clear();
+          _query = '';
+          _selectedTopic = null;
+        });
+      }
+    });
     final dhikrs = ref.watch(dhikrListProvider);
     final repo = ref.watch(dhikrRepositoryProvider);
     final lang = ref.watch(languageProvider);

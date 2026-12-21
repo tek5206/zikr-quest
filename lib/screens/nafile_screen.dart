@@ -5,10 +5,14 @@ import '../l10n/app_language.dart';
 import '../l10n/nafile_translations.dart';
 import '../l10n/strings.dart';
 import '../state/locale_provider.dart';
+import '../state/providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ltr_app_bar.dart';
 import '../widgets/menu_button.dart';
 import 'prayer_tracker_screen.dart';
+
+/// This tab's own index in MainShell's bottom nav (see mainShellTabIndexProvider).
+const int _kNafileTabIndex = 4;
 
 /// Lists the five obligatory (vakit) prayers followed by the common
 /// voluntary (nafile) ones — name, rak'ah count, usual time window, a short
@@ -245,6 +249,20 @@ class _NafileScreenState extends ConsumerState<NafileScreen> {
   @override
   Widget build(BuildContext context) {
     final lang = ref.watch(languageProvider);
+    // This tab stays mounted in MainShell's IndexedStack even while another
+    // tab is showing, so leaving it the normal way (switching tabs) never
+    // disposes this State — without this, the expanded prayer card and its
+    // "Sources" dropdown would still be open the next time this tab is
+    // shown. Collapsing them the moment the user switches away (rather than
+    // waiting until they come back) means the tab is always found closed.
+    ref.listen<int>(mainShellTabIndexProvider, (previous, next) {
+      if (previous == _kNafileTabIndex && next != _kNafileTabIndex) {
+        setState(() {
+          _expandedId = null;
+          _sourcesExpanded.clear();
+        });
+      }
+    });
     return Scaffold(
       appBar: LtrAppBar(AppBar(
         leading: const MenuButton(),

@@ -9,6 +9,20 @@ final dhikrRepositoryProvider = Provider<DhikrRepository>((ref) {
   throw UnimplementedError('main.dart içinde override edilmeli');
 });
 
+/// MainShell'in alt gezinme çubuğunda şu an hangi sekmenin seçili olduğu
+/// (0 Home, 1 Zikirler, 2 Esma, 3 Dualar, 4 Nafile — bkz. main_shell.dart).
+///
+/// Sekmeler bir IndexedStack içinde tutulduğu için hiçbir sekmenin State'i
+/// gerçekten dispose edilmiyor — ekrandan ayrılıp geri dönünce arama kutusu
+/// metni, seçili filtre ya da açık bırakılan bir açılır/kapanır bölüm
+/// (ör. NafileScreen'in kaynak detayları) olduğu gibi kalıyor. Bu, o tür
+/// geçici arayüz durumunu tutan ekranların (bkz. HomeScreen, NamesScreen,
+/// NafileScreen) `ref.listen` ile "ben artık görünür değilim" anını
+/// yakalayıp kendilerini varsayılana sıfırlaması için var — kullanıcının
+/// girdiği gerçek veriyi (zikir sayıları, işaretlenen namazlar vb.) değil,
+/// yalnızca o ekrana özgü geçici arayüz durumunu.
+final mainShellTabIndexProvider = StateProvider<int>((ref) => 0);
+
 /// Kullanıcının kendi oluşturduğu zikirler — [DhikrRepository] üzerinden
 /// kalıcı, hafızada bir [List] olarak tutulur ki eklenince/silinince her
 /// yerde (ana liste, arama, "zikri değiştir" sayfası) anında güncellensin.
