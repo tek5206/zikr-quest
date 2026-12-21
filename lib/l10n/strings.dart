@@ -57,6 +57,15 @@ class S {
       'bn': 'মোট',
       'hi': 'कुल',
     },
+    'homeTab': {
+      'en': 'Home',
+      'de': 'Start',
+      'tr': 'Anasayfa',
+      'ar': 'الرئيسية',
+      'es': 'Inicio',
+      'bn': 'হোম',
+      'hi': 'होम',
+    },
     'dhikrsTab': {
       'en': 'Dhikrs',
       'de': 'Zikr',

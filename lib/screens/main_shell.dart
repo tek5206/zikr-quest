@@ -13,12 +13,13 @@ import 'home_screen.dart';
 import 'nafile_screen.dart';
 import 'names_screen.dart';
 
-/// The app's root screen once signed in: a raised center button for the
-/// Home dashboard, and a bottom navigation bar switching between the dhikr
-/// list (Zikirler), the 99 Names of Allah, Duas, and the Nafile (voluntary)
-/// prayers guide. Settings (account, preferences, activity, about) no
-/// longer has its own tab — it's reached from the hamburger menu at the
-/// top of each of these screens instead.
+/// The app's root screen once signed in: a bottom navigation bar across
+/// five destinations — the Home dashboard at dead center, flanked by the
+/// dhikr list (Zikirler), the 99 Names of Allah, Duas, and the Nafile
+/// (voluntary) prayers guide. Whichever is selected pops its icon up into
+/// a raised bubble; the rest sit flat. Settings (account, preferences,
+/// activity, about) has no tab of its own — it's reached from the
+/// hamburger menu at the top of each of these screens instead.
 class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key});
 
@@ -51,14 +52,13 @@ class _MainShellState extends ConsumerState<MainShell> {
     );
   }
 
-  /// One of the three flat side destinations (everything except Home, which
-  /// is the raised center button below). The tap target itself — it stays
-  /// here, at the bar's own flat layer, always hit-testable. The raised
-  /// bubble a SELECTED item pops up into is drawn separately, by
-  /// [_overlayBubbleRow] in an unclipped layer above the whole Scaffold
-  /// (see that method's doc comment for why) — so here a selected item
-  /// just fades its own flat icon+label out to nothing, leaving that slot
-  /// for the overlay to fill in.
+  /// One of the bar's five destinations, Home (index 0) included — just
+  /// the tap target itself, always present at the bar's own flat layer,
+  /// always hit-testable. The raised bubble a SELECTED item pops up into
+  /// is drawn separately, by [_overlayBubbleRow] in an unclipped layer
+  /// above the whole Scaffold (see that method's doc comment for why) —
+  /// so here a selected item just fades its own flat icon+label out to
+  /// nothing, leaving that slot for the overlay to fill in.
   Widget _sideItem(String asset, String label, int index) {
     final selected = _index == index;
     return InkWell(
@@ -97,24 +97,26 @@ class _MainShellState extends ConsumerState<MainShell> {
     );
   }
 
-  /// The floating layer that draws the *selected* side item's raised
-  /// bubble — a sibling of the Scaffold itself (see [build]), not part of
-  /// the bottom nav bar's own widget tree at all. Earlier this tried to
-  /// live inside the bar (splitting [_glassNavBar] into a clipped
-  /// background + an unclipped foreground Stack) so the bubble could
-  /// paint past the bar's top edge; that changed the bottomNavigationBar
-  /// widget's own layout behavior in a way that threw off Scaffold's
-  /// FloatingActionButtonLocation.centerDocked geometry, so the real Home
-  /// button (and, transiently, the bubble) ended up floating free
-  /// somewhere up over the page instead of docked to the bar. Keeping
-  /// [_glassNavBar] exactly as it always was and overlaying the bubble
-  /// from outside the Scaffold avoids touching that geometry at all.
+  /// The floating layer that draws the *selected* destination's raised
+  /// bubble (Home included, now that it's just the center one of five
+  /// equal destinations rather than its own permanently-raised
+  /// FloatingActionButton) — a sibling of the Scaffold itself (see
+  /// [build]), not part of the bottom nav bar's own widget tree at all.
+  /// An earlier version tried to live inside the bar (splitting
+  /// [_glassNavBar] into a clipped background + an unclipped foreground
+  /// Stack) so a bubble could paint past the bar's top edge; back when
+  /// Home was still a separate FAB, that changed the bottomNavigationBar
+  /// widget's own layout behavior enough to throw off Scaffold's
+  /// FloatingActionButtonLocation.centerDocked geometry, so Home ended up
+  /// floating free somewhere over the page instead of docked to the bar.
+  /// Keeping [_glassNavBar] exactly as it always was and overlaying every
+  /// bubble from outside the Scaffold avoids touching that geometry.
   ///
   /// `IgnorePointer`'d end to end: every tap still lands on the real
   /// (now invisible-when-selected) [_sideItem] button underneath. This
-  /// rebuilds the exact same Expanded/SizedBox(64)/Expanded skeleton as
-  /// the real nav row so a slot here lines up pixel-for-pixel with its
-  /// counterpart below, without having to hand-compute spaceEvenly math.
+  /// rebuilds the exact same Expanded/slot/Expanded skeleton as the real
+  /// nav row so a slot here lines up pixel-for-pixel with its counterpart
+  /// below, without having to hand-compute spaceEvenly math.
   Widget _overlayBubbleRow(AppLanguage lang) {
     Widget slot(String asset, String label, int index) {
       final selected = _index == index;
@@ -181,7 +183,7 @@ class _MainShellState extends ConsumerState<MainShell> {
                     ],
                   ),
                 ),
-                const SizedBox(width: 64),
+                slot('assets/icons/home_nav.png', S.t(lang, 'homeTab'), 0),
                 Expanded(
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -199,13 +201,9 @@ class _MainShellState extends ConsumerState<MainShell> {
     );
   }
 
-  /// The bubble a selected side item's icon pops up into — deliberately
-  /// styled and sized just like [_homeButton] (navy fill, gold ring, white
-  /// icon, drop shadow, nearly the same 64-ish size) rather than a smaller
-  /// look of its own, so every destination raises into practically the
-  /// *same* button when active — only [_homeButton] is permanently raised
-  /// rather than popping up on selection, being the bar's one fixed,
-  /// always-there destination.
+  /// The bubble any selected destination's icon pops up into — Home
+  /// included, now that every destination shares one look: navy fill,
+  /// gold ring, white icon, drop shadow, the same size for all five.
   Widget _navBubble(String asset) {
     return Container(
       width: 58,
@@ -286,56 +284,6 @@ class _MainShellState extends ConsumerState<MainShell> {
     );
   }
 
-  /// The raised, protruding Home button at dead center of the nav bar,
-  /// straddling its top edge (via FloatingActionButtonLocation.centerDocked
-  /// below) rather than sitting flush with the other destinations. Jumps to
-  /// the Home dashboard (index 0) — today's stats, the most-pulled dhikrs,
-  /// a kaza reminder, and the dhikr verses — which is a separate screen
-  /// from the plain dhikr-picking list, now its own "Zikirler" tab.
-  ///
-  /// Only one raised circle is ever meant to be on screen at a time — the
-  /// currently-selected destination's. Since this button is otherwise
-  /// drawn unconditionally (it's the Scaffold's permanent FAB, not one of
-  /// the four side slots a tap can swap out), it fades itself away
-  /// whenever a side item is selected instead, leaving just that item's
-  /// own bubble (see [_overlayBubbleRow]) up. It stays tappable throughout
-  /// (AnimatedOpacity alone doesn't block hit-testing) so it's still
-  /// there to bring Home back.
-  Widget _homeButton() {
-    final selected = _index == 0;
-    return AnimatedOpacity(
-      duration: const Duration(milliseconds: 160),
-      opacity: selected ? 1 : 0,
-      child: SizedBox(
-        width: 64,
-        height: 64,
-        child: Material(
-          color: AppTheme.navy,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(32),
-            side: const BorderSide(color: AppTheme.gold, width: 2.4),
-          ),
-          elevation: 6,
-          shadowColor: AppTheme.charcoalNavy.withAlpha(120),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: () => setState(() => _index = 0),
-            child: Padding(
-              padding: const EdgeInsets.all(15),
-              child: Image.asset(
-                'assets/icons/home_nav.png',
-                width: 34,
-                height: 34,
-                color: Colors.white,
-                colorBlendMode: BlendMode.srcIn,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final lang = ref.watch(languageProvider);
@@ -343,25 +291,19 @@ class _MainShellState extends ConsumerState<MainShell> {
       // The Scaffold is unchanged from before (see _glassNavBar's and
       // _sideItem's doc comments for why); _overlayBubbleRow is a second,
       // independent layer stacked on top of the whole thing purely to
-      // paint the selected side item's raised bubble past the bar's edge,
-      // without touching the Scaffold's own FAB-docking geometry at all.
+      // paint the selected destination's raised bubble past the bar's
+      // edge, without touching the Scaffold's own geometry at all.
       clipBehavior: Clip.none,
       children: [
         Scaffold(
           extendBody: true,
           body: IndexedStack(index: _index, children: _tabs),
-          floatingActionButton: Directionality(
-            textDirection: TextDirection.ltr,
-            child: _homeButton(),
-          ),
-          floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-          // Left and right zones are both Expanded with flex: 1 — equal
-          // width — so the fixed-width center gap they sandwich (reserved
-          // for the raised Home button) lands exactly in the middle of the
-          // bar. Home itself (index 0, the dashboard) is reachable only
-          // through the raised button — Zikirler is its own separate
-          // tab/screen (index 1), the plain dhikr-picking list, same as it
-          // always was before Home grew a dashboard of its own.
+          // Home (index 0, the dashboard) is now just the center one of
+          // five equal destinations — flat like the other four when it
+          // isn't selected (no more permanently-raised FloatingActionButton
+          // treatment) and raised into the same kind of bubble as them,
+          // via _overlayBubbleRow, when it is. Zikirler (index 1) is its
+          // own separate tab/screen, the plain dhikr-picking list.
           bottomNavigationBar: _glassNavBar(
             SizedBox(
               height: 68,
@@ -376,7 +318,7 @@ class _MainShellState extends ConsumerState<MainShell> {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 64), // reserved gap under the raised Home button
+                  _sideItem('assets/icons/home_nav.png', S.t(lang, 'homeTab'), 0),
                   Expanded(
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
