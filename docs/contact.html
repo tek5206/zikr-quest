@@ -28,27 +28,52 @@
     <h1>Contact &amp; Support</h1>
     <p class="updated">We usually reply within a few days.</p>
 
-    <section>
+    <section id="form-section">
       <h2 class="no-rule">Get in touch</h2>
       <p>
         For questions, feedback, bug reports, or anything about your account, purchase, or data
-        (including requests to delete your account), please email us:
+        (including requests to delete your account), send us a message below — it comes straight
+        to us as an email, no mail app needed. If you'd rather use your own, you can also write to
+        <a href="mailto:dailyevrad.app@gmail.com">dailyevrad.app@gmail.com</a> directly.
       </p>
-      <div class="contact-box">
-        <p style="margin:0">
-          <a href="mailto:dailyevrad.app@gmail.com">dailyevrad.app@gmail.com</a>
-        </p>
-      </div>
-    </section>
 
-    <section>
-      <h2>Before you write, it helps to include</h2>
-      <ul>
-        <li>The app version (Settings → About) and your device's OS (iOS/Android) and version.</li>
-        <li>Whether you are signed in, and with which method (Google or Apple).</li>
-        <li>What you expected to happen, and what happened instead.</li>
-        <li>A screenshot, if the issue is visual.</li>
-      </ul>
+      <p id="form-sent" class="sent-note" hidden>
+        Thanks — your message is on its way. We usually reply within a few days.
+      </p>
+
+      <form id="contact-form" class="contact-form" method="POST"
+            action="https://formsubmit.co/dailyevrad.app@gmail.com">
+        <!-- FormSubmit.co delivers the submission straight to that inbox as an
+             email — no backend of our own needed for a static, GitHub Pages
+             site. The hidden fields below just tune how that email looks and
+             where the visitor lands afterwards. -->
+        <input type="hidden" name="_subject" value="Daily Evrad — contact form message">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_next" value="https://tek5206.github.io/zikr-quest/contact.html?sent=true#form-section">
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+
+        <label for="name">Name</label>
+        <input id="name" type="text" name="name" required>
+
+        <label for="email">Your email</label>
+        <input id="email" type="email" name="email" required placeholder="so we can reply">
+
+        <label for="topic">What's this about?</label>
+        <select id="topic" name="topic">
+          <option>General question</option>
+          <option>Bug report</option>
+          <option>Feature request</option>
+          <option>Account or purchase issue</option>
+          <option>Delete my account / data</option>
+          <option>Other</option>
+        </select>
+
+        <label for="message">Message</label>
+        <textarea id="message" name="message" rows="6" required
+          placeholder="What happened, what you expected instead, your app version and device (Settings → About), and whether you're signed in with Google or Apple — a screenshot helps too, just mention it and attach it when you reply to our confirmation email."></textarea>
+
+        <button type="submit">Send message</button>
+      </form>
     </section>
 
     <section>
@@ -64,6 +89,16 @@
 <footer>
   © 2026 Daily Evrad · <a href="privacy-policy.html">Privacy Policy</a> · <a href="terms-of-use.html">Terms of Use</a> · <a href="contact.html">Contact</a>
 </footer>
+
+<script>
+  // FormSubmit.co redirects back here with ?sent=true once the message is
+  // delivered — swap the form out for a short thank-you note instead of
+  // leaving a now-pointless empty form on screen.
+  if (new URLSearchParams(location.search).get('sent') === 'true') {
+    document.getElementById('contact-form').hidden = true;
+    document.getElementById('form-sent').hidden = false;
+  }
+</script>
 
 </body>
 </html>
