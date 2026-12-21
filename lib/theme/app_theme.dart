@@ -28,17 +28,24 @@ class AppTheme {
   /// A clear mid-blue used only for the "nafile prayed" calendar indicator
   /// — kept well apart from [gold] (used for "qada done") so the two don't
   /// read as the same status at a glance, and saturated enough to stay
-  /// visible on both the pale [goldTint] light background and the near-
+  /// visible on both the pale [sageTint] light background and the near-
   /// black [charcoalNavy] dark background.
   static const nafileAccent = Color(0xFF2F80ED);
 
-  /// A soft, light tint of [gold] used as the overall page background in
-  /// light mode — keeps the brand gold present everywhere without the
-  /// full-saturation color fighting with body text.
+  /// A soft, light tint of [gold] — kept around for small warm highlight
+  /// chips (e.g. the Ayah-of-the-day card and stat tiles on the home
+  /// dashboard) where a gold-tinted accent still reads well sitting inside
+  /// a white card. No longer the overall page background — see [sageTint]
+  /// for that.
   static const goldTint = Color(0xFFFBF3DC);
 
+  /// A pale tint of [sage] used as the overall page background in light
+  /// mode — same soft, low-saturation paper feel as the old gold-tinted
+  /// background, just on-brand with the green side of the palette instead.
+  static const sageTint = Color(0xFFE7F0E8);
+
   /// The one card-background formula used everywhere in the app: a plain
-  /// white card over the warm [goldTint] page in light mode, this same
+  /// white card over the pale [sageTint] page in light mode, this same
   /// deep green over the near-black [charcoalNavy] page in dark mode.
   /// Prefer this (or a bare `Card()`, which already picks it up via
   /// [light]/[dark]'s `cardTheme`) over reaching for a ColorScheme surface
@@ -103,7 +110,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: goldTint,
+      scaffoldBackgroundColor: sageTint,
       fontFamily: 'Roboto',
       appBarTheme: const AppBarTheme(
         backgroundColor: navy,
@@ -111,8 +118,8 @@ class AppTheme {
         elevation: 0,
       ),
       navigationBarTheme: _navBarTheme,
-      // One formula everywhere: a plain white card sits on the warm
-      // [goldTint] page background. Only the color is pinned here —
+      // One formula everywhere: a plain white card sits on the pale
+      // [sageTint] page background. Only the color is pinned here —
       // elevation/margin are left at their Material defaults so existing
       // call sites that already set their own spacing aren't affected.
       cardTheme: const CardThemeData(color: Colors.white),

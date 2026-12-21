@@ -191,7 +191,7 @@ class SettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       // No background override here: this inherits the same
-      // scaffoldBackgroundColor every other screen uses (the warm goldTint
+      // scaffoldBackgroundColor every other screen uses (the pale sageTint
       // in light mode, charcoalNavy in dark mode) so the hamburger-menu
       // panel and the full-page route both match the rest of the app
       // instead of having their own one-off background.
