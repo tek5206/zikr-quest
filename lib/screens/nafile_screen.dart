@@ -213,11 +213,13 @@ class _NafileScreenState extends ConsumerState<NafileScreen> {
                 children: [
                   Text(
                     vakitPrayers[i].localizedName(lang),
+                    textAlign: TextAlign.start,
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     vakitPrayers[i].localizedRekat(lang),
+                    textAlign: TextAlign.start,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: isDark ? Colors.white70 : null,
                         ),

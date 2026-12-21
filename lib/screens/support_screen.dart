@@ -9,6 +9,7 @@ import '../state/bead_skin_provider.dart';
 import '../state/locale_provider.dart';
 import '../state/purchase_provider.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_logo.dart';
 import '../widgets/ltr_app_bar.dart';
 
 /// Where "Premium'a Geç" (Upgrade to Premium) actually happens: reached
@@ -72,29 +73,13 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
     final lang = ref.watch(languageProvider);
     final unlocked = ref.watch(premiumUnlockedProvider);
     final plansAsync = ref.watch(premiumPlansProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       appBar: LtrAppBar(AppBar(title: Text(S.t(lang, 'supportScreenTitle')))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
         children: [
-          Center(
-            child: Container(
-              width: 84,
-              height: 84,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppTheme.gold.withAlpha(isDark ? 36 : 46),
-              ),
-              alignment: Alignment.center,
-              child: Icon(
-                Icons.favorite_rounded,
-                size: 40,
-                color: isDark ? AppTheme.gold : AppTheme.navy,
-              ),
-            ),
-          ),
+          const Center(child: AppLogo(size: 84)),
           const SizedBox(height: 18),
           Text(
             S.t(lang, 'supportHeadline'),
@@ -109,10 +94,8 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
           ),
-          const SizedBox(height: 28),
-          _BenefitRow(icon: Icons.auto_awesome_mosaic_rounded, text: S.t(lang, 'supportBenefitSkins')),
-          const SizedBox(height: 10),
-          _BenefitRow(icon: Icons.picture_as_pdf_rounded, text: S.t(lang, 'supportBenefitPdf')),
+          const SizedBox(height: 24),
+          _FeatureComparisonTable(lang: lang),
           const SizedBox(height: 32),
           if (unlocked)
             _UnlockedBanner(text: S.t(lang, 'supportAlreadyUnlocked'))
@@ -150,18 +133,115 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
   }
 }
 
-class _BenefitRow extends StatelessWidget {
-  final IconData icon;
-  final String text;
-  const _BenefitRow({required this.icon, required this.text});
+/// A small "Free vs. Premium" table — only the two things that actually
+/// differ between the two tiers (bead skins, the PDF stats export), laid
+/// out as two value columns under a shared row label, the way a pricing
+/// comparison reads anywhere else. Keeps the sales pitch honest: nothing
+/// listed here is a feature the app doesn't actually have.
+class _FeatureComparisonTable extends StatelessWidget {
+  final AppLanguage lang;
+  const _FeatureComparisonTable({required this.lang});
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final labelColor = isDark ? Colors.white : AppTheme.charcoalNavy;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+        child: Column(
+          children: [
+            Text(
+              S.t(lang, 'supportCompareTitle'),
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                const Expanded(flex: 3, child: SizedBox()),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    S.t(lang, 'supportCompareFreeHeader'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12.5,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    S.t(lang, 'supportComparePremiumHeader'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 12.5,
+                      color: AppTheme.gold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 10),
+              child: Divider(height: 1),
+            ),
+            _compareRow(
+              label: S.t(lang, 'supportCompareBeadSkinsRow'),
+              labelColor: labelColor,
+              free: Text(
+                S.t(lang, 'supportCompareBeadSkinsFree'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 12.5),
+              ),
+              premium: Text(
+                S.t(lang, 'supportCompareBeadSkinsPremium'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.gold,
+                ),
+              ),
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 10),
+              child: Divider(height: 1),
+            ),
+            _compareRow(
+              label: S.t(lang, 'supportComparePdfRow'),
+              labelColor: labelColor,
+              free: Icon(Icons.close_rounded,
+                  size: 18, color: Theme.of(context).colorScheme.onSurfaceVariant),
+              premium: const Icon(Icons.check_rounded, size: 20, color: AppTheme.gold),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _compareRow({
+    required String label,
+    required Color labelColor,
+    required Widget free,
+    required Widget premium,
+  }) {
     return Row(
       children: [
-        Icon(icon, size: 20, color: AppTheme.gold),
-        const SizedBox(width: 12),
-        Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
+        Expanded(
+          flex: 3,
+          child: Text(
+            label,
+            style: TextStyle(fontWeight: FontWeight.w500, fontSize: 13, color: labelColor),
+          ),
+        ),
+        Expanded(flex: 2, child: Center(child: free)),
+        Expanded(flex: 2, child: Center(child: premium)),
       ],
     );
   }
