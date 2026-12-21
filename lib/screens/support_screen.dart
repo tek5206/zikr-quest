@@ -228,45 +228,51 @@ class _FeatureComparisonTable extends StatelessWidget {
             // that continues down behind every row below it, with just its
             // top corners rounded so it reads as one continuous highlighted
             // column rather than a separate chip per row.
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Expanded(flex: 5, child: SizedBox()),
-                Expanded(
-                  flex: 3,
-                  child: Text(
-                    S.t(lang, 'supportCompareFreeHeader'),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 12,
-                      letterSpacing: 0.2,
-                      color: descColor,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Expanded(
-                  flex: 3,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    decoration: BoxDecoration(
-                      color: premiumTint,
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-                    ),
+            // Wrapped in IntrinsicHeight for the same reason as the one in
+            // _featureRow below: CrossAxisAlignment.stretch on a Row needs
+            // a finite height to stretch its children to, which a bare Row
+            // inside a Column doesn't have on its own.
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Expanded(flex: 5, child: SizedBox()),
+                  Expanded(
+                    flex: 3,
                     child: Text(
-                      S.t(lang, 'supportComparePremiumHeader'),
+                      S.t(lang, 'supportCompareFreeHeader'),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 12.5,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
                         letterSpacing: 0.2,
-                        color: AppTheme.gold,
+                        color: descColor,
                       ),
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 4),
+                  Expanded(
+                    flex: 3,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      decoration: BoxDecoration(
+                        color: premiumTint,
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                      ),
+                      child: Text(
+                        S.t(lang, 'supportComparePremiumHeader'),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 12.5,
+                          letterSpacing: 0.2,
+                          color: AppTheme.gold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
             for (var i = 0; i < features.length; i++)
               _featureRow(
@@ -291,13 +297,22 @@ class _FeatureComparisonTable extends StatelessWidget {
     required Color premiumTint,
     required bool isLast,
   }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          flex: 5,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
+    // IntrinsicHeight first measures how tall this row's content actually
+    // wants to be, then hands that finite height down — without it,
+    // CrossAxisAlignment.stretch tries to stretch every child (including
+    // the Text/Icon ones) to the Row's own cross-axis size, which inside a
+    // plain Column is unbounded ("BoxConstraints forces an infinite
+    // height") and crashes. This is what lets the premium column's tint
+    // actually reach the row's full height instead of just wrapping its
+    // own content.
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            flex: 5,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -357,8 +372,9 @@ class _FeatureComparisonTable extends StatelessWidget {
               child: _cellValue(context, feature.premiumValue, feature.premiumStatus, true),
             ),
           ),
-        ),
-      ],
+          ),
+        ],
+      ),
     );
   }
 
