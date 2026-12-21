@@ -51,14 +51,13 @@ class _MainShellState extends ConsumerState<MainShell> {
   }
 
   /// One of the three flat side destinations (everything except Home, which
-  /// is the raised center button below). Selecting one now echoes the
-  /// Home button's own raised look: the icon lifts into a small frosted
-  /// glass bubble sitting just above the bar's resting line — its own
-  /// blur, white-gradient sheen and drop shadow, same glassmorphism
-  /// language as [_glassNavBar] itself — while an unselected item stays
-  /// flat, dim, inline icon-over-label. Fixed-width (rather than the old
-  /// bare content sized to its own children) so the bubble's extra width
-  /// doesn't nudge the row's spaceEvenly spacing around as it animates in.
+  /// is the raised center button below). The tap target itself — it stays
+  /// here, at the bar's own flat layer, always hit-testable. The raised
+  /// bubble a SELECTED item pops up into is drawn separately, by
+  /// [_overlayBubbleRow] in an unclipped layer above the whole Scaffold
+  /// (see that method's doc comment for why) — so here a selected item
+  /// just fades its own flat icon+label out to nothing, leaving that slot
+  /// for the overlay to fill in.
   Widget _sideItem(String asset, String label, int index) {
     final selected = _index == index;
     return InkWell(
@@ -67,62 +66,75 @@ class _MainShellState extends ConsumerState<MainShell> {
       child: SizedBox(
         width: 60,
         height: 68,
-        child: Stack(
-          alignment: Alignment.bottomCenter,
-          clipBehavior: Clip.none,
-          children: [
-            AnimatedOpacity(
-              duration: const Duration(milliseconds: 160),
-              opacity: selected ? 0 : 1,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 11),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _navIcon(asset, selected: false),
-                    const SizedBox(height: 3),
-                    Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w500,
-                        color: AppTheme.charcoalNavy.withAlpha(158),
-                      ),
-                    ),
-                  ],
+        child: AnimatedOpacity(
+          duration: const Duration(milliseconds: 160),
+          opacity: selected ? 0 : 1,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 11),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _navIcon(asset, selected: false),
+                const SizedBox(height: 3),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w500,
+                    color: AppTheme.charcoalNavy.withAlpha(158),
+                  ),
                 ),
-              ),
+              ],
             ),
-            IgnorePointer(
-              ignoring: !selected,
-              child: AnimatedOpacity(
-                duration: const Duration(milliseconds: 200),
-                opacity: selected ? 1 : 0,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      AnimatedScale(
-                        duration: const Duration(milliseconds: 260),
-                        curve: Curves.easeOutBack,
-                        scale: selected ? 1 : 0.5,
-                        child: Transform.translate(
-                          // Pushed up enough to clear the bar's own top
-                          // edge (y=0 of this 68-tall box) the same way
-                          // the center Home button straddles it — see the
-                          // _glassNavBar doc comment for how the bar no
-                          // longer clips this.
-                          offset: const Offset(0, -22),
-                          child: _navBubble(asset),
-                        ),
-                      ),
-                      Transform.translate(
-                        offset: const Offset(0, -22),
-                        child: Text(
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The floating layer that draws the *selected* side item's raised
+  /// bubble — a sibling of the Scaffold itself (see [build]), not part of
+  /// the bottom nav bar's own widget tree at all. Earlier this tried to
+  /// live inside the bar (splitting [_glassNavBar] into a clipped
+  /// background + an unclipped foreground Stack) so the bubble could
+  /// paint past the bar's top edge; that changed the bottomNavigationBar
+  /// widget's own layout behavior in a way that threw off Scaffold's
+  /// FloatingActionButtonLocation.centerDocked geometry, so the real Home
+  /// button (and, transiently, the bubble) ended up floating free
+  /// somewhere up over the page instead of docked to the bar. Keeping
+  /// [_glassNavBar] exactly as it always was and overlaying the bubble
+  /// from outside the Scaffold avoids touching that geometry at all.
+  ///
+  /// `IgnorePointer`'d end to end: every tap still lands on the real
+  /// (now invisible-when-selected) [_sideItem] button underneath. This
+  /// rebuilds the exact same Expanded/SizedBox(64)/Expanded skeleton as
+  /// the real nav row so a slot here lines up pixel-for-pixel with its
+  /// counterpart below, without having to hand-compute spaceEvenly math.
+  Widget _overlayBubbleRow(String lang) {
+    Widget slot(String asset, String label, int index) {
+      final selected = _index == index;
+      return SizedBox(
+        width: 60,
+        height: 68,
+        child: !selected
+            ? null
+            : Stack(
+                alignment: Alignment.bottomCenter,
+                clipBehavior: Clip.none,
+                children: [
+                  Transform.translate(
+                    // Pushed up enough to clear the bar's own top edge,
+                    // the same way the center Home button straddles it.
+                    offset: const Offset(0, -22),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _navBubble(asset),
+                        const SizedBox(height: 5),
+                        Text(
                           label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -132,13 +144,45 @@ class _MainShellState extends ConsumerState<MainShell> {
                             color: AppTheme.navy,
                           ),
                         ),
-                      ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+      );
+    }
+
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: IgnorePointer(
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 68,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      slot('assets/icons/tasbih.png', S.t(lang, 'dhikrsTab'), 1),
+                      slot('assets/icons/allah.png', S.t(lang, 'namesTab'), 2),
                     ],
                   ),
                 ),
-              ),
+                const SizedBox(width: 64),
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      slot('assets/icons/dua_hands.png', S.t(lang, 'duasTab'), 3),
+                      slot('assets/icons/nafile.png', S.t(lang, 'nafileTab'), 4),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -185,59 +229,47 @@ class _MainShellState extends ConsumerState<MainShell> {
   /// the screen content, chrome like this shouldn't mirror in Arabic (see
   /// the same treatment on AppBar leading icons).
   ///
-  /// The blurred gold pane and the row of tap targets are two separate
-  /// layers rather than one nested tree: the pane alone is clipped to the
-  /// bar's rounded top corners, while the tap-target row sits on top,
-  /// unclipped. That's what lets a selected side item's bubble (see
-  /// [_sideItem]) actually poke up past the bar's top edge instead of
-  /// being cut off at it — the same thing the raised Home button always
-  /// got "for free" by living in Scaffold's separate floatingActionButton
-  /// slot. The outer Stack's own size still comes from the pane alone (the
-  /// tap-target layer is Positioned.fill to match it), so this doesn't
-  /// change how tall Scaffold thinks the bar is, which keeps the Home
-  /// button's centerDocked position exactly where it was.
+  /// Deliberately a single clipped tree, nothing fancier — the bar itself
+  /// never needs to let anything poke up past its own top edge; that's
+  /// handled entirely by [_overlayBubbleRow] painting in its own layer
+  /// above the whole Scaffold instead (see that method's doc comment for
+  /// why splitting this widget to do it in-place broke Home's docking).
   Widget _glassNavBar(Widget navBar) {
     return Directionality(
       textDirection: TextDirection.ltr,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  // A top-to-bottom gradient instead of a flat fill, plus
-                  // the thin bright rim below — the two things that read
-                  // as "glass" rather than just "a translucent gold bar":
-                  // a soft highlight where light would catch the pane's
-                  // top edge, fading toward its own base color lower down.
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      AppTheme.gold.withAlpha(176),
-                      AppTheme.gold.withAlpha(224),
-                    ],
-                  ),
-                  border: const Border(
-                    top: BorderSide(color: Colors.white70, width: 0.8),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppTheme.charcoalNavy.withAlpha(46),
-                      blurRadius: 20,
-                      offset: const Offset(0, -4),
-                    ),
-                  ],
-                ),
-                child: const SafeArea(top: false, child: SizedBox(height: 68)),
+      child: ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              // A top-to-bottom gradient instead of a flat fill, plus the
+              // thin bright rim below — the two things that read as "glass"
+              // rather than just "a translucent gold bar": a soft highlight
+              // where light would catch the pane's top edge, fading toward
+              // its own base color lower down.
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  AppTheme.gold.withAlpha(176),
+                  AppTheme.gold.withAlpha(224),
+                ],
               ),
+              border: const Border(
+                top: BorderSide(color: Colors.white70, width: 0.8),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppTheme.charcoalNavy.withAlpha(46),
+                  blurRadius: 20,
+                  offset: const Offset(0, -4),
+                ),
+              ],
             ),
+            child: SafeArea(top: false, child: navBar),
           ),
-          Positioned.fill(child: SafeArea(top: false, child: navBar)),
-        ],
+        ),
       ),
     );
   }
@@ -285,49 +317,65 @@ class _MainShellState extends ConsumerState<MainShell> {
   @override
   Widget build(BuildContext context) {
     final lang = ref.watch(languageProvider);
-    return Scaffold(
-      extendBody: true,
-      body: IndexedStack(index: _index, children: _tabs),
-      floatingActionButton: Directionality(
-        textDirection: TextDirection.ltr,
-        child: _homeButton(),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      // Left and right zones are both Expanded with flex: 1 — equal width —
-      // so the fixed-width center gap they sandwich (reserved for the raised
-      // Home button) lands exactly in the middle of the bar. Home itself
-      // (index 0, the dashboard) is reachable only through the raised
-      // button — Zikirler is its own separate tab/screen (index 1), the
-      // plain dhikr-picking list, same as it always was before Home grew a
-      // dashboard of its own.
-      bottomNavigationBar: _glassNavBar(
-        SizedBox(
-          height: 68,
-          child: Row(
-            children: [
-              Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    _sideItem('assets/icons/tasbih.png', S.t(lang, 'dhikrsTab'), 1),
-                    _sideItem('assets/icons/allah.png', S.t(lang, 'namesTab'), 2),
-                  ],
-                ),
+    return Stack(
+      // The Scaffold is unchanged from before (see _glassNavBar's and
+      // _sideItem's doc comments for why); _overlayBubbleRow is a second,
+      // independent layer stacked on top of the whole thing purely to
+      // paint the selected side item's raised bubble past the bar's edge,
+      // without touching the Scaffold's own FAB-docking geometry at all.
+      clipBehavior: Clip.none,
+      children: [
+        Scaffold(
+          extendBody: true,
+          body: IndexedStack(index: _index, children: _tabs),
+          floatingActionButton: Directionality(
+            textDirection: TextDirection.ltr,
+            child: _homeButton(),
+          ),
+          floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+          // Left and right zones are both Expanded with flex: 1 — equal
+          // width — so the fixed-width center gap they sandwich (reserved
+          // for the raised Home button) lands exactly in the middle of the
+          // bar. Home itself (index 0, the dashboard) is reachable only
+          // through the raised button — Zikirler is its own separate
+          // tab/screen (index 1), the plain dhikr-picking list, same as it
+          // always was before Home grew a dashboard of its own.
+          bottomNavigationBar: _glassNavBar(
+            SizedBox(
+              height: 68,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        _sideItem('assets/icons/tasbih.png', S.t(lang, 'dhikrsTab'), 1),
+                        _sideItem('assets/icons/allah.png', S.t(lang, 'namesTab'), 2),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 64), // reserved gap under the raised Home button
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        _sideItem('assets/icons/dua_hands.png', S.t(lang, 'duasTab'), 3),
+                        _sideItem('assets/icons/nafile.png', S.t(lang, 'nafileTab'), 4),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 64), // reserved gap under the raised Home button
-              Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    _sideItem('assets/icons/dua_hands.png', S.t(lang, 'duasTab'), 3),
-                    _sideItem('assets/icons/nafile.png', S.t(lang, 'nafileTab'), 4),
-                  ],
-                ),
-              ),
-            ],
+            ),
           ),
         ),
-      ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: _overlayBubbleRow(lang),
+        ),
+      ],
     );
   }
 }
