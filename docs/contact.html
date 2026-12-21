@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Contact — Daily Evrad</title>
 <meta name="description" content="Contact and support for Daily Evrad, the dhikr counter, dua and Esma-ul Husna app.">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
@@ -52,27 +52,44 @@
         <input type="hidden" name="_next" value="https://tek5206.github.io/zikr-quest/contact.html?sent=true#form-section">
         <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
 
-        <label for="name">Name</label>
-        <input id="name" type="text" name="name" required>
+        <div class="field-row">
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" type="text" name="name" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="email">Your email</label>
+            <input id="email" type="email" name="email" autocomplete="email" required placeholder="so we can reply">
+          </div>
+        </div>
 
-        <label for="email">Your email</label>
-        <input id="email" type="email" name="email" required placeholder="so we can reply">
+        <div class="field">
+          <label for="topic">What's this about?</label>
+          <div class="select-wrap">
+            <select id="topic" name="topic">
+              <option>General question</option>
+              <option>Bug report</option>
+              <option>Feature request</option>
+              <option>Account or purchase issue</option>
+              <option>Delete my account / data</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
 
-        <label for="topic">What's this about?</label>
-        <select id="topic" name="topic">
-          <option>General question</option>
-          <option>Bug report</option>
-          <option>Feature request</option>
-          <option>Account or purchase issue</option>
-          <option>Delete my account / data</option>
-          <option>Other</option>
-        </select>
+        <div class="field">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="6" required
+            placeholder="What happened, what you expected instead, your app version and device (Settings → About), and whether you're signed in with Google or Apple — a screenshot helps too, just mention it and attach it when you reply to our confirmation email."></textarea>
+        </div>
 
-        <label for="message">Message</label>
-        <textarea id="message" name="message" rows="6" required
-          placeholder="What happened, what you expected instead, your app version and device (Settings → About), and whether you're signed in with Google or Apple — a screenshot helps too, just mention it and attach it when you reply to our confirmation email."></textarea>
-
-        <button type="submit">Send message</button>
+        <div class="form-footer">
+          <p class="fine-print">
+            Sent straight to our inbox via a form service — we only use it to reply. See our
+            <a href="privacy-policy.html">Privacy Policy</a>.
+          </p>
+          <button type="submit">Send message</button>
+        </div>
       </form>
     </section>
 

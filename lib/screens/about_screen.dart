@@ -35,7 +35,16 @@ class AboutScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 24),
-          Text(S.t(lang, 'aboutAppBody'), style: Theme.of(context).textTheme.bodyMedium),
+          // Centered, like the logo/title/version above it -- left-aligned
+          // (the default) made this ragged-right paragraph look lopsided,
+          // hugging the left edge with growing whitespace on the right on
+          // its shorter lines, even though the ListView's padding is the
+          // same 20 on both sides.
+          Text(
+            S.t(lang, 'aboutAppBody'),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
           const SizedBox(height: 24),
           Card(
             child: Column(

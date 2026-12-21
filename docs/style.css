@@ -164,36 +164,85 @@ th { color: var(--muted); font-weight: 600; font-size: 13px; }
 .contact-box a { font-weight: 700; }
 
 .contact-form {
+  background: #fcfaf4;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px clamp(16px, 4vw, 28px) 24px;
+  margin-top: 20px;
+}
+
+/* Every field (and each half of a field-row) is its own block, so a label
+   always sits directly above its own control -- the previous version put
+   plain <label>/<input> pairs straight in a flex column, which only
+   stacked correctly as long as the stylesheet calling for it was actually
+   the one loaded; a cached copy of the old site-wide stylesheet (from
+   before this form existed) made them fall back to default inline flow,
+   wrapping label/input/label/input across a line like run-on text. This
+   structure doesn't depend on that: each field is a block box regardless,
+   and the stylesheet link below now carries a version query to bust that
+   exact kind of stale cache. */
+.field { display: block; margin-top: 16px; }
+.field:first-child { margin-top: 0; }
+
+.field-row {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 18px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.field-row .field {
+  flex: 1 1 200px;
+  margin-top: 0;
 }
 
 .contact-form label {
+  display: block;
   font-size: 13.5px;
   font-weight: 600;
   color: var(--navy);
-  margin: 14px 0 2px;
+  margin-bottom: 6px;
 }
-
-.contact-form label:first-of-type { margin-top: 0; }
 
 .contact-form input[type="text"],
 .contact-form input[type="email"],
 .contact-form select,
 .contact-form textarea {
+  display: block;
   font: inherit;
   font-size: 15px;
   color: var(--text);
   background: #fff;
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 10px 12px;
+  padding: 11px 13px;
   width: 100%;
 }
 
-.contact-form textarea { resize: vertical; }
+.contact-form textarea { resize: vertical; min-height: 120px; }
+
+.select-wrap {
+  position: relative;
+}
+
+.contact-form select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+.select-wrap::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: translateY(-65%) rotate(45deg);
+  pointer-events: none;
+}
 
 .contact-form input:focus,
 .contact-form select:focus,
@@ -203,9 +252,27 @@ th { color: var(--muted); font-weight: 600; font-size: 13px; }
   box-shadow: 0 0 0 3px rgba(255, 186, 0, 0.18);
 }
 
+.form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap-reverse;
+  gap: 14px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.fine-print {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 0;
+  flex: 1 1 220px;
+}
+
 .contact-form button {
-  align-self: flex-start;
-  margin-top: 18px;
+  flex: none;
+  margin-left: auto;
   font: inherit;
   font-size: 15px;
   font-weight: 700;
@@ -213,11 +280,13 @@ th { color: var(--muted); font-weight: 600; font-size: 13px; }
   background: var(--gold);
   border: none;
   border-radius: 999px;
-  padding: 11px 26px;
+  padding: 12px 30px;
   cursor: pointer;
+  box-shadow: 0 6px 16px rgba(255, 186, 0, 0.28);
 }
 
-.contact-form button:hover { filter: brightness(0.96); }
+.contact-form button:hover { filter: brightness(0.97); }
+.contact-form button:active { transform: translateY(1px); }
 
 .sent-note {
   background: var(--gold-tint);
