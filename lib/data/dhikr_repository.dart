@@ -447,7 +447,11 @@ class DhikrRepository {
       };
 
   Dhikr _customDhikrFromMap(Map m) => Dhikr(
-        id: m['id'] as String,
+        // Unlike the fields below, degrades instead of throwing if a
+        // future format ever wrote a custom-dhikr map without an id
+        // (e.g. a corrupted/partial Hive write) rather than crashing the
+        // whole dhikr list over one bad entry.
+        id: (m['id'] as String?) ?? 'custom_unknown',
         arabic: (m['arabic'] as String?) ?? '',
         transliteration: (m['transliteration'] as String?) ?? '',
         meaning: (m['meaning'] as String?) ?? '',

@@ -221,10 +221,16 @@ class SettingsScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: Text(
                 S.t(lang, 'settings'),
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w800),
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      // The theme's default dark-mode title color is
+                      // plain white-ish onSurface, which contrasts well
+                      // against the usual charcoalNavy scaffold but only
+                      // ~3.3:1 against this panel's medium-toned sage
+                      // background -- below WCAG AA's 4.5:1 for normal
+                      // text. charcoalNavy-on-sage measures ~4.8:1.
+                      color: embedded && isDark ? AppTheme.charcoalNavy : null,
+                    ),
               ),
             ),
           ],
@@ -307,7 +313,7 @@ class SettingsScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 24),
-          _SectionLabel(S.t(lang, 'supportSection')),
+          _SectionLabel(S.t(lang, 'supportSection'), onSage: embedded && isDark),
           _SettingsCard(
             children: [
               _SettingsTile(
@@ -328,7 +334,7 @@ class SettingsScreen extends ConsumerWidget {
           // Order within the card is deliberate too — premium-adjacent
           // items (bead skins, friends) first, then stats/favorites,
           // then goals/reminders, badges last.
-          _SectionLabel(S.t(lang, 'activitySection')),
+          _SectionLabel(S.t(lang, 'activitySection'), onSage: embedded && isDark),
           _SettingsCard(
             children: [
               _SettingsTile(
@@ -401,7 +407,7 @@ class SettingsScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 24),
-          _SectionLabel(S.t(lang, 'preferences')),
+          _SectionLabel(S.t(lang, 'preferences'), onSage: embedded && isDark),
           _SettingsCard(
             children: [
               _SettingsTile(
@@ -440,7 +446,7 @@ class SettingsScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 24),
-          _SectionLabel(S.t(lang, 'aboutSection')),
+          _SectionLabel(S.t(lang, 'aboutSection'), onSage: embedded && isDark),
           _SettingsCard(
             children: [
               _SettingsTile(
@@ -639,7 +645,14 @@ class _SettingsSwitchTile extends StatelessWidget {
 
 class _SectionLabel extends StatelessWidget {
   final String text;
-  const _SectionLabel(this.text);
+  // Set when this label sits on the hamburger-menu panel's sage-green
+  // dark-mode background (see the `bodyBackground`/embedded-and-isDark
+  // check in _SettingsScreenState.build). The theme's default
+  // onSurfaceVariant grey is tuned for the regular charcoalNavy scaffold
+  // and measures well under WCAG AA contrast against sage at this small
+  // (10.5px) size; charcoalNavy itself measures ~4.8:1 there instead.
+  final bool onSage;
+  const _SectionLabel(this.text, {this.onSage = false});
 
   @override
   Widget build(BuildContext context) {
@@ -650,7 +663,7 @@ class _SectionLabel extends StatelessWidget {
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
               fontSize: 10.5,
               letterSpacing: 0.6,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              color: onSage ? AppTheme.charcoalNavy : Theme.of(context).colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w700,
             ),
       ),
