@@ -530,7 +530,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
         ),
       ),
     );
-    if (selected != null) notifier.changeTarget(selected);
+    if (selected != null) await notifier.changeTarget(selected);
   }
 
   Future<void> _confirmReset(

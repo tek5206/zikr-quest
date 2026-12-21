@@ -237,6 +237,22 @@ class DhikrRepository {
     await dailyBox.put(_todayKey(dhikrId), 0);
   }
 
+  /// The counter-screen "Değiştir" target the user last picked for this
+  /// dhikr (33/99/100/custom), persisted locally so it survives leaving
+  /// and re-entering the counter — unlike [CounterState] itself, which is
+  /// only in-memory and resets to [Dhikr.defaultTarget] on every fresh
+  /// visit. Null if the user never changed it, in which case the counter
+  /// falls back to the dhikr's own default. Separate from the cloud-synced
+  /// per-dhikr *daily goal* (GoalTargets/targetsProvider) shown as a badge
+  /// on the dhikr list — that's a different concept and needs sign-in;
+  /// this one is purely local and works for guests too.
+  int? customTargetFor(String dhikrId) =>
+      _metaBox.get('customTarget_$dhikrId') as int?;
+
+  Future<void> setCustomTarget(String dhikrId, int target) async {
+    await _metaBox.put('customTarget_$dhikrId', target);
+  }
+
   /// Applies [delta] (can be negative) to both the all-time total and
   /// today's count for [dhikrId], clamped so neither goes below zero.
   /// Used to manually correct a miscount (e.g. an accidental extra tap),

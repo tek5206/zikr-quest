@@ -101,7 +101,8 @@ class CounterNotifier extends StateNotifier<CounterState> {
     state = state.copyWith(count: newCount, justCompleted: completedNow);
   }
 
-  void changeTarget(int newTarget) {
+  Future<void> changeTarget(int newTarget) async {
+    await _repo.setCustomTarget(state.dhikr.id, newTarget);
     state = CounterState(dhikr: state.dhikr, target: newTarget, count: state.count);
   }
 
@@ -132,6 +133,9 @@ final counterProvider =
     StateNotifierProvider.autoDispose.family<CounterNotifier, CounterState, Dhikr>(
   (ref, dhikr) {
     final repo = ref.watch(dhikrRepositoryProvider);
-    return CounterNotifier(repo, dhikr, dhikr.defaultTarget);
+    // Start from whatever target the user last picked via "Değiştir" for
+    // this dhikr, if any — otherwise the dhikr's own built-in default.
+    final target = repo.customTargetFor(dhikr.id) ?? dhikr.defaultTarget;
+    return CounterNotifier(repo, dhikr, target);
   },
 );
