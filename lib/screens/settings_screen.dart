@@ -586,11 +586,26 @@ class _SettingsTile extends StatelessWidget {
     // slot whatever width it asks for *first* -- so a long trailingText (a
     // mosque bead-skin's name, say) could still claim more room than the
     // row actually had left over, squeezing "Beads" itself down until it
-    // wrapped onto two lines. Building the row by hand instead flips that
-    // priority: the title gets its own natural, unconstrained width (it's
-    // one of this screen's short, fixed labels, so that's always enough to
-    // show it in full on one line) and only the trailing value -- the part
-    // that can vary in length -- is given the flexible, ellipsizing slot.
+    // wrapped onto two lines.
+    //
+    // A first rewrite gave the title a flat pixel cap instead, reasoning
+    // that it was always "the short one" -- but on a narrow device, this
+    // screen's one genuinely long static title ("Upgrade to Premium") can
+    // sit right at the edge of the row's *actual* available width, which a
+    // guessed pixel number can't know. With no trailingText to share the
+    // squeeze, nothing was flexible, and the row overflowed instead.
+    //
+    // The actual fix: let Row's own flex math compute the split, which
+    // always sums to the real available width, never a guess. The title
+    // and the trailing pill share one Expanded slot (so the badge and
+    // chevron's fixed width is correctly subtracted first), each wrapped
+    // in Flexible so either can ellipsize rather than overflow, and
+    // spaceBetween pins title to that slot's left edge and the pill to its
+    // right (flush before the chevron) using their real rendered sizes --
+    // so in the overwhelmingly common case, where both fit, they simply
+    // show in full with the natural gap between; the title's higher flex
+    // share means it's the pill that gives way first if space ever is
+    // tight enough for one of them to actually shrink.
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -599,38 +614,48 @@ class _SettingsTile extends StatelessWidget {
           children: [
             _IconBadge(icon: icon, color: color),
             const SizedBox(width: 12),
-            Text(
-              title,
-              maxLines: 1,
-              style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14.5),
-            ),
-            if (trailingText != null) ...[
-              const SizedBox(width: 10),
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  // A soft pill tinted with this row's own icon color, not
-                  // just bare text -- a current value reads as a small
-                  // status/tag rather than an afterthought, and the tint
-                  // ties it back to the icon badge beside it.
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: color.withAlpha(28),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+            Expanded(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    flex: 3,
                     child: Text(
-                      trailingText!,
+                      title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.end,
-                      style: TextStyle(color: color, fontSize: 12.5, fontWeight: FontWeight.w600),
+                      style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14.5),
                     ),
                   ),
-                ),
+                  if (trailingText != null)
+                    Flexible(
+                      flex: 2,
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        // A soft pill tinted with this row's own icon color,
+                        // not just bare text -- a current value reads as a
+                        // small status/tag rather than an afterthought, and
+                        // the tint ties it back to the icon badge beside it.
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: color.withAlpha(28),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            trailingText!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.end,
+                            style: TextStyle(
+                                color: color, fontSize: 12.5, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
-            ] else
-              const Spacer(),
+            ),
             const SizedBox(width: 6),
             Icon(Icons.chevron_right, color: scheme.onSurfaceVariant, size: 20),
           ],
