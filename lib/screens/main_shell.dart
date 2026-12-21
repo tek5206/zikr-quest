@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/app_language.dart';
 import '../l10n/strings.dart';
 import '../state/locale_provider.dart';
 import '../theme/app_theme.dart';
@@ -113,7 +114,7 @@ class _MainShellState extends ConsumerState<MainShell> {
   /// rebuilds the exact same Expanded/SizedBox(64)/Expanded skeleton as
   /// the real nav row so a slot here lines up pixel-for-pixel with its
   /// counterpart below, without having to hand-compute spaceEvenly math.
-  Widget _overlayBubbleRow(String lang) {
+  Widget _overlayBubbleRow(AppLanguage lang) {
     Widget slot(String asset, String label, int index) {
       final selected = _index == index;
       return SizedBox(
