@@ -86,6 +86,7 @@ class _MainShellState extends ConsumerState<MainShell> {
                     fontSize: 10.5,
                     fontWeight: FontWeight.w500,
                     color: AppTheme.charcoalNavy.withAlpha(158),
+                    decoration: TextDecoration.none,
                   ),
                 ),
               ],
@@ -129,7 +130,7 @@ class _MainShellState extends ConsumerState<MainShell> {
                   Transform.translate(
                     // Pushed up enough to clear the bar's own top edge,
                     // the same way the center Home button straddles it.
-                    offset: const Offset(0, -22),
+                    offset: const Offset(0, -26),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -143,6 +144,7 @@ class _MainShellState extends ConsumerState<MainShell> {
                             fontSize: 10.5,
                             fontWeight: FontWeight.w800,
                             color: AppTheme.navy,
+                            decoration: TextDecoration.none,
                           ),
                         ),
                       ],
@@ -190,20 +192,21 @@ class _MainShellState extends ConsumerState<MainShell> {
   }
 
   /// The bubble a selected side item's icon pops up into — deliberately
-  /// styled just like [_homeButton] (navy fill, gold ring, white icon,
-  /// drop shadow) rather than a different look of its own, so every
-  /// destination raises into the *same* kind of button when active; only
-  /// [_homeButton] is bigger and permanently raised, being the bar's one
-  /// always-on-top destination.
+  /// styled and sized just like [_homeButton] (navy fill, gold ring, white
+  /// icon, drop shadow, nearly the same 64-ish size) rather than a smaller
+  /// look of its own, so every destination raises into practically the
+  /// *same* button when active — only [_homeButton] is permanently raised
+  /// rather than popping up on selection, being the bar's one fixed,
+  /// always-there destination.
   Widget _navBubble(String asset) {
     return Container(
-      width: 44,
-      height: 44,
+      width: 58,
+      height: 58,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: AppTheme.navy,
         shape: BoxShape.circle,
-        border: Border.all(color: AppTheme.gold, width: 2),
+        border: Border.all(color: AppTheme.gold, width: 2.4),
         boxShadow: [
           BoxShadow(
             color: AppTheme.charcoalNavy.withAlpha(90),
@@ -214,8 +217,8 @@ class _MainShellState extends ConsumerState<MainShell> {
       ),
       child: Image.asset(
         asset,
-        width: 21,
-        height: 21,
+        width: 28,
+        height: 28,
         color: Colors.white,
         colorBlendMode: BlendMode.srcIn,
       ),
@@ -281,33 +284,43 @@ class _MainShellState extends ConsumerState<MainShell> {
   /// the Home dashboard (index 0) — today's stats, the most-pulled dhikrs,
   /// a kaza reminder, and the dhikr verses — which is a separate screen
   /// from the plain dhikr-picking list, now its own "Zikirler" tab.
+  ///
+  /// Only one raised circle is ever meant to be on screen at a time — the
+  /// currently-selected destination's. Since this button is otherwise
+  /// drawn unconditionally (it's the Scaffold's permanent FAB, not one of
+  /// the four side slots a tap can swap out), it fades itself away
+  /// whenever a side item is selected instead, leaving just that item's
+  /// own bubble (see [_overlayBubbleRow]) up. It stays tappable throughout
+  /// (AnimatedOpacity alone doesn't block hit-testing) so it's still
+  /// there to bring Home back.
   Widget _homeButton() {
     final selected = _index == 0;
-    return SizedBox(
-      width: 64,
-      height: 64,
-      child: Material(
-        color: AppTheme.navy,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(32),
-          side: BorderSide(
-            color: selected ? AppTheme.gold : Colors.white.withAlpha(140),
-            width: selected ? 2.4 : 1.4,
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 160),
+      opacity: selected ? 1 : 0,
+      child: SizedBox(
+        width: 64,
+        height: 64,
+        child: Material(
+          color: AppTheme.navy,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(32),
+            side: const BorderSide(color: AppTheme.gold, width: 2.4),
           ),
-        ),
-        elevation: 6,
-        shadowColor: AppTheme.charcoalNavy.withAlpha(120),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: () => setState(() => _index = 0),
-          child: Padding(
-            padding: const EdgeInsets.all(15),
-            child: Image.asset(
-              'assets/icons/home_nav.png',
-              width: 34,
-              height: 34,
-              color: Colors.white,
-              colorBlendMode: BlendMode.srcIn,
+          elevation: 6,
+          shadowColor: AppTheme.charcoalNavy.withAlpha(120),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () => setState(() => _index = 0),
+            child: Padding(
+              padding: const EdgeInsets.all(15),
+              child: Image.asset(
+                'assets/icons/home_nav.png',
+                width: 34,
+                height: 34,
+                color: Colors.white,
+                colorBlendMode: BlendMode.srcIn,
+              ),
             ),
           ),
         ),
