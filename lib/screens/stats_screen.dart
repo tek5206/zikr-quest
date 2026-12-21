@@ -102,20 +102,27 @@ class StatsScreen extends ConsumerStatefulWidget {
 class _StatsScreenState extends ConsumerState<StatsScreen> {
   bool _isGeneratingPdf = false;
 
+  /// Shared "this is a Support-unlocked perk" nudge — a SnackBar with a
+  /// one-tap link straight to [SupportScreen], rather than a blocking
+  /// dialog. Used by both the PDF export button and the yearly heatmap.
+  void _showPremiumLockedSnackbar(AppLanguage lang, String messageKey) {
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(
+        content: Text(S.t(lang, messageKey)),
+        action: SnackBarAction(
+          label: S.t(lang, 'supportScreenTitle'),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const SupportScreen()),
+          ),
+        ),
+      ));
+  }
+
   Future<void> _exportPdf(AppLanguage lang, DhikrStats stats) async {
     final messenger = ScaffoldMessenger.of(context);
     if (!(ref.read(premiumUnlockedProvider))) {
-      messenger
-        ..clearSnackBars()
-        ..showSnackBar(SnackBar(
-          content: Text(S.t(lang, 'statsPdfPremiumLocked')),
-          action: SnackBarAction(
-            label: S.t(lang, 'supportScreenTitle'),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const SupportScreen()),
-            ),
-          ),
-        ));
+      _showPremiumLockedSnackbar(lang, 'statsPdfPremiumLocked');
       return;
     }
     if (_isGeneratingPdf) return;
@@ -164,11 +171,32 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     });
   }
 
+  /// Builds the Monday-first calendar grid for the yearly heatmap: start
+  /// date (a Monday, roughly a year back), today (time-stripped), and the
+  /// day-by-day totals spanning exactly that range — matching this app's
+  /// existing Monday-first week convention (see PrayerTrackerScreen's own
+  /// calendar). Reads straight from the repository (not [DhikrStats]) since
+  /// its length depends on today's weekday and isn't fixed like the other
+  /// charts' 7/8/6-item series.
+  ({DateTime gridStart, DateTime today, List<int> series}) _yearlyHeatmapData() {
+    final repo = ref.watch(dhikrRepositoryProvider);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    const totalDays = 371; // 53 full weeks
+    final roughStart = today.subtract(const Duration(days: totalDays - 1));
+    final mondayOffset = (roughStart.weekday - 1) % 7; // 0 if already Monday
+    final gridStart = roughStart.subtract(Duration(days: mondayOffset));
+    final spanDays = today.difference(gridStart).inDays + 1;
+    return (gridStart: gridStart, today: today, series: repo.dailyTotalsSeries(days: spanDays));
+  }
+
   @override
   Widget build(BuildContext context) {
     final lang = ref.watch(languageProvider);
     final stats = ref.watch(dhikrStatsProvider);
     final hasAnyActivity = stats.totalAllTime > 0;
+    final heatmap = _yearlyHeatmapData();
+    final isPremium = ref.watch(premiumUnlockedProvider);
 
     return Scaffold(
       appBar: LtrAppBar(AppBar(title: Text(S.t(lang, 'statsTitle')))),
@@ -210,6 +238,15 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
             child: _MonthlyBarChart(values: stats.monthly, lang: lang),
           ),
           const SizedBox(height: 24),
+          _YearlyHeatmapCard(
+            lang: lang,
+            isLocked: !isPremium,
+            gridStart: heatmap.gridStart,
+            today: heatmap.today,
+            series: heatmap.series,
+            onLockedTap: () => _showPremiumLockedSnackbar(lang, 'statsYearlyPremiumLocked'),
+          ),
+          const SizedBox(height: 24),
           _SectionLabel(S.t(lang, 'topDhikrsTitle')),
           const SizedBox(height: 10),
           _TopDhikrsCard(
@@ -229,7 +266,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           _NafileBreakdownCard(entries: stats.nafileWeeklyBreakdown, lang: lang),
           const SizedBox(height: 24),
           _PdfExportButton(
-            isLocked: !ref.watch(premiumUnlockedProvider),
+            isLocked: !isPremium,
             isLoading: _isGeneratingPdf,
             label: S.t(lang, 'statsPdfExportButton'),
             onTap: () => _exportPdf(lang, stats),
@@ -958,6 +995,129 @@ class _NafileBreakdownRow extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// GitHub-contribution-graph-style "year at a glance": one column per week
+/// (Monday first), one row per weekday, each cell shaded by how many total
+/// dhikr taps happened that day. A Support-unlocked perk like the PDF
+/// export below — locked, it shows dimmed and unresponsive with a tap
+/// nudging toward Settings → Support, same pattern as the PDF button.
+class _YearlyHeatmapCard extends StatelessWidget {
+  final AppLanguage lang;
+  final bool isLocked;
+  final DateTime gridStart;
+  final DateTime today;
+  final List<int> series;
+  final VoidCallback onLockedTap;
+
+  const _YearlyHeatmapCard({
+    required this.lang,
+    required this.isLocked,
+    required this.gridStart,
+    required this.today,
+    required this.series,
+    required this.onLockedTap,
+  });
+
+  /// 5 shades of the brand accent (gold in dark mode, sage in light —
+  /// sage reads better than navy against the light card since it still
+  /// has some warmth against goldTint's neighboring warm page color)
+  /// stepping from "no activity" (a faint neutral tile) up to "busiest
+  /// day in this whole range", rather than a continuous scale, so the
+  /// difference stays readable at this small cell size.
+  Color _cellColor(BuildContext context, int count, int maxCount) {
+    if (count <= 0 || maxCount <= 0) {
+      return Theme.of(context).colorScheme.outlineVariant.withAlpha(46);
+    }
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final base = isDark ? AppTheme.gold : AppTheme.sage;
+    final ratio = count / maxCount;
+    final alpha = ratio > 0.75
+        ? 255
+        : ratio > 0.5
+            ? 190
+            : ratio > 0.25
+                ? 130
+                : 80;
+    return base.withAlpha(alpha);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const cellSize = 12.0;
+    const cellGap = 3.0;
+    final weeks = (series.length / 7).ceil();
+    final maxCount = series.isEmpty ? 0 : series.reduce((a, b) => a > b ? a : b);
+
+    final columns = <Widget>[];
+    for (var w = 0; w < weeks; w++) {
+      final cells = <Widget>[];
+      for (var d = 0; d < 7; d++) {
+        final index = w * 7 + d;
+        Widget cell = const SizedBox(width: cellSize, height: cellSize);
+        if (index < series.length) {
+          final date = gridStart.add(Duration(days: index));
+          if (!date.isAfter(today)) {
+            cell = Container(
+              width: cellSize,
+              height: cellSize,
+              decoration: BoxDecoration(
+                color: _cellColor(context, series[index], maxCount),
+                borderRadius: BorderRadius.circular(3),
+              ),
+            );
+          }
+        }
+        cells.add(Padding(padding: const EdgeInsets.only(bottom: cellGap), child: cell));
+      }
+      columns.add(Padding(
+        padding: const EdgeInsets.only(right: cellGap),
+        child: Column(children: cells),
+      ));
+    }
+
+    final grid = SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      reverse: true, // opens scrolled to the most recent week (today)
+      child: Row(children: columns),
+    );
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: isLocked ? onLockedTap : null,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      S.t(lang, 'yearlyHeatmapTitle'),
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleSmall
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  if (isLocked)
+                    Icon(
+                      Icons.lock_outline,
+                      size: 16,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              isLocked ? Opacity(opacity: 0.35, child: IgnorePointer(child: grid)) : grid,
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
