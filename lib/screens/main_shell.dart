@@ -123,34 +123,42 @@ class _MainShellState extends ConsumerState<MainShell> {
         height: 68,
         child: !selected
             ? null
-            : Stack(
+            // OverflowBox, not just a Stack with clipBehavior.none: the
+            // bubble+label column (~77 tall) is taller than this 68-tall
+            // slot, and a Stack's non-positioned children are still
+            // *constrained* to its own size (clipBehavior only controls
+            // painting, not layout) -- so the Column was being handed a
+            // max height of 68 regardless and overflowing it by ~8px,
+            // throwing Flutter's real "RenderFlex overflowed" error, not
+            // just painting past the edge as intended. OverflowBox hands
+            // its child unbounded constraints instead, so it lays out at
+            // its natural size and only *paints* outside the slot.
+            : OverflowBox(
+                maxHeight: double.infinity,
                 alignment: Alignment.bottomCenter,
-                clipBehavior: Clip.none,
-                children: [
-                  Transform.translate(
-                    // Pushed up enough to clear the bar's own top edge,
-                    // the same way the center Home button straddles it.
-                    offset: const Offset(0, -26),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _navBubble(asset),
-                        const SizedBox(height: 5),
-                        Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w800,
-                            color: AppTheme.navy,
-                            decoration: TextDecoration.none,
-                          ),
+                child: Transform.translate(
+                  // Pushed up enough to clear the bar's own top edge,
+                  // the same way the center Home button straddles it.
+                  offset: const Offset(0, -26),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _navBubble(asset),
+                      const SizedBox(height: 5),
+                      Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.navy,
+                          decoration: TextDecoration.none,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
       );
     }
