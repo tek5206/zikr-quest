@@ -1,0 +1,24 @@
+# Copy this file to android/key.properties (NOT committed — see .gitignore)
+# and fill in the real values after generating the keystore below.
+#
+# 1) Generate the keystore once, on your own machine, and keep the .jks file
+#    and these passwords somewhere safe outside the repo (e.g. a password
+#    manager + an encrypted backup). If you ever lose it, you can no longer
+#    publish updates to the same Play Store listing — Google cannot reset
+#    this for you.
+#
+#      keytool -genkey -v -keystore ~/daily-evrad-upload-keystore.jks \
+#        -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+#
+#    (keytool ships with the JDK that Android Studio installs; if `keytool`
+#    isn't found, run this from inside Android Studio's bundled JDK, e.g.
+#    /Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/keytool
+#    on macOS, or add that folder to your PATH.)
+#
+# 2) Fill in the four values below. storeFile can be an absolute path (as
+#    shown) or a path relative to android/app/.
+
+storePassword=CHOOSE_A_STRONG_PASSWORD
+keyPassword=CHOOSE_A_STRONG_PASSWORD
+keyAlias=upload
+storeFile=/Users/yourname/daily-evrad-upload-keystore.jks
