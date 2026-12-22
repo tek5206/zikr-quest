@@ -73,6 +73,21 @@ class AboutScreen extends ConsumerWidget {
                   leading: const Icon(Icons.calendar_month_outlined),
                   title: Text(S.t(lang, 'aboutFeaturePrayer')),
                 ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.groups_rounded),
+                  title: Text(S.t(lang, 'aboutFeatureFriends')),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.auto_awesome_mosaic_rounded),
+                  title: Text(S.t(lang, 'aboutFeatureBeads')),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.cloud_sync_outlined),
+                  title: Text(S.t(lang, 'aboutFeatureBackup')),
+                ),
               ],
             ),
           ),
