@@ -65,6 +65,11 @@ class AboutScreen extends ConsumerWidget {
                 ),
                 const Divider(height: 1),
                 ListTile(
+                  leading: const Icon(Icons.star_rounded),
+                  title: Text(S.t(lang, 'aboutFeatureFavorites')),
+                ),
+                const Divider(height: 1),
+                ListTile(
                   leading: const Icon(Icons.military_tech_outlined),
                   title: Text(S.t(lang, 'aboutFeatureBadges')),
                 ),
@@ -82,6 +87,11 @@ class AboutScreen extends ConsumerWidget {
                 ListTile(
                   leading: const Icon(Icons.auto_awesome_mosaic_rounded),
                   title: Text(S.t(lang, 'aboutFeatureBeads')),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.notifications_active_rounded),
+                  title: Text(S.t(lang, 'aboutFeatureReminders')),
                 ),
                 const Divider(height: 1),
                 ListTile(
