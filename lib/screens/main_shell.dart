@@ -132,45 +132,62 @@ class _MainShellState extends ConsumerState<MainShell> {
       return SizedBox(
         width: 60,
         height: 68,
-        child: !selected
-            ? null
-            // OverflowBox, not just a Stack with clipBehavior.none: the
-            // bubble+label column (~77 tall) is taller than this 68-tall
-            // slot, and a Stack's non-positioned children are still
-            // *constrained* to its own size (clipBehavior only controls
-            // painting, not layout) -- so the Column was being handed a
-            // max height of 68 regardless and overflowing it by ~8px,
-            // throwing Flutter's real "RenderFlex overflowed" error, not
-            // just painting past the edge as intended. OverflowBox hands
-            // its child unbounded constraints instead, so it lays out at
-            // its natural size and only *paints* outside the slot.
-            : OverflowBox(
-                maxHeight: double.infinity,
-                alignment: Alignment.bottomCenter,
-                child: Transform.translate(
-                  // Pushed up enough to clear the bar's own top edge,
-                  // the same way the center Home button straddles it.
-                  offset: const Offset(0, -26),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _navBubble(asset),
-                      const SizedBox(height: 5),
-                      Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                          decoration: TextDecoration.none,
+        // AnimatedSwitcher, not a bare ternary: when the selected index
+        // changes, the slot losing selection now fades+shrinks its bubble
+        // away instead of it just vanishing, and the newly-selected slot's
+        // bubble pops in with a matching fade+grow -- the "motion" transition
+        // this nav bar was missing. The two states need distinct Keys or
+        // AnimatedSwitcher has nothing to tell them apart and animate
+        // between.
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 220),
+          switchInCurve: Curves.easeOutBack,
+          switchOutCurve: Curves.easeIn,
+          transitionBuilder: (child, animation) => ScaleTransition(
+            scale: animation,
+            child: FadeTransition(opacity: animation, child: child),
+          ),
+          child: !selected
+              ? const SizedBox.shrink(key: ValueKey('empty'))
+              // OverflowBox, not just a Stack with clipBehavior.none: the
+              // bubble+label column (~77 tall) is taller than this 68-tall
+              // slot, and a Stack's non-positioned children are still
+              // *constrained* to its own size (clipBehavior only controls
+              // painting, not layout) -- so the Column was being handed a
+              // max height of 68 regardless and overflowing it by ~8px,
+              // throwing Flutter's real "RenderFlex overflowed" error, not
+              // just painting past the edge as intended. OverflowBox hands
+              // its child unbounded constraints instead, so it lays out at
+              // its natural size and only *paints* outside the slot.
+              : OverflowBox(
+                  key: const ValueKey('bubble'),
+                  maxHeight: double.infinity,
+                  alignment: Alignment.bottomCenter,
+                  child: Transform.translate(
+                    // Pushed up enough to clear the bar's own top edge,
+                    // the same way the center Home button straddles it.
+                    offset: const Offset(0, -26),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _navBubble(asset),
+                        const SizedBox(height: 5),
+                        Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                            decoration: TextDecoration.none,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
+        ),
       );
     }
 
@@ -214,6 +231,40 @@ class _MainShellState extends ConsumerState<MainShell> {
           ),
         ),
       ),
+    );
+  }
+
+  /// Cross-fades between the five tabs instead of IndexedStack's instant
+  /// swap -- while still keeping every tab permanently mounted, exactly
+  /// like IndexedStack always did, so each one's own scroll position and
+  /// provider-backed state survives being switched away from (the tab-reset
+  /// pattern in providers.dart still fires the same way either way, since
+  /// that's driven by mainShellTabIndexProvider, not by this widget's own
+  /// lifecycle). All five sit stacked on top of each other and are always
+  /// painted; only their opacity/vertical offset differs between the
+  /// selected one and the rest, and every non-selected one is
+  /// IgnorePointer'd so a tap can never land on content ghosting through
+  /// from underneath mid-transition.
+  Widget _animatedBody() {
+    return Stack(
+      children: [
+        for (var i = 0; i < _tabs.length; i++)
+          IgnorePointer(
+            key: ValueKey('tab-$i'),
+            ignoring: i != _index,
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 260),
+              curve: Curves.easeOut,
+              opacity: i == _index ? 1 : 0,
+              child: AnimatedSlide(
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOut,
+                offset: i == _index ? Offset.zero : const Offset(0, 0.02),
+                child: _tabs[i],
+              ),
+            ),
+          ),
+      ],
     );
   }
 
@@ -328,7 +379,7 @@ class _MainShellState extends ConsumerState<MainShell> {
       children: [
         Scaffold(
           extendBody: true,
-          body: IndexedStack(index: _index, children: _tabs),
+          body: _animatedBody(),
           // Home (index 0, the dashboard) is now just the center one of
           // five equal destinations — flat like the other four when it
           // isn't selected (no more permanently-raised FloatingActionButton
