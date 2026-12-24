@@ -360,11 +360,17 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
 
   /// Bottom sheet letting the user jump straight to a different dhikr or
   /// Name of Allah, without going back to the Dhikrs/99 Names tab first —
-  /// the "Zikri değiştir" link under the name.
+  /// the "Zikri değiştir" link under the name. Scoped to whichever catalog
+  /// [current] actually belongs to: from a Name of Allah, only the other
+  /// 98 Names are offered; from a regular dhikr, only the dhikr list
+  /// (built-in + the user's own custom ones) is — never a mixed list, so
+  /// picking a replacement never means scrolling past 90-odd names that
+  /// don't belong to the screen you're already on.
   Future<void> _showChangeDhikrSheet(BuildContext context, AppLanguage lang, Dhikr current) async {
-    final builtIns = ref.read(dhikrListProvider);
-    final names = divineNames.map((n) => n.toDhikr()).toList();
-    final all = [...builtIns, ...names];
+    final isDivineName = current.id.startsWith('esma_');
+    final all = isDivineName
+        ? divineNames.map((n) => n.toDhikr()).toList()
+        : ref.read(dhikrListProvider);
     var query = '';
 
     final selected = await showModalBottomSheet<Dhikr>(

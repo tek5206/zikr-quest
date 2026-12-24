@@ -521,9 +521,9 @@ class _PremiumOffer extends StatelessWidget {
   });
 
   static const Map<PremiumPlan, String> _targetPrices = {
-    PremiumPlan.monthly: '£1.99',
+    PremiumPlan.monthly: '£3.99',
     PremiumPlan.annual: '£11.99',
-    PremiumPlan.lifetime: '£24.99',
+    PremiumPlan.lifetime: '£19.99',
   };
 
   static const Map<PremiumPlan, String> _titleKeys = {
@@ -538,14 +538,14 @@ class _PremiumOffer extends StatelessWidget {
     PremiumPlan.lifetime: 'premiumLifetimePlanSubtitle',
   };
 
-  // Hand-kept in sync with the cosmetic target prices above (£1.99/mo vs
-  // £11.99/yr) rather than computed from the store's own localized price
-  // strings — those arrive in whatever currency/format the store returns
-  // and parsing them back into a number just to recompute this badge isn't
-  // worth the risk of getting it wrong for some locale. Revisit this
-  // number if the real prices configured in the store consoles end up
-  // meaningfully different.
-  static const int _annualSavingsPercent = 50;
+  // Hand-kept in sync with the cosmetic target prices above (£3.99/mo,
+  // i.e. £47.88/yr, vs £11.99/yr — a ~75% saving) rather than computed
+  // from the store's own localized price strings — those arrive in
+  // whatever currency/format the store returns and parsing them back into
+  // a number just to recompute this badge isn't worth the risk of getting
+  // it wrong for some locale. Revisit this number if the real prices
+  // configured in the store consoles end up meaningfully different.
+  static const int _annualSavingsPercent = 75;
 
   @override
   Widget build(BuildContext context) {
