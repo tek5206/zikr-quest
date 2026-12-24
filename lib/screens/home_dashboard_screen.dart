@@ -15,8 +15,8 @@ import '../state/stats_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ltr_app_bar.dart';
 import '../widgets/menu_button.dart';
+import '../widgets/premium_locked_snackbar.dart';
 import 'missed_prayers_screen.dart';
-import 'support_screen.dart';
 
 /// The screen the raised center nav button ("Anasayfa") jumps to — a
 /// dashboard, not the dhikr-picking list (that already has its own
@@ -70,17 +70,7 @@ class HomeDashboardScreen extends ConsumerWidget {
     final isPremium = ref.watch(premiumUnlockedProvider);
 
     void showTopDhikrsLockedSnackbar() {
-      ScaffoldMessenger.of(context)
-        ..clearSnackBars()
-        ..showSnackBar(SnackBar(
-          content: Text(S.t(lang, 'statsTopDhikrsPremiumLocked')),
-          action: SnackBarAction(
-            label: S.t(lang, 'supportScreenTitle'),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const SupportScreen()),
-            ),
-          ),
-        ));
+      showPremiumLockedSnackbar(context, lang, 'statsTopDhikrsPremiumLocked');
     }
 
     return Scaffold(

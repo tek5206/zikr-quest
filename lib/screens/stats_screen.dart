@@ -16,8 +16,8 @@ import '../state/profile_providers.dart';
 import '../state/providers.dart';
 import '../state/stats_providers.dart';
 import '../theme/app_theme.dart';
-import 'support_screen.dart';
 import '../widgets/ltr_app_bar.dart';
+import '../widgets/premium_locked_snackbar.dart';
 
 /// A "nice", round step between y-axis gridlines (1/2/5/10 × a power of
 /// ten) for roughly [targetDivisions] gridlines across the chart — the
@@ -102,21 +102,12 @@ class StatsScreen extends ConsumerStatefulWidget {
 class _StatsScreenState extends ConsumerState<StatsScreen> {
   bool _isGeneratingPdf = false;
 
-  /// Shared "this is a Support-unlocked perk" nudge — a SnackBar with a
-  /// one-tap link straight to [SupportScreen], rather than a blocking
-  /// dialog. Used by both the PDF export button and the yearly heatmap.
+  /// Thin wrapper so every lock call site on this screen can keep calling
+  /// `_showPremiumLockedSnackbar(lang, key)` unchanged; the actual toast
+  /// (shared with the Home dashboard's own locked list) lives in
+  /// `widgets/premium_locked_snackbar.dart`.
   void _showPremiumLockedSnackbar(AppLanguage lang, String messageKey) {
-    ScaffoldMessenger.of(context)
-      ..clearSnackBars()
-      ..showSnackBar(SnackBar(
-        content: Text(S.t(lang, messageKey)),
-        action: SnackBarAction(
-          label: S.t(lang, 'supportScreenTitle'),
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const SupportScreen()),
-          ),
-        ),
-      ));
+    showPremiumLockedSnackbar(context, lang, messageKey);
   }
 
   Future<void> _exportPdf(AppLanguage lang, DhikrStats stats) async {
