@@ -185,7 +185,7 @@ class _MainShellState extends ConsumerState<MainShell> with SingleTickerProvider
               mainAxisSize: MainAxisSize.min,
               children: [
                 _navIcon(asset, selected: false),
-                const SizedBox(height: 3),
+                const SizedBox(height: 6),
                 Text(
                   label,
                   maxLines: 1,
@@ -262,7 +262,7 @@ class _MainShellState extends ConsumerState<MainShell> with SingleTickerProvider
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             _navBubble(_tabAssets[_index]),
-                            const SizedBox(height: 5),
+                            const SizedBox(height: 8),
                             Text(
                               S.t(lang, _tabLabelKeys[_index]),
                               maxLines: 1,
