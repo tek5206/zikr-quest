@@ -11,7 +11,6 @@ import '../state/bead_skin_provider.dart';
 import '../state/favorites_provider.dart';
 import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
-import '../state/reminders_provider.dart';
 import '../state/social_providers.dart';
 import '../state/sound_haptic_providers.dart';
 import '../state/theme_mode_provider.dart';
@@ -179,7 +178,6 @@ class SettingsScreen extends ConsumerWidget {
     final earnedAsync = ref.watch(earnedBadgesProvider);
     final earnedCount = earnedAsync.asData?.value.length ?? 0;
     final favoriteCount = ref.watch(favoritesProvider).length;
-    final reminderCount = ref.watch(remindersProvider).length;
     final friendCount = ref.watch(friendUidsProvider).asData?.value.length ?? 0;
     final isGuest = ref.watch(isGuestProvider);
     final profileAsync = ref.watch(userProfileProvider);
@@ -383,7 +381,6 @@ class SettingsScreen extends ConsumerWidget {
                 icon: Icons.notifications_active_rounded,
                 color: Colors.orange,
                 title: S.t(lang, 'reminders'),
-                trailingText: '$reminderCount',
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const RemindersScreen()),
                 ),

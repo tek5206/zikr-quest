@@ -235,6 +235,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           const SizedBox(height: 10),
           _ChartCard(
             lang: lang,
+            isLocked: !isPremium,
+            onLockedTap: () => _showPremiumLockedSnackbar(lang, 'statsMonthlyPremiumLocked'),
             child: _MonthlyBarChart(values: stats.monthly, lang: lang),
           ),
           const SizedBox(height: 24),
@@ -305,48 +307,82 @@ class _ChartCard extends StatelessWidget {
   /// three dhikr charts above. The nafile chart passes its own so it reads
   /// "Nafile prayers" instead of "Dhikr count".
   final String? axisLabel;
-  const _ChartCard({required this.child, required this.lang, this.axisLabel});
+  /// Support-unlocked perk, same pattern as [_YearlyHeatmapCard]/
+  /// [_PdfExportButton]: dimmed + un-interactive + a small lock badge when
+  /// locked, a tap nudging toward Settings → Support via [onLockedTap].
+  /// Unused by the three always-free charts (daily/weekly/nafile), which
+  /// just don't pass these — only the monthly chart does.
+  final bool isLocked;
+  final VoidCallback? onLockedTap;
+  const _ChartCard({
+    required this.child,
+    required this.lang,
+    this.axisLabel,
+    this.isLocked = false,
+    this.onLockedTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(4, 18, 16, 10),
-        child: SizedBox(
-          height: 190,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // A single rotated line of text ("Dhikr count"), drawn here
-              // — outside fl_chart's own axis-name slot — so it lays out
-              // as one line instead of wrapping into a letter-ladder: the
-              // narrow column only constrains its *width*, and RotatedBox
-              // swaps width/height for its child, giving the text the
-              // chart's full height to fit on one line before rotating.
-              SizedBox(
-                width: 16,
-                child: Center(
-                  child: RotatedBox(
-                    quarterTurns: 3,
-                    child: Text(
-                      axisLabel ?? S.t(lang, 'chartAxisCount'),
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.visible,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 9,
-                          ),
-                    ),
+    final chart = Padding(
+      padding: const EdgeInsets.fromLTRB(4, 18, 16, 10),
+      child: SizedBox(
+        height: 190,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // A single rotated line of text ("Dhikr count"), drawn here
+            // — outside fl_chart's own axis-name slot — so it lays out
+            // as one line instead of wrapping into a letter-ladder: the
+            // narrow column only constrains its *width*, and RotatedBox
+            // swaps width/height for its child, giving the text the
+            // chart's full height to fit on one line before rotating.
+            SizedBox(
+              width: 16,
+              child: Center(
+                child: RotatedBox(
+                  quarterTurns: 3,
+                  child: Text(
+                    axisLabel ?? S.t(lang, 'chartAxisCount'),
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.visible,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 9,
+                        ),
                   ),
                 ),
               ),
-              const SizedBox(width: 2),
-              Expanded(child: child),
-            ],
-          ),
+            ),
+            const SizedBox(width: 2),
+            Expanded(
+              child: isLocked ? Opacity(opacity: 0.35, child: IgnorePointer(child: child)) : child,
+            ),
+          ],
+        ),
+      ),
+    );
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: isLocked ? onLockedTap : null,
+        child: Stack(
+          children: [
+            chart,
+            if (isLocked)
+              Positioned(
+                top: 10,
+                right: 10,
+                child: Icon(
+                  Icons.lock_outline,
+                  size: 16,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+          ],
         ),
       ),
     );

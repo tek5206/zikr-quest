@@ -8,11 +8,12 @@ import '../state/providers.dart';
 import 'counter_screen.dart';
 import '../widgets/ltr_app_bar.dart';
 
-/// Lets the user define their own dhikr/wird — a name/transliteration, an
-/// optional Arabic text, a meaning, and a default target count. Saved
-/// alongside the built-in catalog (see [DhikrRepository.customDhikrs]) and
-/// shown everywhere the catalog is: the home list, search, favorites,
-/// stats, and the "change dhikr" sheet.
+/// Lets the user define their own dhikr/wird. The name/transliteration is
+/// the only required field — Arabic text, a meaning, and a target count are
+/// all optional, defaulting to blank/33 when left empty, so creating one is
+/// as quick as typing a single word. Saved alongside the built-in catalog
+/// (see [DhikrRepository.customDhikrs]) and shown everywhere the catalog is:
+/// the home list, search, favorites, stats, and the "change dhikr" sheet.
 class CustomDhikrScreen extends ConsumerStatefulWidget {
   const CustomDhikrScreen({super.key});
 
@@ -27,8 +28,6 @@ class _CustomDhikrScreenState extends ConsumerState<CustomDhikrScreen> {
   final _targetCtrl = TextEditingController(text: '33');
 
   String? _transliterationError;
-  String? _meaningError;
-  String? _targetError;
   bool _saving = false;
 
   @override
@@ -42,23 +41,26 @@ class _CustomDhikrScreenState extends ConsumerState<CustomDhikrScreen> {
 
   Future<void> _create(AppLanguage lang) async {
     final transliteration = _transliterationCtrl.text.trim();
-    final meaning = _meaningCtrl.text.trim();
-    final target = int.tryParse(_targetCtrl.text.trim());
     setState(() {
       _transliterationError =
           transliteration.isEmpty ? S.t(lang, 'customDhikrTransliterationRequired') : null;
-      _meaningError = meaning.isEmpty ? S.t(lang, 'customDhikrMeaningRequired') : null;
-      _targetError =
-          (target == null || target <= 0) ? S.t(lang, 'customDhikrTargetRequired') : null;
     });
-    if (transliteration.isEmpty || meaning.isEmpty || target == null || target <= 0) return;
+    if (transliteration.isEmpty) return;
+
+    // Meaning and target are both optional -- an empty meaning is just
+    // shown as a blank line where it'd otherwise appear (CounterScreen
+    // always renders it, no conditional), and an empty/invalid target
+    // falls back to 33, the same default this field starts pre-filled
+    // with, rather than blocking the save.
+    final meaning = _meaningCtrl.text.trim();
+    final target = int.tryParse(_targetCtrl.text.trim());
 
     setState(() => _saving = true);
     final dhikr = await ref.read(customDhikrsProvider.notifier).add(
           transliteration: transliteration,
           meaning: meaning,
           arabic: _arabicCtrl.text.trim(),
-          defaultTarget: target,
+          defaultTarget: (target == null || target <= 0) ? 33 : target,
         );
     if (!mounted) return;
     setState(() => _saving = false);
@@ -113,13 +115,7 @@ class _CustomDhikrScreenState extends ConsumerState<CustomDhikrScreen> {
               decoration: InputDecoration(
                 labelText: S.t(lang, 'customDhikrMeaningLabel'),
                 border: const OutlineInputBorder(),
-                errorText: _meaningError,
               ),
-              onChanged: (_) {
-                if (_meaningError != null) {
-                  setState(() => _meaningError = null);
-                }
-              },
             ),
             const SizedBox(height: 16),
             TextField(
@@ -128,13 +124,7 @@ class _CustomDhikrScreenState extends ConsumerState<CustomDhikrScreen> {
               decoration: InputDecoration(
                 labelText: S.t(lang, 'customDhikrTargetLabel'),
                 border: const OutlineInputBorder(),
-                errorText: _targetError,
               ),
-              onChanged: (_) {
-                if (_targetError != null) {
-                  setState(() => _targetError = null);
-                }
-              },
             ),
             const SizedBox(height: 24),
             FilledButton(
