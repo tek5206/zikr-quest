@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,6 +15,7 @@ import '../state/profile_providers.dart';
 import '../state/providers.dart';
 import '../state/stats_providers.dart';
 import '../theme/app_theme.dart';
+import '../utils/fake_stats.dart';
 import '../widgets/ltr_app_bar.dart';
 import '../widgets/menu_button.dart';
 import '../widgets/premium_locked_snackbar.dart';
@@ -72,6 +75,19 @@ class HomeDashboardScreen extends ConsumerWidget {
     void showTopDhikrsLockedSnackbar() {
       showPremiumLockedSnackbar(context, lang, 'statsTopDhikrsPremiumLocked');
     }
+
+    // Locked, this list is blurred rather than dimmed (see the Stack
+    // below), which only hides a count's legibility, not its presence —
+    // so it shows placeholder entries instead of the real ranking. A
+    // dhikr's name isn't private, only how many times the user actually
+    // recited it is, so these still pick real catalog dhikrs, just with
+    // a fake count each (see utils/fake_stats.dart).
+    final displayDhikrs = isPremium
+        ? topDhikrs
+        : <({Dhikr dhikr, int total})>[
+            for (final entry in fakeRanking('homeTopDhikrs', byId.keys.toList()))
+              if (byId[entry.key] case final d?) (dhikr: d, total: entry.value),
+          ];
 
     return Scaffold(
       appBar: LtrAppBar(AppBar(
@@ -166,7 +182,7 @@ class HomeDashboardScreen extends ConsumerWidget {
             ),
           ],
           const SizedBox(height: 20),
-          if (topDhikrs.isEmpty)
+          if (displayDhikrs.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
@@ -191,34 +207,30 @@ class HomeDashboardScreen extends ConsumerWidget {
                 onTap: isPremium ? null : showTopDhikrsLockedSnackbar,
                 child: Stack(
                   children: [
-                    Opacity(
-                      opacity: isPremium ? 1 : 0.35,
-                      child: IgnorePointer(
-                        ignoring: !isPremium,
-                        child: Column(
-                          children: [
-                            for (var i = 0; i < topDhikrs.length; i++) ...[
-                              if (i > 0) const Divider(height: 1),
-                              ListTile(
-                                dense: true,
-                                leading: const CircleAvatar(
-                                  radius: 16,
-                                  backgroundColor: AppTheme.goldTint,
-                                  child:
-                                      Icon(Icons.auto_awesome, size: 16, color: AppTheme.navy),
-                                ),
-                                title: Text(labelFor(topDhikrs[i].dhikr)),
-                                trailing: Text(
-                                  '${topDhikrs[i].total}',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    color: isDark ? AppTheme.gold : AppTheme.navy,
-                                  ),
+                    _maybeBlur(
+                      isLocked: !isPremium,
+                      child: Column(
+                        children: [
+                          for (var i = 0; i < displayDhikrs.length; i++) ...[
+                            if (i > 0) const Divider(height: 1),
+                            ListTile(
+                              dense: true,
+                              leading: const CircleAvatar(
+                                radius: 16,
+                                backgroundColor: AppTheme.goldTint,
+                                child: Icon(Icons.auto_awesome, size: 16, color: AppTheme.navy),
+                              ),
+                              title: Text(labelFor(displayDhikrs[i].dhikr)),
+                              trailing: Text(
+                                '${displayDhikrs[i].total}',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: isDark ? AppTheme.gold : AppTheme.navy,
                                 ),
                               ),
-                            ],
+                            ),
                           ],
-                        ),
+                        ],
                       ),
                     ),
                     if (!isPremium)
@@ -378,4 +390,18 @@ class _AyahCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Blurs and disables [child] when [isLocked] — the same locked-content
+/// treatment `stats_screen.dart`'s cards use, reused here for the home
+/// dashboard's own top-dhikrs list so a non-premium user never sees real
+/// counts leak through, blurred or otherwise.
+Widget _maybeBlur({required bool isLocked, required Widget child}) {
+  if (!isLocked) return child;
+  return IgnorePointer(
+    child: ImageFiltered(
+      imageFilter: ui.ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+      child: child,
+    ),
+  );
 }

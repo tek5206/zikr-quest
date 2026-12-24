@@ -2763,6 +2763,15 @@ class S {
       'bn': 'এক নজরে পুরো বছর',
       'hi': 'एक नज़र में पूरा साल',
     },
+    'statsNafileBreakdownPremiumLocked': {
+      'en': "Most-prayed nafile unlocks with Support — tap \u2764\ufe0f Support in Settings.",
+      'de': 'Am häufigsten gebetete Nafile wird mit Unterstützen freigeschaltet — tippe auf ❤️ Unterstützen in den Einstellungen.',
+      'tr': 'En çok kılınan nafile listesi "Destekle" satın alımıyla açılır — Ayarlar\'dan açabilirsin.',
+      'ar': 'تُفتح قائمة صلوات النافلة الأكثر أداءً بشراء "ادعم التطبيق" — من الإعدادات.',
+      'es': 'Las oraciones nafl más practicadas se desbloquean con "Apoyar" — hazlo desde Ajustes.',
+      'bn': 'সবচেয়ে বেশি আদায় করা নফল তালিকা "সাপোর্ট করুন" কিনলে আনলক হয় — সেটিংস থেকে করুন।',
+      'hi': 'सबसे ज़्यादा अदा किए गए नफ़्ल की सूची "सपोर्ट करें" ख़रीदने पर अनलॉक होती है — सेटिंग्स से करें।',
+    },
     'statsTopDhikrsPremiumLocked': {
       'en': "Top dhikrs unlocks with Support — tap \u2764\ufe0f Support in Settings.",
       'de': 'Die Top-Zikr-Liste wird mit Unterstützen freigeschaltet — tippe auf ❤️ Unterstützen in den Einstellungen.',

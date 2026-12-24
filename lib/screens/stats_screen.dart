@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
@@ -16,6 +17,7 @@ import '../state/profile_providers.dart';
 import '../state/providers.dart';
 import '../state/stats_providers.dart';
 import '../theme/app_theme.dart';
+import '../utils/fake_stats.dart';
 import '../widgets/ltr_app_bar.dart';
 import '../widgets/premium_locked_snackbar.dart';
 
@@ -207,6 +209,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     final heatmap = _yearlyHeatmapData();
     final nafileHeatmap = _nafileYearlyHeatmapData();
     final isPremium = ref.watch(premiumUnlockedProvider);
+    final catalog = ref.watch(dhikrListProvider);
 
     return Scaffold(
       appBar: LtrAppBar(AppBar(title: Text(S.t(lang, 'statsTitle')))),
@@ -247,7 +250,10 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
             lang: lang,
             isLocked: !isPremium,
             onLockedTap: () => _showPremiumLockedSnackbar(lang, 'statsMonthlyPremiumLocked'),
-            child: _MonthlyBarChart(values: stats.monthly, lang: lang),
+            child: _MonthlyBarChart(
+              values: isPremium ? stats.monthly : fakeSeries('dhikrMonthly', 6, min: 40, max: 220),
+              lang: lang,
+            ),
           ),
           const SizedBox(height: 24),
           _YearlyHeatmapCard(
@@ -255,15 +261,19 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
             isLocked: !isPremium,
             gridStart: heatmap.gridStart,
             today: heatmap.today,
-            series: heatmap.series,
+            series: isPremium
+                ? heatmap.series
+                : fakeHeatmapSeries('dhikrYearly', heatmap.series.length),
             onLockedTap: () => _showPremiumLockedSnackbar(lang, 'statsYearlyPremiumLocked'),
           ),
           const SizedBox(height: 24),
           _SectionLabel(S.t(lang, 'topDhikrsTitle')),
           const SizedBox(height: 10),
           _TopDhikrsCard(
-            entries: stats.topDhikrs,
-            catalog: ref.watch(dhikrListProvider),
+            entries: isPremium
+                ? stats.topDhikrs
+                : fakeRanking('topDhikrs', catalog.map((d) => d.id).toList()),
+            catalog: catalog,
             lang: lang,
             isLocked: !isPremium,
             onLockedTap: () => _showPremiumLockedSnackbar(lang, 'statsTopDhikrsPremiumLocked'),
@@ -277,7 +287,14 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
             child: _NafileWeeklyBarChart(values: stats.nafileDaily, lang: lang),
           ),
           const SizedBox(height: 10),
-          _NafileBreakdownCard(entries: stats.nafileWeeklyBreakdown, lang: lang),
+          _NafileBreakdownCard(
+            entries: isPremium
+                ? stats.nafileWeeklyBreakdown
+                : fakeRanking('nafileBreakdown', nafilePrayers.map((p) => p.id).toList()),
+            lang: lang,
+            isLocked: !isPremium,
+            onLockedTap: () => _showPremiumLockedSnackbar(lang, 'statsNafileBreakdownPremiumLocked'),
+          ),
           const SizedBox(height: 24),
           _SectionLabel(S.t(lang, 'nafileWeeklyChartTitle')),
           const SizedBox(height: 10),
@@ -299,7 +316,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
             isLocked: !isPremium,
             onLockedTap: () => _showPremiumLockedSnackbar(lang, 'statsMonthlyPremiumLocked'),
             child: _MonthlyBarChart(
-              values: stats.nafileMonthly,
+              values:
+                  isPremium ? stats.nafileMonthly : fakeSeries('nafileMonthly', 6, min: 10, max: 60),
               lang: lang,
               barColorOverride: AppTheme.nafileAccent,
             ),
@@ -310,7 +328,9 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
             isLocked: !isPremium,
             gridStart: nafileHeatmap.gridStart,
             today: nafileHeatmap.today,
-            series: nafileHeatmap.series,
+            series: isPremium
+                ? nafileHeatmap.series
+                : fakeHeatmapSeries('nafileYearly', nafileHeatmap.series.length),
             onLockedTap: () => _showPremiumLockedSnackbar(lang, 'statsYearlyPremiumLocked'),
             titleKey: 'nafileYearlyHeatmapTitle',
             accentColor: AppTheme.nafileAccent,
@@ -357,10 +377,15 @@ class _ChartCard extends StatelessWidget {
   /// "Nafile prayers" instead of "Dhikr count".
   final String? axisLabel;
   /// Support-unlocked perk, same pattern as [_YearlyHeatmapCard]/
-  /// [_PdfExportButton]: dimmed + un-interactive + a small lock badge when
+  /// [_PdfExportButton]: blurred + un-interactive + a small lock badge when
   /// locked, a tap nudging toward Settings → Support via [onLockedTap].
   /// Unused by the three always-free charts (daily/weekly/nafile), which
-  /// just don't pass these — only the monthly chart does.
+  /// just don't pass these — only the monthly chart does. IMPORTANT: when
+  /// `isLocked` is true, [child] must already be built from placeholder
+  /// data (see `utils/fake_stats.dart`), not the real series — blurring
+  /// the real chart would still let its shape/relative heights leak
+  /// through, which a flat dim never did either, but this makes it
+  /// explicit rather than relying on blur strength alone.
   final bool isLocked;
   final VoidCallback? onLockedTap;
   const _ChartCard({
@@ -407,7 +432,14 @@ class _ChartCard extends StatelessWidget {
             ),
             const SizedBox(width: 2),
             Expanded(
-              child: isLocked ? Opacity(opacity: 0.35, child: IgnorePointer(child: child)) : child,
+              child: isLocked
+                  ? IgnorePointer(
+                      child: ImageFiltered(
+                        imageFilter: ui.ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                        child: child,
+                      ),
+                    )
+                  : child,
             ),
           ],
         ),
@@ -798,6 +830,12 @@ class _SimpleBarChart extends StatelessWidget {
 }
 
 class _TopDhikrsCard extends StatelessWidget {
+  /// IMPORTANT: when [isLocked] is true, pass placeholder entries (see
+  /// `utils/fake_stats.dart`'s `fakeRanking`, fed with real catalog ids —
+  /// a dhikr's name isn't private, only how many times the user actually
+  /// recited it is), not the real ranking — this card blurs it rather
+  /// than dimming it, and blur alone doesn't hide numbers as completely
+  /// as not rendering the real ones at all would.
   final List<MapEntry<String, int>> entries;
   final List<Dhikr> catalog;
   final AppLanguage lang;
@@ -865,7 +903,14 @@ class _TopDhikrsCard extends StatelessWidget {
         onTap: isLocked ? onLockedTap : null,
         child: Stack(
           children: [
-            isLocked ? Opacity(opacity: 0.35, child: IgnorePointer(child: list)) : list,
+            isLocked
+                ? IgnorePointer(
+                    child: ImageFiltered(
+                      imageFilter: ui.ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                      child: list,
+                    ),
+                  )
+                : list,
             if (isLocked)
               Positioned(
                 top: 10,
@@ -1004,11 +1049,23 @@ class _NafileWeeklyBarChart extends StatelessWidget {
 
 /// Ranked list of which nafile prayers were actually prayed this week and
 /// how many of the last 7 days each one was done — the nafile counterpart
-/// of [_TopDhikrsCard], reusing the same row layout (name + count + bar).
+/// of [_TopDhikrsCard], reusing the same row layout (name + count + bar)
+/// and the same blur-when-locked treatment.
 class _NafileBreakdownCard extends StatelessWidget {
+  /// IMPORTANT: when [isLocked] is true, pass placeholder entries (see
+  /// `utils/fake_stats.dart`'s `fakeRanking`, fed with real nafile prayer
+  /// ids — a prayer's name isn't private, only how many times the user
+  /// actually prayed it is), not the real breakdown.
   final List<MapEntry<String, int>> entries;
   final AppLanguage lang;
-  const _NafileBreakdownCard({required this.entries, required this.lang});
+  final bool isLocked;
+  final VoidCallback? onLockedTap;
+  const _NafileBreakdownCard({
+    required this.entries,
+    required this.lang,
+    this.isLocked = false,
+    this.onLockedTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1027,40 +1084,66 @@ class _NafileBreakdownCard extends StatelessWidget {
     }
     final maxVal = entries.first.value;
 
+    final list = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            S.t(lang, 'nafileMostPrayedTitle').toUpperCase(),
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  letterSpacing: 0.4,
+                  fontWeight: FontWeight.w700,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+          ),
+          const SizedBox(height: 8),
+          for (final entry in entries)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: _NafileBreakdownRow(
+                name: nafilePrayers
+                    .firstWhere(
+                      (p) => p.id == entry.key,
+                      orElse: () => NafilePrayer(
+                        id: entry.key,
+                        name: {'en': entry.key},
+                        rekat: const {},
+                        bestTime: const {},
+                        description: const {},
+                      ),
+                    )
+                    .localizedName(lang),
+                countLabel: S.t(lang, 'timesUnit', {'n': '${entry.value}'}),
+                fraction: maxVal == 0 ? 0 : entry.value / maxVal,
+              ),
+            ),
+        ],
+      ),
+    );
+
     return Card(
       clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      child: InkWell(
+        onTap: isLocked ? onLockedTap : null,
+        child: Stack(
           children: [
-            Text(
-              S.t(lang, 'nafileMostPrayedTitle').toUpperCase(),
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    letterSpacing: 0.4,
-                    fontWeight: FontWeight.w700,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-            ),
-            const SizedBox(height: 8),
-            for (final entry in entries)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: _NafileBreakdownRow(
-                  name: nafilePrayers
-                      .firstWhere(
-                        (p) => p.id == entry.key,
-                        orElse: () => NafilePrayer(
-                          id: entry.key,
-                          name: {'en': entry.key},
-                          rekat: const {},
-                          bestTime: const {},
-                          description: const {},
-                        ),
-                      )
-                      .localizedName(lang),
-                  countLabel: S.t(lang, 'timesUnit', {'n': '${entry.value}'}),
-                  fraction: maxVal == 0 ? 0 : entry.value / maxVal,
+            isLocked
+                ? IgnorePointer(
+                    child: ImageFiltered(
+                      imageFilter: ui.ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                      child: list,
+                    ),
+                  )
+                : list,
+            if (isLocked)
+              Positioned(
+                top: 10,
+                right: 10,
+                child: Icon(
+                  Icons.lock_outline,
+                  size: 16,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
           ],
@@ -1133,6 +1216,11 @@ class _YearlyHeatmapCard extends StatelessWidget {
   final bool isLocked;
   final DateTime gridStart;
   final DateTime today;
+  /// IMPORTANT: when [isLocked] is true, pass a placeholder series (see
+  /// `utils/fake_stats.dart`'s `fakeHeatmapSeries`), not the real one —
+  /// this card blurs it rather than dimming it, and blur alone doesn't
+  /// hide a shape/pattern as completely as not rendering the real data at
+  /// all would.
   final List<int> series;
   final VoidCallback onLockedTap;
   /// l10n key for the header text; defaults to the dhikr heatmap's own
@@ -1247,7 +1335,14 @@ class _YearlyHeatmapCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              isLocked ? Opacity(opacity: 0.35, child: IgnorePointer(child: grid)) : grid,
+              isLocked
+                  ? IgnorePointer(
+                      child: ImageFiltered(
+                        imageFilter: ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                        child: grid,
+                      ),
+                    )
+                  : grid,
             ],
           ),
         ),
