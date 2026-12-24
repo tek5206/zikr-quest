@@ -42,31 +42,17 @@ class _MainShellState extends ConsumerState<MainShell> {
   ];
 
   /// Tints a line-art PNG icon, dimmed when its destination isn't selected.
-  /// The bar itself is now a card-colored floating pill (see
-  /// [_glassNavBar]) that flips with the theme — white in light mode,
-  /// [AppTheme.navy] in dark mode — so a flat/unselected icon has to flip
-  /// with it too: a muted dark tint to read against the light-mode bar, a
-  /// light tint to read against the dark-mode one. (In practice every call
-  /// site passes `selected: false` — the selected destination's flat icon
-  /// is faded out to nothing here, its raised look drawn separately by
-  /// [_overlayBubbleRow] instead — but the parameter is kept so this still
-  /// does the right thing if that ever changes.)
-  static Widget _navIcon(
-    String asset, {
-    required bool selected,
-    required bool isDark,
-    double size = 23,
-  }) {
-    final tint = isDark
-        ? Colors.white.withAlpha(selected ? 255 : 191)
-        : AppTheme.charcoalNavy.withAlpha(selected ? 255 : 140);
+  /// White rather than a dark tone — the bar itself is now a dark floating
+  /// pill (see [_glassNavBar]), so a flat/unselected icon needs to read
+  /// against that dark fill rather than the old light-gold one.
+  static Widget _navIcon(String asset, {required bool selected, double size = 23}) {
     return Opacity(
       opacity: selected ? 1 : 0.75,
       child: Image.asset(
         asset,
         width: size,
         height: size,
-        color: tint,
+        color: selected ? AppTheme.navy : Colors.white,
         colorBlendMode: BlendMode.srcIn,
       ),
     );
@@ -79,7 +65,7 @@ class _MainShellState extends ConsumerState<MainShell> {
   /// above the whole Scaffold (see that method's doc comment for why) —
   /// so here a selected item just fades its own flat icon+label out to
   /// nothing, leaving that slot for the overlay to fill in.
-  Widget _sideItem(String asset, String label, int index, {required bool isDark}) {
+  Widget _sideItem(String asset, String label, int index) {
     final selected = _index == index;
     return InkWell(
       borderRadius: BorderRadius.circular(16),
@@ -99,7 +85,7 @@ class _MainShellState extends ConsumerState<MainShell> {
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
-                _navIcon(asset, selected: false, isDark: isDark),
+                _navIcon(asset, selected: false),
                 const SizedBox(height: 3),
                 Text(
                   label,
@@ -108,9 +94,7 @@ class _MainShellState extends ConsumerState<MainShell> {
                   style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w500,
-                    color: isDark
-                        ? Colors.white.withAlpha(168)
-                        : AppTheme.charcoalNavy.withAlpha(158),
+                    color: Colors.white.withAlpha(168),
                     decoration: TextDecoration.none,
                   ),
                 ),
@@ -142,7 +126,7 @@ class _MainShellState extends ConsumerState<MainShell> {
   /// rebuilds the exact same Expanded/slot/Expanded skeleton as the real
   /// nav row so a slot here lines up pixel-for-pixel with its counterpart
   /// below, without having to hand-compute spaceEvenly math.
-  Widget _overlayBubbleRow(AppLanguage lang, {required bool isDark}) {
+  Widget _overlayBubbleRow(AppLanguage lang) {
     Widget slot(String asset, String label, int index) {
       final selected = _index == index;
       return SizedBox(
@@ -170,16 +154,16 @@ class _MainShellState extends ConsumerState<MainShell> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      _navBubble(asset, isDark: isDark),
+                      _navBubble(asset),
                       const SizedBox(height: 5),
                       Text(
                         label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w800,
-                          color: isDark ? Colors.white : AppTheme.charcoalNavy,
+                          color: Colors.white,
                           decoration: TextDecoration.none,
                         ),
                       ),
@@ -234,29 +218,25 @@ class _MainShellState extends ConsumerState<MainShell> {
   }
 
   /// The bubble any selected destination's icon pops up into — Home
-  /// included, now that every destination shares one look: a plain
-  /// card-colored circle ([AppTheme.cardColor] — white in light mode,
-  /// [AppTheme.navy] in dark mode, the same fill the bar itself uses, see
-  /// [_glassNavBar]) that reads as "raised" purely through its own drop
-  /// shadow, with the icon inside it picked out in a brand accent so the
-  /// selected destination still pops against the otherwise-neutral bubble.
-  /// That accent is [AppTheme.gold] in dark mode (plenty of contrast
-  /// against the dark navy fill there) but [AppTheme.ochre] — a darker,
-  /// more saturated relative of gold, already reserved elsewhere in
-  /// [AppTheme] for exactly this "gold reads too pale on a white card"
-  /// case — in light mode, where a flat gold icon on a white circle
-  /// measures under 2:1 contrast and all but disappears.
-  Widget _navBubble(String asset, {required bool isDark}) {
+  /// included, now that every destination shares one look: a gold-to-ochre
+  /// gradient fill (the bar itself is dark now, so this is what carries the
+  /// brand's warm accent) with a dark icon for contrast on top of it, and a
+  /// drop shadow to sell the "floating above the bar" effect.
+  Widget _navBubble(String asset) {
     return Container(
       width: 58,
       height: 58,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppTheme.cardColor(context),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppTheme.gold, AppTheme.ochre],
+        ),
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: AppTheme.charcoalNavy.withAlpha(isDark ? 140 : 56),
+            color: AppTheme.gold.withAlpha(110),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -266,21 +246,17 @@ class _MainShellState extends ConsumerState<MainShell> {
         asset,
         width: 28,
         height: 28,
-        color: isDark ? AppTheme.gold : AppTheme.ochre,
+        color: AppTheme.charcoalNavy,
         colorBlendMode: BlendMode.srcIn,
       ),
     );
   }
 
-  /// The nav bar itself: a fully-rounded floating pill inset from the
-  /// screen edges on every side — the tab content scrolls underneath it
-  /// (Scaffold below has `extendBody: true`, and each tab reserves bottom
-  /// padding via AppTheme.navBarClearance so its last item never sits
-  /// under it). Its fill is [AppTheme.cardColor] — the same
-  /// white-in-light/navy-in-dark formula every card in the app already
-  /// uses — rather than a permanently dark fill, so the bar now reads as a
-  /// light floating card sitting over the page in light mode (matching the
-  /// raised-bubble reference look) and still as a dark one at night. Forced
+  /// The nav bar itself: a dark, fully-rounded floating pill inset from the
+  /// screen edges on every side (rather than the old edge-to-edge glass
+  /// bar) — the tab content scrolls underneath it (Scaffold below has
+  /// `extendBody: true`, and each tab reserves bottom padding via
+  /// AppTheme.navBarClearance so its last item never sits under it). Forced
   /// to stay left-to-right regardless of the app's language — unlike the
   /// screen content, chrome like this shouldn't mirror in Arabic (see the
   /// same treatment on AppBar leading icons).
@@ -293,7 +269,7 @@ class _MainShellState extends ConsumerState<MainShell> {
   /// margin/SafeArea handling here and in [_overlayBubbleRow] must stay in
   /// lockstep (same numbers, same order) or the floating bubble drifts out
   /// of alignment with the pill's own slots.
-  Widget _glassNavBar(Widget navBar, {required bool isDark}) {
+  Widget _glassNavBar(Widget navBar) {
     return Directionality(
       textDirection: TextDirection.ltr,
       child: SafeArea(
@@ -310,7 +286,7 @@ class _MainShellState extends ConsumerState<MainShell> {
               borderRadius: BorderRadius.circular(34),
               boxShadow: [
                 BoxShadow(
-                  color: AppTheme.charcoalNavy.withAlpha(isDark ? 110 : 46),
+                  color: AppTheme.charcoalNavy.withAlpha(110),
                   blurRadius: 22,
                   offset: const Offset(0, 10),
                 ),
@@ -319,8 +295,16 @@ class _MainShellState extends ConsumerState<MainShell> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(34),
               child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: AppTheme.cardColor(context),
+                decoration: const BoxDecoration(
+                  // A top-to-bottom gradient between two very close dark
+                  // shades rather than a flat fill -- just enough depth to
+                  // read as a solid object, not a flat cutout, without it
+                  // looking glassy.
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [AppTheme.charcoalNavy, AppTheme.navy],
+                  ),
                 ),
                 child: navBar,
               ),
@@ -334,7 +318,6 @@ class _MainShellState extends ConsumerState<MainShell> {
   @override
   Widget build(BuildContext context) {
     final lang = ref.watch(languageProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Stack(
       // The Scaffold is unchanged from before (see _glassNavBar's and
       // _sideItem's doc comments for why); _overlayBubbleRow is a second,
@@ -361,32 +344,31 @@ class _MainShellState extends ConsumerState<MainShell> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        _sideItem('assets/icons/tasbih.png', S.t(lang, 'dhikrsTab'), 1, isDark: isDark),
-                        _sideItem('assets/icons/allah.png', S.t(lang, 'namesTab'), 2, isDark: isDark),
+                        _sideItem('assets/icons/tasbih.png', S.t(lang, 'dhikrsTab'), 1),
+                        _sideItem('assets/icons/allah.png', S.t(lang, 'namesTab'), 2),
                       ],
                     ),
                   ),
-                  _sideItem('assets/icons/home_nav.png', S.t(lang, 'homeTab'), 0, isDark: isDark),
+                  _sideItem('assets/icons/home_nav.png', S.t(lang, 'homeTab'), 0),
                   Expanded(
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        _sideItem('assets/icons/dua_hands.png', S.t(lang, 'duasTab'), 3, isDark: isDark),
-                        _sideItem('assets/icons/nafile.png', S.t(lang, 'nafileTab'), 4, isDark: isDark),
+                        _sideItem('assets/icons/dua_hands.png', S.t(lang, 'duasTab'), 3),
+                        _sideItem('assets/icons/nafile.png', S.t(lang, 'nafileTab'), 4),
                       ],
                     ),
                   ),
                 ],
               ),
             ),
-            isDark: isDark,
           ),
         ),
         Positioned(
           left: 0,
           right: 0,
           bottom: 0,
-          child: _overlayBubbleRow(lang, isDark: isDark),
+          child: _overlayBubbleRow(lang),
         ),
       ],
     );
