@@ -13,11 +13,14 @@ import '../widgets/app_logo.dart';
 import '../widgets/ltr_app_bar.dart';
 
 /// Where "Premium'a Geç" (Upgrade to Premium) actually happens: reached
-/// from Settings, and from the "unlock with Support" prompts on the
-/// bead-skin picker and the stats screen's PDF-export button. Shows the
-/// single lifetime "Destekle" purchase — a one-time, non-subscription
-/// product, never a recurring plan — with the store's own localized price
-/// once it's configured, and starts the purchase when tapped. The
+/// from Settings, and from the "unlock with Support" prompts throughout
+/// the app. Shows three one-time, non-subscription "Destekle" price tiers
+/// — not three feature tiers, all three unlock the exact same premium set
+/// — so someone who'd be put off by a single, higher price still has an
+/// accessible way in, while someone who wants to give more still can. The
+/// middle tier is picked by default and marked "Recommended". Each tile
+/// shows the store's own localized price once it's configured there, or a
+/// cosmetic target price until then (see `purchase_service.dart`). The
 /// purchase's actual result (success/failure) is handled app-wide by the
 /// stream listener in app.dart, not here — this screen only starts the
 /// request and lets the resulting unlocked state (watched from
@@ -31,6 +34,7 @@ class SupportScreen extends ConsumerStatefulWidget {
 
 class _SupportScreenState extends ConsumerState<SupportScreen> {
   bool _busy = false;
+  SupportTier _selectedTier = SupportTier.regular;
 
   void _showSnack(String text) {
     if (!mounted) return;
@@ -69,7 +73,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
   Widget build(BuildContext context) {
     final lang = ref.watch(languageProvider);
     final unlocked = ref.watch(premiumUnlockedProvider);
-    final supportAsync = ref.watch(supportProductProvider);
+    final catalogAsync = ref.watch(supportCatalogProvider);
 
     return Scaffold(
       appBar: LtrAppBar(AppBar(title: Text(S.t(lang, 'supportScreenTitle')))),
@@ -97,13 +101,15 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
           if (unlocked)
             _UnlockedBanner(text: S.t(lang, 'supportAlreadyUnlocked'))
           else
-            supportAsync.when(
-              data: (info) => _SupportOffer(
-                info: info,
+            catalogAsync.when(
+              data: (catalog) => _SupportOffer(
+                catalog: catalog,
                 busy: _busy,
                 lang: lang,
+                selectedTier: _selectedTier,
+                onSelectTier: (tier) => setState(() => _selectedTier = tier),
                 onBuy: _buy,
-                onRetry: () => ref.invalidate(supportProductProvider),
+                onRetry: () => ref.invalidate(supportCatalogProvider),
               ),
               loading: () => const Padding(
                 padding: EdgeInsets.symmetric(vertical: 16),
@@ -112,7 +118,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
               error: (_, __) => _ErrorSection(
                 text: S.t(lang, 'supportUnavailable'),
                 lang: lang,
-                onRetry: () => ref.invalidate(supportProductProvider),
+                onRetry: () => ref.invalidate(supportCatalogProvider),
               ),
             ),
           const SizedBox(height: 20),
@@ -442,46 +448,71 @@ class _UnlockedBanner extends StatelessWidget {
   }
 }
 
-/// The single lifetime offer card plus, directly under it, the action area
-/// — a real "Continue" button with the store's price once the product is
-/// configured, or the not-found/unavailable/retry treatment otherwise.
+/// The three tier tiles plus, directly under them, the action area — a
+/// real "Continue" button for the currently-selected tier with the store's
+/// price once that tier's product is configured, or the
+/// not-found/unavailable/retry treatment otherwise.
 ///
-/// Until the product actually exists in both store consoles, there is no
-/// real store price to show on its card — this target price is shown there
-/// instead so the pricing design reads as finished rather than blank. It's
-/// cosmetic only: the "Continue" button below the card still reflects the
-/// real purchasability of the product, and once its store listing is live
-/// the card switches to the store's own localized price automatically.
-const String _kLifetimeTargetPrice = '£19.99';
-
+/// Until a tier's product actually exists in both store consoles, there is
+/// no real store price to show on its tile — a target price is shown
+/// there instead so the pricing design reads as finished rather than
+/// blank. It's cosmetic only: the "Continue" button below still reflects
+/// the real purchasability of the selected tier, and once a tier's store
+/// listing is live its tile switches to the store's own localized price
+/// automatically.
 class _SupportOffer extends StatelessWidget {
-  final SupportProductInfo info;
+  final SupportCatalog catalog;
   final bool busy;
   final AppLanguage lang;
+  final SupportTier selectedTier;
+  final ValueChanged<SupportTier> onSelectTier;
   final Future<void> Function(ProductDetails) onBuy;
   final VoidCallback onRetry;
 
   const _SupportOffer({
-    required this.info,
+    required this.catalog,
     required this.busy,
     required this.lang,
+    required this.selectedTier,
+    required this.onSelectTier,
     required this.onBuy,
     required this.onRetry,
   });
 
+  static const Map<SupportTier, String> _targetPrices = {
+    SupportTier.small: '£4.99',
+    SupportTier.regular: '£9.99',
+    SupportTier.large: '£19.99',
+  };
+
+  static const Map<SupportTier, String> _titleKeys = {
+    SupportTier.small: 'supportTierSmallTitle',
+    SupportTier.regular: 'supportTierRegularTitle',
+    SupportTier.large: 'supportTierLargeTitle',
+  };
+
   @override
   Widget build(BuildContext context) {
+    final selectedProduct = catalog.forTier(selectedTier);
+    final selectedPrice = selectedProduct?.price ?? _targetPrices[selectedTier]!;
+
     return Column(
       children: [
-        _LifetimeOfferCard(
-          title: S.t(lang, 'premiumLifetimePlanTitle'),
-          subtitle: S.t(lang, 'premiumLifetimePlanSubtitle'),
-          price: info.product?.price ?? _kLifetimeTargetPrice,
-        ),
+        for (final tier in SupportTier.values) ...[
+          if (tier != SupportTier.values.first) const SizedBox(height: 10),
+          _TierTile(
+            title: S.t(lang, _titleKeys[tier]!),
+            price: catalog.forTier(tier)?.price ?? _targetPrices[tier]!,
+            selected: tier == selectedTier,
+            recommended: tier == SupportTier.regular,
+            lang: lang,
+            onTap: () => onSelectTier(tier),
+          ),
+        ],
         const SizedBox(height: 22),
-        switch (info.status) {
+        switch (catalog.status) {
           SupportProductStatus.available => FilledButton(
-              onPressed: busy ? null : () => onBuy(info.product!),
+              onPressed: busy || selectedProduct == null ? null : () => onBuy(selectedProduct),
               style: FilledButton.styleFrom(
                 backgroundColor: AppTheme.navy,
                 padding: const EdgeInsets.symmetric(vertical: 14),
@@ -493,7 +524,7 @@ class _SupportOffer extends StatelessWidget {
                       height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white),
                     )
-                  : Text(S.t(lang, 'supportBuyButton', {'price': info.product!.price})),
+                  : Text(S.t(lang, 'supportBuyButton', {'price': selectedPrice})),
             ),
           SupportProductStatus.notFound =>
             _ErrorSection(text: S.t(lang, 'supportProductNotFound'), lang: lang, onRetry: onRetry),
@@ -509,80 +540,122 @@ class _SupportOffer extends StatelessWidget {
   }
 }
 
-/// The lifetime offer's price tile: a solid ochre rounded card with name,
-/// subtitle and price. Not selectable or tappable — there's only ever one
-/// offer to show.
-class _LifetimeOfferCard extends StatelessWidget {
+/// One selectable price tier row: a radio-style leading indicator, the
+/// tier's name (plus a small "Recommended" badge on the middle tier) and
+/// the shared "one-time payment" subtitle on the left, its price on the
+/// right. The selected tile gets the same solid ochre "hero" treatment
+/// the single lifetime offer card used to have; the other two stay as
+/// plain outlined rows so the selected one keeps drawing the eye.
+class _TierTile extends StatelessWidget {
   final String title;
-  final String subtitle;
-  final String? price;
+  final String price;
+  final bool selected;
+  final bool recommended;
+  final AppLanguage lang;
+  final VoidCallback onTap;
 
-  const _LifetimeOfferCard({required this.title, required this.subtitle, required this.price});
+  const _TierTile({
+    required this.title,
+    required this.price,
+    required this.selected,
+    required this.recommended,
+    required this.lang,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-      decoration: BoxDecoration(
-        color: AppTheme.ochre,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.ochre.withAlpha(90),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 17,
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = isDark ? AppTheme.gold : AppTheme.navy;
+    final subtitleColor =
+        selected ? Colors.white.withAlpha(225) : Theme.of(context).colorScheme.onSurfaceVariant;
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: selected ? AppTheme.ochre : null,
+          borderRadius: BorderRadius.circular(16),
+          border: selected
+              ? null
+              : Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: AppTheme.ochre.withAlpha(90),
+                    blurRadius: 14,
+                    offset: const Offset(0, 6),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: TextStyle(color: Colors.white.withAlpha(225), fontSize: 12.5),
-                ),
-              ],
+                ]
+              : null,
+        ),
+        child: Row(
+          children: [
+            Icon(
+              selected ? Icons.check_circle_rounded : Icons.circle_outlined,
+              color: selected ? Colors.white : Theme.of(context).colorScheme.onSurfaceVariant,
+              size: 22,
             ),
-          ),
-          const SizedBox(width: 10),
-          _PricePill(price: price),
-        ],
-      ),
-    );
-  }
-}
-
-class _PricePill extends StatelessWidget {
-  final String? price;
-  const _PricePill({required this.price});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-      decoration: BoxDecoration(
-        color: Colors.white.withAlpha(60),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Text(
-        // While a plan's store listing isn't configured yet (or the store
-        // can't be reached), there's no real price to show — an em dash
-        // reads as "pending" without implying a broken price.
-        price ?? '—',
-        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          title,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 15,
+                            color: selected ? Colors.white : null,
+                          ),
+                        ),
+                      ),
+                      if (recommended) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: selected ? Colors.white.withAlpha(60) : AppTheme.gold.withAlpha(40),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            S.t(lang, 'supportRecommendedBadge'),
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              color: selected ? Colors.white : AppTheme.ochre,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    S.t(lang, 'premiumLifetimePlanSubtitle'),
+                    style: TextStyle(fontSize: 12, color: subtitleColor),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              price,
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 16,
+                color: selected ? Colors.white : accent,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

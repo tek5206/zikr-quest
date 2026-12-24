@@ -1,28 +1,55 @@
 import 'package:in_app_purchase/in_app_purchase.dart';
 
-/// Premium is a single lifetime, one-time "Destekle" (Support) purchase —
-/// never a subscription, matching what the app's own marketing/website
-/// says. It unlocks every premium bead skin, the PDF stats export, the
-/// yearly heatmap and cloud backup (see [premiumUnlockedProvider] in
-/// bead_skin_provider.dart).
+/// Premium is a one-time, non-subscription "Destekle" (Support) purchase —
+/// three different one-time price points, not three different feature
+/// tiers: any of the three unlocks the exact same premium set (every
+/// premium bead skin, the PDF stats export, the yearly heatmaps, the
+/// locked stats sections, cloud backup — see [premiumUnlockedProvider] in
+/// bead_skin_provider.dart). A single price turns away anyone who finds it
+/// too steep, so this instead lets someone support at whatever level
+/// actually suits them, same as e.g. a "buy me a coffee/meal/feast" picker
+/// — the middle tier is the one the screen nudges people toward as the
+/// recommended default.
 ///
-/// This exact identifier must be created in both App Store Connect and
-/// Google Play Console as a non-consumable (iOS) / managed (Android)
-/// in-app product before [PurchaseService.querySupportProduct] will report
-/// it as [SupportProductStatus.available]. Until then it reports
-/// [SupportProductStatus.notFound], which the UI shows plainly rather than
-/// letting the user tap into a purchase that can't succeed.
-const String kSupportProductId = 'com.enes.zikrquest.support';
+/// Each identifier must be created in both App Store Connect and Google
+/// Play Console as a non-consumable (iOS) / managed (Android) in-app
+/// product before [PurchaseService.querySupportProducts] will report it as
+/// found. Until then its tile still shows (with a cosmetic target price —
+/// see `support_screen.dart`), but can't actually be bought.
+enum SupportTier { small, regular, large }
+
+extension SupportTierProductId on SupportTier {
+  String get productId => switch (this) {
+        SupportTier.small => kSupportSmallProductId,
+        SupportTier.regular => kSupportRegularProductId,
+        SupportTier.large => kSupportLargeProductId,
+      };
+}
+
+const String kSupportSmallProductId = 'com.enes.zikrquest.support_small';
+// Kept as the original single-product id from before the 3-tier pricing
+// redesign, so a store listing already created under this id (if any)
+// keeps working as the "regular"/recommended tier rather than orphaning it.
+const String kSupportRegularProductId = 'com.enes.zikrquest.support';
+const String kSupportLargeProductId = 'com.enes.zikrquest.support_large';
+
+const List<String> kSupportProductIds = [
+  kSupportSmallProductId,
+  kSupportRegularProductId,
+  kSupportLargeProductId,
+];
 
 enum SupportProductStatus {
-  /// Still asking the store for its listing.
+  /// Still asking the store for its listings.
   loading,
 
-  /// Found, with a localized price ready to show.
+  /// The store answered and at least one of the three tiers was found —
+  /// each tier's own [SupportCatalog.productsById] entry (or lack of one)
+  /// decides whether that specific tile is actually buyable.
   available,
 
-  /// The store answered, but has no product with this id — the expected
-  /// state until it's created in both store consoles.
+  /// The store answered, but none of the three ids exist yet — the
+  /// expected state until they're created in both store consoles.
   notFound,
 
   /// The device/platform can't reach a store at all right now (e.g. no
@@ -30,17 +57,23 @@ enum SupportProductStatus {
   storeUnavailable,
 }
 
-class SupportProductInfo {
+/// All three tiers' store listings at once. [productsById] only holds
+/// entries the store actually returned — a tier whose id isn't in it yet
+/// (most likely all three, until the products are created in the store
+/// consoles) just shows its cosmetic target price instead of a real one.
+class SupportCatalog {
   final SupportProductStatus status;
-  final ProductDetails? product;
-  const SupportProductInfo(this.status, [this.product]);
+  final Map<String, ProductDetails> productsById;
+  const SupportCatalog(this.status, this.productsById);
+
+  ProductDetails? forTier(SupportTier tier) => productsById[tier.productId];
 }
 
 /// Thin wrapper around the `in_app_purchase` plugin, scoped to the app's
-/// single premium product. Keeping all store calls behind one small class
-/// (rather than spreading `InAppPurchase.instance` calls across screens) is
-/// what makes it possible to swap in server-side receipt verification later
-/// without touching any UI code.
+/// three support-tier products. Keeping all store calls behind one small
+/// class (rather than spreading `InAppPurchase.instance` calls across
+/// screens) is what makes it possible to swap in server-side receipt
+/// verification later without touching any UI code.
 class PurchaseService {
   final InAppPurchase _iap = InAppPurchase.instance;
 
@@ -50,16 +83,17 @@ class PurchaseService {
   /// matter which screen is on top when the store responds.
   Stream<List<PurchaseDetails>> get purchaseStream => _iap.purchaseStream;
 
-  /// Looks up the Support product's store listing.
-  Future<SupportProductInfo> querySupportProduct() async {
+  /// Looks up all three support tiers' store listings in one query.
+  Future<SupportCatalog> querySupportProducts() async {
     if (!await _iap.isAvailable()) {
-      return const SupportProductInfo(SupportProductStatus.storeUnavailable);
+      return const SupportCatalog(SupportProductStatus.storeUnavailable, {});
     }
-    final response = await _iap.queryProductDetails({kSupportProductId});
+    final response = await _iap.queryProductDetails(kSupportProductIds.toSet());
     if (response.productDetails.isEmpty) {
-      return const SupportProductInfo(SupportProductStatus.notFound);
+      return const SupportCatalog(SupportProductStatus.notFound, {});
     }
-    return SupportProductInfo(SupportProductStatus.available, response.productDetails.first);
+    final byId = {for (final p in response.productDetails) p.id: p};
+    return SupportCatalog(SupportProductStatus.available, byId);
   }
 
   Future<void> buy(ProductDetails product) {
