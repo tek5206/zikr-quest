@@ -32,22 +32,24 @@ class ZikrQuestApp extends ConsumerStatefulWidget {
   ConsumerState<ZikrQuestApp> createState() => _ZikrQuestAppState();
 }
 
-class _ZikrQuestAppState extends ConsumerState<ZikrQuestApp> {
+class _ZikrQuestAppState extends ConsumerState<ZikrQuestApp> with WidgetsBindingObserver {
   StreamSubscription<Uri?>? _widgetClickSub;
   StreamSubscription<List<PurchaseDetails>>? _purchaseSub;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     // Uygulama widget'a dokunularak soğuk başlatıldıysa (cold start):
     HomeWidget.initiallyLaunchedFromHomeWidget().then(_openFromHomeWidget);
     // Uygulama zaten açıkken widget'a dokunulduysa (warm start):
     _widgetClickSub = HomeWidget.widgetClicked.listen(_openFromHomeWidget);
 
-    // "Destekle" satın alımı: bu akış, satın alma hangi ekrandan
-    // başlatılmış olursa olsun (ya da hiç başlatılmamışsa — bir önceki
-    // kurulumdan geri yüklenen bir satın alma için de) uygulama açıkken
-    // her zaman dinlenir, tek bir yerden.
+    // Premium satın alımı (Aylık/Yıllık abonelik ya da Ömür Boyu): bu akış,
+    // satın alma hangi ekrandan başlatılmış olursa olsun (ya da hiç
+    // başlatılmamışsa — bir önceki kurulumdan geri yüklenen ya da arka
+    // planda sessizce yenilenen bir abonelik için de) uygulama açıkken her
+    // zaman dinlenir, tek bir yerden.
     _purchaseSub = ref.read(purchaseServiceProvider).purchaseStream.listen(
           _handlePurchaseUpdates,
           onError: (_) {},
@@ -61,19 +63,31 @@ class _ZikrQuestAppState extends ConsumerState<ZikrQuestApp> {
     ref.read(purchaseServiceProvider).restore().catchError((_) {});
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Bir aboneliğin süresi, uygulama arka plandayken (bir yenileme olayı
+    // hiç gelmeden) sessizce dolabilir — her ön plana dönüşte istemci
+    // tarafı son kullanma tarihini yeniden kontrol et, bkz.
+    // PremiumUnlockNotifier.refresh.
+    if (state == AppLifecycleState.resumed) {
+      ref.read(premiumStateProvider.notifier).refresh();
+    }
+  }
+
   Future<void> _handlePurchaseUpdates(List<PurchaseDetails> purchases) async {
     final purchaseService = ref.read(purchaseServiceProvider);
     for (final purchase in purchases) {
-      if (kSupportProductIds.contains(purchase.productID) &&
+      final plan = _planForProductId(purchase.productID);
+      if (plan != null &&
           (purchase.status == PurchaseStatus.purchased ||
               purchase.status == PurchaseStatus.restored)) {
         // Not: doğrulama burada istemci tarafında yapılıyor (sunucu tarafı
         // makbuz doğrulaması yok) — bu, ücretli içerik kilidi açan değil,
         // geliştiriciyi "destekleme" amaçlı, hepsi aynı kilidi açan üç
-        // farklı fiyatlı ömür boyu ürün için kabul edilebilir bir
-        // basitleştirme; yüksek değerli bir ürün eklenirse bu noktaya
-        // sunucu tarafı doğrulama eklenmeli.
-        await ref.read(premiumUnlockedProvider.notifier).unlock();
+        // farklı planlık (Aylık/Yıllık/Ömür Boyu) ürün için kabul
+        // edilebilir bir basitleştirme; yüksek değerli bir ürün eklenirse
+        // bu noktaya sunucu tarafı doğrulama eklenmeli.
+        await ref.read(premiumStateProvider.notifier).activate(plan);
         // Only a genuinely new purchase, never the silent restore that runs
         // on every app start — otherwise this event would fire again for an
         // existing supporter each time they open the app.
@@ -83,6 +97,13 @@ class _ZikrQuestAppState extends ConsumerState<ZikrQuestApp> {
       }
       await purchaseService.completePurchase(purchase);
     }
+  }
+
+  PremiumPlan? _planForProductId(String id) {
+    for (final p in PremiumPlan.values) {
+      if (p.productId == id) return p;
+    }
+    return null;
   }
 
   void _openFromHomeWidget(Uri? uri) {
@@ -109,6 +130,7 @@ class _ZikrQuestAppState extends ConsumerState<ZikrQuestApp> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _widgetClickSub?.cancel();
     _purchaseSub?.cancel();
     super.dispose();

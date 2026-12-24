@@ -574,6 +574,30 @@ class DhikrRepository {
 
   Future<void> setHasPremiumBeadSkins(bool value) => _metaBox.put('hasPremiumBeadSkins', value);
 
+  /// Which premium plan (if any) is on file — 'none', 'monthly', 'annual'
+  /// or 'lifetime' (see [PremiumPlan] in purchase_service.dart). Kept
+  /// separate from the legacy [hasPremiumBeadSkins] flag so a supporter
+  /// from before Monthly/Annual/Lifetime existed (who only ever has that
+  /// flag set, with this left at its default) keeps their premium status
+  /// with no migration needed — [PremiumUnlockNotifier] treats that
+  /// specific combination as lifetime.
+  String get premiumPlanCode => _metaBox.get('premiumPlanCode', defaultValue: 'none') as String;
+
+  Future<void> setPremiumPlanCode(String code) => _metaBox.put('premiumPlanCode', code);
+
+  /// For a Monthly/Annual plan only (null otherwise): the client-side
+  /// estimated date the current subscription period runs out. This app has
+  /// no server-side receipt verification (see purchase_service.dart), so
+  /// it's a device-clock approximation set on every purchase/restore/
+  /// renewal event, not a date read from the store itself.
+  DateTime? get premiumExpiry {
+    final millis = _metaBox.get('premiumExpiryMillis') as int?;
+    return millis == null ? null : DateTime.fromMillisecondsSinceEpoch(millis);
+  }
+
+  Future<void> setPremiumExpiry(DateTime? expiry) =>
+      _metaBox.put('premiumExpiryMillis', expiry?.millisecondsSinceEpoch);
+
   // ---- Hatırlatmalar (reminders) ----
 
   /// Kullanıcının eklediği günlük hatırlatma saatleri, en erkenden en geç

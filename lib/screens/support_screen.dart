@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:intl/intl.dart';
 
+import '../constants/legal_links.dart';
 import '../l10n/app_language.dart';
 import '../l10n/strings.dart';
 import '../services/purchase_service.dart';
@@ -10,21 +12,23 @@ import '../state/locale_provider.dart';
 import '../state/purchase_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_logo.dart';
+import '../widgets/legal_links_card.dart' show openLegalLink;
 import '../widgets/ltr_app_bar.dart';
 
 /// Where "Premium'a Geç" (Upgrade to Premium) actually happens: reached
 /// from Settings, and from the "unlock with Support" prompts throughout
-/// the app. Shows three one-time, non-subscription "Destekle" price tiers
-/// — not three feature tiers, all three unlock the exact same premium set
-/// — so someone who'd be put off by a single, higher price still has an
-/// accessible way in, while someone who wants to give more still can. The
-/// middle tier is picked by default and marked "Recommended". Each tile
-/// shows the store's own localized price once it's configured there, or a
-/// cosmetic target price until then (see `purchase_service.dart`). The
-/// purchase's actual result (success/failure) is handled app-wide by the
-/// stream listener in app.dart, not here — this screen only starts the
-/// request and lets the resulting unlocked state (watched from
-/// [premiumUnlockedProvider]) redraw itself underneath.
+/// the app. Shows three premium plans — Monthly and Annual (auto-renewing
+/// subscriptions) and Lifetime (a one-time purchase) — all unlocking the
+/// exact same premium set, so someone can pick whatever commitment level
+/// actually suits them. Lifetime is picked by default and marked
+/// "Bestseller"; Annual carries a "Save {percent}%" badge against paying
+/// monthly all year. Each tile shows the store's own localized price once
+/// it's configured there, or a cosmetic target price until then (see
+/// `purchase_service.dart`). The purchase's actual result (success/
+/// failure) is handled app-wide by the stream listener in app.dart, not
+/// here — this screen only starts the request and lets the resulting
+/// unlocked state (watched from [premiumStateProvider]) redraw itself
+/// underneath.
 class SupportScreen extends ConsumerStatefulWidget {
   const SupportScreen({super.key});
 
@@ -34,7 +38,7 @@ class SupportScreen extends ConsumerStatefulWidget {
 
 class _SupportScreenState extends ConsumerState<SupportScreen> {
   bool _busy = false;
-  SupportTier _selectedTier = SupportTier.regular;
+  PremiumPlan _selectedPlan = PremiumPlan.lifetime;
 
   void _showSnack(String text) {
     if (!mounted) return;
@@ -72,8 +76,8 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
   @override
   Widget build(BuildContext context) {
     final lang = ref.watch(languageProvider);
-    final unlocked = ref.watch(premiumUnlockedProvider);
-    final catalogAsync = ref.watch(supportCatalogProvider);
+    final premiumState = ref.watch(premiumStateProvider);
+    final catalogAsync = ref.watch(premiumCatalogProvider);
 
     return Scaffold(
       appBar: LtrAppBar(AppBar(title: Text(S.t(lang, 'supportScreenTitle')))),
@@ -98,18 +102,18 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
           const SizedBox(height: 24),
           _FeatureComparisonTable(lang: lang),
           const SizedBox(height: 32),
-          if (unlocked)
-            _UnlockedBanner(text: S.t(lang, 'supportAlreadyUnlocked'))
+          if (premiumState.isActive)
+            _UnlockedBanner(lang: lang, plan: premiumState.plan!, expiry: premiumState.expiry)
           else
             catalogAsync.when(
-              data: (catalog) => _SupportOffer(
+              data: (catalog) => _PremiumOffer(
                 catalog: catalog,
                 busy: _busy,
                 lang: lang,
-                selectedTier: _selectedTier,
-                onSelectTier: (tier) => setState(() => _selectedTier = tier),
+                selectedPlan: _selectedPlan,
+                onSelectPlan: (plan) => setState(() => _selectedPlan = plan),
                 onBuy: _buy,
-                onRetry: () => ref.invalidate(supportCatalogProvider),
+                onRetry: () => ref.invalidate(premiumCatalogProvider),
               ),
               loading: () => const Padding(
                 padding: EdgeInsets.symmetric(vertical: 16),
@@ -118,7 +122,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
               error: (_, __) => _ErrorSection(
                 text: S.t(lang, 'supportUnavailable'),
                 lang: lang,
-                onRetry: () => ref.invalidate(supportCatalogProvider),
+                onRetry: () => ref.invalidate(premiumCatalogProvider),
               ),
             ),
           const SizedBox(height: 20),
@@ -423,9 +427,22 @@ class _FeatureComparisonTable extends StatelessWidget {
   }
 }
 
+/// Shown once any plan is active, in place of the plan picker: which plan
+/// ("Current plan: ...") and, for a subscription, the client-side estimated
+/// renewal date (see [PremiumUnlockNotifier] — there's no server-side
+/// receipt verification in this app, so this date is an approximation, not
+/// one read from the store).
 class _UnlockedBanner extends StatelessWidget {
-  final String text;
-  const _UnlockedBanner({required this.text});
+  final AppLanguage lang;
+  final PremiumPlan plan;
+  final DateTime? expiry;
+  const _UnlockedBanner({required this.lang, required this.plan, this.expiry});
+
+  String _planTitle() => switch (plan) {
+        PremiumPlan.monthly => S.t(lang, 'premiumMonthlyPlanTitle'),
+        PremiumPlan.annual => S.t(lang, 'premiumAnnualPlanTitle'),
+        PremiumPlan.lifetime => S.t(lang, 'premiumLifetimePlanTitle'),
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -436,11 +453,33 @@ class _UnlockedBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Icon(Icons.check_circle_rounded, color: AppTheme.gold),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(text, style: const TextStyle(fontWeight: FontWeight.w600)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  S.t(lang, 'supportAlreadyUnlocked'),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  S.t(lang, 'premiumActivePlanSummary', {'plan': _planTitle()}),
+                  style: const TextStyle(fontSize: 12.5),
+                ),
+                if (expiry != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      S.t(lang, 'premiumRenewsOnLabel', {'date': DateFormat.yMMMd().format(expiry!)}),
+                      style: const TextStyle(fontSize: 12.5),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ],
       ),
@@ -448,70 +487,97 @@ class _UnlockedBanner extends StatelessWidget {
   }
 }
 
-/// The three tier tiles plus, directly under them, the action area — a
-/// real "Continue" button for the currently-selected tier with the store's
-/// price once that tier's product is configured, or the
-/// not-found/unavailable/retry treatment otherwise.
+/// The three plan tiles plus, directly under them, the action area — a
+/// real "Continue" button for the currently-selected plan with the store's
+/// price once that plan's product is configured, or the
+/// not-found/unavailable/retry treatment otherwise. Monthly/Annual also
+/// carry the required auto-renewal disclosure and Privacy/Terms links
+/// right under the button.
 ///
-/// Until a tier's product actually exists in both store consoles, there is
+/// Until a plan's product actually exists in both store consoles, there is
 /// no real store price to show on its tile — a target price is shown
 /// there instead so the pricing design reads as finished rather than
 /// blank. It's cosmetic only: the "Continue" button below still reflects
-/// the real purchasability of the selected tier, and once a tier's store
+/// the real purchasability of the selected plan, and once a plan's store
 /// listing is live its tile switches to the store's own localized price
 /// automatically.
-class _SupportOffer extends StatelessWidget {
-  final SupportCatalog catalog;
+class _PremiumOffer extends StatelessWidget {
+  final PremiumCatalog catalog;
   final bool busy;
   final AppLanguage lang;
-  final SupportTier selectedTier;
-  final ValueChanged<SupportTier> onSelectTier;
+  final PremiumPlan selectedPlan;
+  final ValueChanged<PremiumPlan> onSelectPlan;
   final Future<void> Function(ProductDetails) onBuy;
   final VoidCallback onRetry;
 
-  const _SupportOffer({
+  const _PremiumOffer({
     required this.catalog,
     required this.busy,
     required this.lang,
-    required this.selectedTier,
-    required this.onSelectTier,
+    required this.selectedPlan,
+    required this.onSelectPlan,
     required this.onBuy,
     required this.onRetry,
   });
 
-  static const Map<SupportTier, String> _targetPrices = {
-    SupportTier.small: '£4.99',
-    SupportTier.regular: '£9.99',
-    SupportTier.large: '£19.99',
+  static const Map<PremiumPlan, String> _targetPrices = {
+    PremiumPlan.monthly: '£1.99',
+    PremiumPlan.annual: '£11.99',
+    PremiumPlan.lifetime: '£24.99',
   };
 
-  static const Map<SupportTier, String> _titleKeys = {
-    SupportTier.small: 'supportTierSmallTitle',
-    SupportTier.regular: 'supportTierRegularTitle',
-    SupportTier.large: 'supportTierLargeTitle',
+  static const Map<PremiumPlan, String> _titleKeys = {
+    PremiumPlan.monthly: 'premiumMonthlyPlanTitle',
+    PremiumPlan.annual: 'premiumAnnualPlanTitle',
+    PremiumPlan.lifetime: 'premiumLifetimePlanTitle',
   };
+
+  static const Map<PremiumPlan, String> _subtitleKeys = {
+    PremiumPlan.monthly: 'premiumMonthlyPlanSubtitle',
+    PremiumPlan.annual: 'premiumAnnualPlanSubtitle',
+    PremiumPlan.lifetime: 'premiumLifetimePlanSubtitle',
+  };
+
+  // Hand-kept in sync with the cosmetic target prices above (£1.99/mo vs
+  // £11.99/yr) rather than computed from the store's own localized price
+  // strings — those arrive in whatever currency/format the store returns
+  // and parsing them back into a number just to recompute this badge isn't
+  // worth the risk of getting it wrong for some locale. Revisit this
+  // number if the real prices configured in the store consoles end up
+  // meaningfully different.
+  static const int _annualSavingsPercent = 50;
 
   @override
   Widget build(BuildContext context) {
-    final selectedProduct = catalog.forTier(selectedTier);
-    final selectedPrice = selectedProduct?.price ?? _targetPrices[selectedTier]!;
+    final selectedProduct = catalog.forPlan(selectedPlan);
+    final selectedPrice = selectedProduct?.price ?? _targetPrices[selectedPlan]!;
 
     return Column(
       children: [
-        for (final tier in SupportTier.values) ...[
-          if (tier != SupportTier.values.first) const SizedBox(height: 10),
-          _TierTile(
-            title: S.t(lang, _titleKeys[tier]!),
-            price: catalog.forTier(tier)?.price ?? _targetPrices[tier]!,
-            selected: tier == selectedTier,
-            recommended: tier == SupportTier.regular,
-            lang: lang,
-            onTap: () => onSelectTier(tier),
+        for (final plan in PremiumPlan.values) ...[
+          if (plan != PremiumPlan.values.first) const SizedBox(height: 14),
+          _PlanTile(
+            title: S.t(lang, _titleKeys[plan]!),
+            subtitle: S.t(lang, _subtitleKeys[plan]!),
+            price: catalog.forPlan(plan)?.price ?? _targetPrices[plan]!,
+            selected: plan == selectedPlan,
+            badge: switch (plan) {
+              PremiumPlan.annual => _PlanBadge.savings,
+              PremiumPlan.lifetime => _PlanBadge.bestseller,
+              PremiumPlan.monthly => _PlanBadge.none,
+            },
+            badgeText: switch (plan) {
+              PremiumPlan.annual =>
+                S.t(lang, 'premiumSavingsBadge', {'percent': '$_annualSavingsPercent'}),
+              PremiumPlan.lifetime => S.t(lang, 'premiumBestsellerBadge'),
+              PremiumPlan.monthly => null,
+            },
+            onTap: () => onSelectPlan(plan),
           ),
         ],
         const SizedBox(height: 22),
         switch (catalog.status) {
-          SupportProductStatus.available => FilledButton(
+          PremiumProductStatus.available => FilledButton(
               onPressed: busy || selectedProduct == null ? null : () => onBuy(selectedProduct),
               style: FilledButton.styleFrom(
                 backgroundColor: AppTheme.navy,
@@ -526,40 +592,49 @@ class _SupportOffer extends StatelessWidget {
                     )
                   : Text(S.t(lang, 'supportBuyButton', {'price': selectedPrice})),
             ),
-          SupportProductStatus.notFound =>
+          PremiumProductStatus.notFound =>
             _ErrorSection(text: S.t(lang, 'supportProductNotFound'), lang: lang, onRetry: onRetry),
-          SupportProductStatus.storeUnavailable =>
+          PremiumProductStatus.storeUnavailable =>
             _ErrorSection(text: S.t(lang, 'supportUnavailable'), lang: lang, onRetry: onRetry),
-          SupportProductStatus.loading => const Padding(
+          PremiumProductStatus.loading => const Padding(
               padding: EdgeInsets.symmetric(vertical: 16),
               child: Center(child: CircularProgressIndicator()),
             ),
         },
+        if (selectedPlan != PremiumPlan.lifetime) ...[
+          const SizedBox(height: 14),
+          _SubscriptionDisclosure(lang: lang),
+        ],
       ],
     );
   }
 }
 
-/// One selectable price tier row: a radio-style leading indicator, the
-/// tier's name (plus a small "Recommended" badge on the middle tier) and
-/// the shared "one-time payment" subtitle on the left, its price on the
-/// right. The selected tile gets the same solid ochre "hero" treatment
-/// the single lifetime offer card used to have; the other two stay as
-/// plain outlined rows so the selected one keeps drawing the eye.
-class _TierTile extends StatelessWidget {
+enum _PlanBadge { none, savings, bestseller }
+
+/// One selectable plan row: a radio-style leading indicator, the plan's
+/// name and its payment-cadence subtitle on the left, its price on the
+/// right. The selected tile gets the same solid ochre "hero" treatment the
+/// single lifetime offer card used to have; the other two stay as plain
+/// outlined rows so the selected one keeps drawing the eye. A plan can
+/// also carry a small ribbon badge ("Save X%"/"Bestseller") floating over
+/// its top-right corner, independent of whether it's the selected one.
+class _PlanTile extends StatelessWidget {
   final String title;
+  final String subtitle;
   final String price;
   final bool selected;
-  final bool recommended;
-  final AppLanguage lang;
+  final _PlanBadge badge;
+  final String? badgeText;
   final VoidCallback onTap;
 
-  const _TierTile({
+  const _PlanTile({
     required this.title,
+    required this.subtitle,
     required this.price,
     required this.selected,
-    required this.recommended,
-    required this.lang,
+    required this.badge,
+    required this.badgeText,
     required this.onTap,
   });
 
@@ -570,7 +645,7 @@ class _TierTile extends StatelessWidget {
     final subtitleColor =
         selected ? Colors.white.withAlpha(225) : Theme.of(context).colorScheme.onSurfaceVariant;
 
-    return InkWell(
+    final tile = InkWell(
       borderRadius: BorderRadius.circular(16),
       onTap: onTap,
       child: Container(
@@ -604,42 +679,18 @@ class _TierTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          title,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 15,
-                            color: selected ? Colors.white : null,
-                          ),
-                        ),
-                      ),
-                      if (recommended) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: selected ? Colors.white.withAlpha(60) : AppTheme.gold.withAlpha(40),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            S.t(lang, 'supportRecommendedBadge'),
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              color: selected ? Colors.white : AppTheme.ochre,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
+                  Text(
+                    title,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 15,
+                      color: selected ? Colors.white : null,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    S.t(lang, 'premiumLifetimePlanSubtitle'),
+                    subtitle,
                     style: TextStyle(fontSize: 12, color: subtitleColor),
                   ),
                 ],
@@ -657,6 +708,78 @@ class _TierTile extends StatelessWidget {
           ],
         ),
       ),
+    );
+
+    if (badge == _PlanBadge.none || badgeText == null) return tile;
+
+    final badgeColor = badge == _PlanBadge.savings ? AppTheme.gold : AppTheme.ochre;
+    final badgeTextColor = badge == _PlanBadge.savings ? AppTheme.charcoalNavy : Colors.white;
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Padding(padding: const EdgeInsets.only(top: 9), child: tile),
+        Positioned(
+          top: 0,
+          right: 14,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+            decoration: BoxDecoration(
+              color: badgeColor,
+              borderRadius: BorderRadius.circular(8),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withAlpha(40),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Text(
+              badgeText!,
+              style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: badgeTextColor),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The App Store / Play Store-required auto-renewal disclosure, shown only
+/// under the buy button when a subscription (Monthly/Annual) is the
+/// currently-selected plan — Lifetime has nothing to disclose, since it
+/// never renews. Links to the same hosted Privacy Policy / Terms of Use
+/// used elsewhere in the app (see legal_links_card.dart).
+class _SubscriptionDisclosure extends StatelessWidget {
+  final AppLanguage lang;
+  const _SubscriptionDisclosure({required this.lang});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Column(
+      children: [
+        Text(
+          S.t(lang, 'premiumSubscriptionDisclosure'),
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 11, color: color, height: 1.35),
+        ),
+        const SizedBox(height: 4),
+        Wrap(
+          alignment: WrapAlignment.center,
+          children: [
+            TextButton(
+              onPressed: () => openLegalLink(context, LegalLinks.privacyPolicy, lang),
+              child: Text(S.t(lang, 'privacyPolicyLink'), style: const TextStyle(fontSize: 11.5)),
+            ),
+            TextButton(
+              onPressed: () => openLegalLink(context, LegalLinks.termsOfUse, lang),
+              child: Text(S.t(lang, 'termsOfUseLink'), style: const TextStyle(fontSize: 11.5)),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
