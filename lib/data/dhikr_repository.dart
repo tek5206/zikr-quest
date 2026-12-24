@@ -653,6 +653,41 @@ class DhikrRepository {
     ];
   }
 
+  /// Son [weeks] adet 7 günlük dilimin her birinde kaç nafile namazı
+  /// kılındığının toplamı, en eskiden en yeniye sıralı — nafile'nin
+  /// [weeklyTotalsSeries] karşılığı.
+  List<int> nafileWeeklyTotalsSeries({int weeks = 8}) {
+    final now = DateTime.now();
+    final result = <int>[];
+    for (var w = weeks - 1; w >= 0; w--) {
+      var sum = 0;
+      for (var d = 0; d < 7; d++) {
+        sum += _nafileDoneCountOn(now.subtract(Duration(days: w * 7 + d)));
+      }
+      result.add(sum);
+    }
+    return result;
+  }
+
+  /// Son [months] takvim ayının her birinde kaç nafile namazı kılındığı,
+  /// en eskiden en yeniye sıralı — nafile'nin [monthlyTotalsSeries]
+  /// karşılığı.
+  List<int> nafileMonthlyTotalsSeries({int months = 6}) {
+    final now = DateTime.now();
+    final result = <int>[];
+    for (var m = months - 1; m >= 0; m--) {
+      final target = DateTime(now.year, now.month - m, 1);
+      final isCurrentMonth = target.year == now.year && target.month == now.month;
+      final lastDay = isCurrentMonth ? now.day : _daysInMonth(target.year, target.month);
+      var sum = 0;
+      for (var day = 1; day <= lastDay; day++) {
+        sum += _nafileDoneCountOn(DateTime(target.year, target.month, day));
+      }
+      result.add(sum);
+    }
+    return result;
+  }
+
   int _nafileDoneCountOn(DateTime date) {
     final dateStr = _dateKey(date);
     var count = 0;

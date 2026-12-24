@@ -190,12 +190,31 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     return (gridStart: gridStart, today: today, series: repo.dailyTotalsSeries(days: spanDays));
   }
 
+  /// Same grid window as [_yearlyHeatmapData], but counting nafile prayers
+  /// done instead of dhikr taps.
+  ({DateTime gridStart, DateTime today, List<int> series}) _nafileYearlyHeatmapData() {
+    final repo = ref.watch(dhikrRepositoryProvider);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    const totalDays = 371; // 53 full weeks
+    final roughStart = today.subtract(const Duration(days: totalDays - 1));
+    final mondayOffset = (roughStart.weekday - 1) % 7; // 0 if already Monday
+    final gridStart = roughStart.subtract(Duration(days: mondayOffset));
+    final spanDays = today.difference(gridStart).inDays + 1;
+    return (
+      gridStart: gridStart,
+      today: today,
+      series: repo.nafileDailyTotalsSeries(days: spanDays),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final lang = ref.watch(languageProvider);
     final stats = ref.watch(dhikrStatsProvider);
     final hasAnyActivity = stats.totalAllTime > 0;
     final heatmap = _yearlyHeatmapData();
+    final nafileHeatmap = _nafileYearlyHeatmapData();
     final isPremium = ref.watch(premiumUnlockedProvider);
 
     return Scaffold(
@@ -255,9 +274,11 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
             entries: stats.topDhikrs,
             catalog: ref.watch(dhikrListProvider),
             lang: lang,
+            isLocked: !isPremium,
+            onLockedTap: () => _showPremiumLockedSnackbar(lang, 'statsTopDhikrsPremiumLocked'),
           ),
           const SizedBox(height: 24),
-          _SectionLabel(S.t(lang, 'nafileWeeklyChartTitle')),
+          _SectionLabel(S.t(lang, 'nafileDailyChartTitle')),
           const SizedBox(height: 10),
           _ChartCard(
             lang: lang,
@@ -266,6 +287,43 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           ),
           const SizedBox(height: 10),
           _NafileBreakdownCard(entries: stats.nafileWeeklyBreakdown, lang: lang),
+          const SizedBox(height: 24),
+          _SectionLabel(S.t(lang, 'nafileWeeklyChartTitle')),
+          const SizedBox(height: 10),
+          _ChartCard(
+            lang: lang,
+            axisLabel: S.t(lang, 'nafileAxisCount'),
+            child: _SimpleBarChart(
+              values: stats.nafileWeekly,
+              lang: lang,
+              barColorOverride: AppTheme.nafileAccent,
+            ),
+          ),
+          const SizedBox(height: 24),
+          _SectionLabel(S.t(lang, 'nafileMonthlyChartTitle')),
+          const SizedBox(height: 10),
+          _ChartCard(
+            lang: lang,
+            axisLabel: S.t(lang, 'nafileAxisCount'),
+            isLocked: !isPremium,
+            onLockedTap: () => _showPremiumLockedSnackbar(lang, 'statsMonthlyPremiumLocked'),
+            child: _MonthlyBarChart(
+              values: stats.nafileMonthly,
+              lang: lang,
+              barColorOverride: AppTheme.nafileAccent,
+            ),
+          ),
+          const SizedBox(height: 24),
+          _YearlyHeatmapCard(
+            lang: lang,
+            isLocked: !isPremium,
+            gridStart: nafileHeatmap.gridStart,
+            today: nafileHeatmap.today,
+            series: nafileHeatmap.series,
+            onLockedTap: () => _showPremiumLockedSnackbar(lang, 'statsYearlyPremiumLocked'),
+            titleKey: 'nafileYearlyHeatmapTitle',
+            accentColor: AppTheme.nafileAccent,
+          ),
           const SizedBox(height: 24),
           _PdfExportButton(
             isLocked: !isPremium,
@@ -599,12 +657,16 @@ class _DailyBarChart extends StatelessWidget {
 class _MonthlyBarChart extends StatelessWidget {
   final List<int> values;
   final AppLanguage lang;
-  const _MonthlyBarChart({required this.values, required this.lang});
+  /// Overrides the default dhikr navy/gold bars with a single fixed color
+  /// (no per-bar "current" highlight) — used by the nafile monthly chart to
+  /// match `_NafileWeeklyBarChart`'s own single-accent-color convention.
+  final Color? barColorOverride;
+  const _MonthlyBarChart({required this.values, required this.lang, this.barColorOverride});
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final barColor = isDark ? AppTheme.gold : AppTheme.navy;
+    final barColor = barColorOverride ?? (isDark ? AppTheme.gold : AppTheme.navy);
     final bounds = _axisBoundsFor(values);
     final now = DateTime.now();
 
@@ -651,7 +713,9 @@ class _MonthlyBarChart extends StatelessWidget {
               barRods: [
                 BarChartRodData(
                   toY: values[i].toDouble(),
-                  color: i == values.length - 1 ? AppTheme.gold : barColor,
+                  color: barColorOverride != null
+                      ? barColorOverride
+                      : (i == values.length - 1 ? AppTheme.gold : barColor),
                   width: 18,
                   borderRadius: BorderRadius.circular(4),
                 ),
@@ -670,12 +734,16 @@ class _MonthlyBarChart extends StatelessWidget {
 class _SimpleBarChart extends StatelessWidget {
   final List<int> values;
   final AppLanguage lang;
-  const _SimpleBarChart({required this.values, required this.lang});
+  /// Overrides the default dhikr navy/gold bars with a single fixed color
+  /// (no per-bar "current" highlight) — used by the nafile weekly chart to
+  /// match `_NafileWeeklyBarChart`'s own single-accent-color convention.
+  final Color? barColorOverride;
+  const _SimpleBarChart({required this.values, required this.lang, this.barColorOverride});
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final barColor = isDark ? AppTheme.gold : AppTheme.navy;
+    final barColor = barColorOverride ?? (isDark ? AppTheme.gold : AppTheme.navy);
     final bounds = _axisBoundsFor(values);
     final now = DateTime.now();
 
@@ -724,7 +792,9 @@ class _SimpleBarChart extends StatelessWidget {
               barRods: [
                 BarChartRodData(
                   toY: values[i].toDouble(),
-                  color: i == values.length - 1 ? AppTheme.gold : barColor,
+                  color: barColorOverride != null
+                      ? barColorOverride
+                      : (i == values.length - 1 ? AppTheme.gold : barColor),
                   width: 20,
                   borderRadius: BorderRadius.circular(4),
                 ),
@@ -740,7 +810,15 @@ class _TopDhikrsCard extends StatelessWidget {
   final List<MapEntry<String, int>> entries;
   final List<Dhikr> catalog;
   final AppLanguage lang;
-  const _TopDhikrsCard({required this.entries, required this.catalog, required this.lang});
+  final bool isLocked;
+  final VoidCallback? onLockedTap;
+  const _TopDhikrsCard({
+    required this.entries,
+    required this.catalog,
+    required this.lang,
+    this.isLocked = false,
+    this.onLockedTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -761,31 +839,50 @@ class _TopDhikrsCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final barColor = isDark ? AppTheme.gold : AppTheme.navy;
 
+    final list = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Column(
+        children: [
+          for (final entry in entries)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: _TopDhikrRow(
+                dhikr: catalog.firstWhere(
+                  (d) => d.id == entry.key,
+                  orElse: () => Dhikr(
+                    id: entry.key,
+                    arabic: '',
+                    transliteration: entry.key,
+                    meaning: '',
+                    targetPresets: const [33],
+                    defaultTarget: 33,
+                  ),
+                ),
+                count: entry.value,
+                fraction: maxVal == 0 ? 0 : entry.value / maxVal,
+                color: barColor,
+                lang: lang,
+              ),
+            ),
+        ],
+      ),
+    );
+
     return Card(
       clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Column(
+      child: InkWell(
+        onTap: isLocked ? onLockedTap : null,
+        child: Stack(
           children: [
-            for (final entry in entries)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: _TopDhikrRow(
-                  dhikr: catalog.firstWhere(
-                    (d) => d.id == entry.key,
-                    orElse: () => Dhikr(
-                      id: entry.key,
-                      arabic: '',
-                      transliteration: entry.key,
-                      meaning: '',
-                      targetPresets: const [33],
-                      defaultTarget: 33,
-                    ),
-                  ),
-                  count: entry.value,
-                  fraction: maxVal == 0 ? 0 : entry.value / maxVal,
-                  color: barColor,
-                  lang: lang,
+            isLocked ? Opacity(opacity: 0.35, child: IgnorePointer(child: list)) : list,
+            if (isLocked)
+              Positioned(
+                top: 10,
+                right: 10,
+                child: Icon(
+                  Icons.lock_outline,
+                  size: 16,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
           ],
@@ -1047,6 +1144,14 @@ class _YearlyHeatmapCard extends StatelessWidget {
   final DateTime today;
   final List<int> series;
   final VoidCallback onLockedTap;
+  /// l10n key for the header text; defaults to the dhikr heatmap's own
+  /// title. The nafile heatmap passes its own key so it reads "Nafile
+  /// year at a glance" instead.
+  final String titleKey;
+  /// Overrides the default gold/sage shading with a single fixed accent
+  /// (no dark/light swap) — used by the nafile heatmap to match
+  /// `_NafileWeeklyBarChart`'s own single-accent-color convention.
+  final Color? accentColor;
 
   const _YearlyHeatmapCard({
     required this.lang,
@@ -1055,6 +1160,8 @@ class _YearlyHeatmapCard extends StatelessWidget {
     required this.today,
     required this.series,
     required this.onLockedTap,
+    this.titleKey = 'yearlyHeatmapTitle',
+    this.accentColor,
   });
 
   /// 5 shades of the brand accent (gold in dark mode, sage in light —
@@ -1068,7 +1175,7 @@ class _YearlyHeatmapCard extends StatelessWidget {
       return Theme.of(context).colorScheme.outlineVariant.withAlpha(46);
     }
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final base = isDark ? AppTheme.gold : AppTheme.sage;
+    final base = accentColor ?? (isDark ? AppTheme.gold : AppTheme.sage);
     final ratio = count / maxCount;
     final alpha = ratio > 0.75
         ? 255
@@ -1133,7 +1240,7 @@ class _YearlyHeatmapCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      S.t(lang, 'yearlyHeatmapTitle'),
+                      S.t(lang, titleKey),
                       style: Theme.of(context)
                           .textTheme
                           .titleSmall

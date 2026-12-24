@@ -46,6 +46,16 @@ class DhikrStats {
   /// [daily], just for nafile prayers instead of dhikr taps.
   final List<int> nafileDaily;
 
+  /// Totals for each of the last 8 rolling 7-day buckets (nafile prayers
+  /// done, combined), oldest first — the nafile counterpart of [weekly].
+  /// Free, same as [nafileDaily].
+  final List<int> nafileWeekly;
+
+  /// Totals for each of the last 6 calendar months (nafile prayers done,
+  /// combined), oldest first — the nafile counterpart of [monthly].
+  /// Premium-locked (see `stats_screen.dart`'s `isLocked` wiring).
+  final List<int> nafileMonthly;
+
   /// Which nafile prayers were done this week and how many times (out of
   /// the last 7 days), highest first — only ones prayed at least once.
   final List<MapEntry<String, int>> nafileWeeklyBreakdown;
@@ -63,6 +73,8 @@ class DhikrStats {
     required this.todayTotal,
     required this.lastActiveDhikrId,
     required this.nafileDaily,
+    required this.nafileWeekly,
+    required this.nafileMonthly,
     required this.nafileWeeklyBreakdown,
   });
 }
@@ -85,6 +97,8 @@ final dhikrStatsProvider = Provider<DhikrStats>((ref) {
     todayTotal: repo.todayTotalAll,
     lastActiveDhikrId: repo.lastActiveDhikrId,
     nafileDaily: repo.nafileDailyTotalsSeries(days: 7),
+    nafileWeekly: repo.nafileWeeklyTotalsSeries(weeks: 8),
+    nafileMonthly: repo.nafileMonthlyTotalsSeries(months: 6),
     nafileWeeklyBreakdown: repo.nafileWeeklyBreakdown(days: 7),
   );
 });

@@ -7,6 +7,7 @@ import '../l10n/content_translations.dart';
 import '../l10n/strings.dart';
 import '../models/dhikr.dart';
 import '../models/divine_name.dart';
+import '../state/bead_skin_provider.dart';
 import '../state/locale_provider.dart';
 import '../state/profile_providers.dart';
 import '../state/providers.dart';
@@ -15,6 +16,7 @@ import '../theme/app_theme.dart';
 import '../widgets/ltr_app_bar.dart';
 import '../widgets/menu_button.dart';
 import 'missed_prayers_screen.dart';
+import 'support_screen.dart';
 
 /// The screen the raised center nav button ("Anasayfa") jumps to — a
 /// dashboard, not the dhikr-picking list (that already has its own
@@ -65,6 +67,21 @@ class HomeDashboardScreen extends ConsumerWidget {
     // plain Card, needs to switch to something light in dark mode instead
     // of staying the same near-black green.
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isPremium = ref.watch(premiumUnlockedProvider);
+
+    void showTopDhikrsLockedSnackbar() {
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(
+          content: Text(S.t(lang, 'statsTopDhikrsPremiumLocked')),
+          action: SnackBarAction(
+            label: S.t(lang, 'supportScreenTitle'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SupportScreen()),
+            ),
+          ),
+        ));
+    }
 
     return Scaffold(
       appBar: LtrAppBar(AppBar(
@@ -180,28 +197,52 @@ class HomeDashboardScreen extends ConsumerWidget {
             const SizedBox(height: 6),
             Card(
               clipBehavior: Clip.antiAlias,
-              child: Column(
-                children: [
-                  for (var i = 0; i < topDhikrs.length; i++) ...[
-                    if (i > 0) const Divider(height: 1),
-                    ListTile(
-                      dense: true,
-                      leading: const CircleAvatar(
-                        radius: 16,
-                        backgroundColor: AppTheme.goldTint,
-                        child: Icon(Icons.auto_awesome, size: 16, color: AppTheme.navy),
-                      ),
-                      title: Text(labelFor(topDhikrs[i].dhikr)),
-                      trailing: Text(
-                        '${topDhikrs[i].total}',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: isDark ? AppTheme.gold : AppTheme.navy,
+              child: InkWell(
+                onTap: isPremium ? null : showTopDhikrsLockedSnackbar,
+                child: Stack(
+                  children: [
+                    Opacity(
+                      opacity: isPremium ? 1 : 0.35,
+                      child: IgnorePointer(
+                        ignoring: !isPremium,
+                        child: Column(
+                          children: [
+                            for (var i = 0; i < topDhikrs.length; i++) ...[
+                              if (i > 0) const Divider(height: 1),
+                              ListTile(
+                                dense: true,
+                                leading: const CircleAvatar(
+                                  radius: 16,
+                                  backgroundColor: AppTheme.goldTint,
+                                  child:
+                                      Icon(Icons.auto_awesome, size: 16, color: AppTheme.navy),
+                                ),
+                                title: Text(labelFor(topDhikrs[i].dhikr)),
+                                trailing: Text(
+                                  '${topDhikrs[i].total}',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    color: isDark ? AppTheme.gold : AppTheme.navy,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                     ),
+                    if (!isPremium)
+                      Positioned(
+                        top: 10,
+                        right: 10,
+                        child: Icon(
+                          Icons.lock_outline,
+                          size: 16,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                   ],
-                ],
+                ),
               ),
             ),
           ],
