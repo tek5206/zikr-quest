@@ -83,6 +83,18 @@ senkron için isteğe bağlı bir yükseltmedir.
 - **İstatistik PDF raporu** *(premium)* — detaylı bir PDF çıktısı
   oluşturup native paylaşım/kaydetme sayfasına açıyor.
 
+### Namaz vakitleri ve Hicri takvim
+- **Ana ekran kartı** — sıradaki vakte kalan süre, günün altı vakti, Hicri
+  tarih; karttan namaz takibine ve namaz sonrası tesbihata (33/33/34) geçiş.
+- **Ülkeye göre otomatik yöntem**, istenirse 22 yöntemden elle seçim. Arayüz
+  Türkçeyse Batı Avrupa ve Kuzey Amerika'da varsayılan Diyanet.
+- **Konum izni yok** — şehir, uygulamayla gelen 34 bin yerleşimlik listeden
+  seçilir; seçilene kadar cihazın saat diliminden tahmin edilir.
+- **Düzeltmeler** — ikindi mezhebi, vakit başına ±30 dk, Hicri tarih ±2 gün.
+- **Bilinen sınır**: 45° enlemin kuzeyinde Diyanet'in yaz imsak ve yatsısı
+  tahmindir (resmi tablolardan en çok 8 dk saptı) ve kartta "yaklaşık" diye
+  işaretlenir. Birebir vakit için Diyanet'in resmi servisi gerekir.
+
 ### Hesap, bulut ve sosyal
 - **Hesap & bulut senkronu — giriş zorunlu değil.** Açılışta anonim bir
   misafir oturumu kurulur; Ayarlar'dan bu oturum verisi kaybolmadan
@@ -118,9 +130,9 @@ senkron için isteğe bağlı bir yükseltmedir.
 
 Kategori iki tip rakiple dolu: *"hepsi bir arada" dev uygulamalar* (namaz
 vakti + ezan + Kur'an + kıble + zikir sayacı bir arada) ve *basit/niş tesbih
-sayaçları* (sayaç + birkaç hazır zikir + basit istatistik). Daily Evrad
-bilinçli olarak **namaz vakti ve kıble'yi eklemiyor** — bu ikisi her rakipte
-zaten var ve asıl farkı oluşturmuyor. Bunun yerine şu alanlarda derinleşiyor:
+sayaçları* (sayaç + birkaç hazır zikir + basit istatistik). Daily Evrad'da
+**namaz vakitleri** var ama uygulamanın merkezi değil: kart, zikre ve namaz
+takibine götüren bir kapı. **Kıble ve ezan sesi yok.** Asıl fark şu alanlarda:
 
 | Alan | Çoğu rakip | Daily Evrad |
 |---|---|---|
@@ -157,6 +169,11 @@ dokümanlarına bakın (`rakip-pazar-taramasi-detayli.md`,
 - **Satın alma**: `lib/services/purchase_service.dart` — `in_app_purchase`
   paketi üzerinden tek bir "Destekle" ürünü (non-consumable/managed),
   restore desteğiyle.
+- **Namaz vakitleri**: `lib/services/prayer_time_calculator.dart` (saf Dart,
+  `adhan_dart` üzerine ülke/yöntem tablosu ve Diyanet yüksek enlem tahmini),
+  `lib/utils/hijri_calendar.dart` (Umm al-Qura tablosu),
+  `lib/data/city_directory.dart` (`assets/geo/`, `tool/build_geo_assets.py`
+  ile üretilir), `lib/state/prayer_times_providers.dart`.
 - **Bildirimler**: `lib/services/notification_service.dart` —
   `flutter_local_notifications` + `timezone`/`flutter_timezone`, tamamen
   cihaz üzerinde, sunucu yok.
@@ -189,6 +206,7 @@ lib/
 ├── services/        # Bildirim, ses, haptik, satın alma, PDF rapor
 ├── state/           # Riverpod provider'ları
 ├── theme/           # Marka teması
+├── utils/           # Hicri takvim, küçük yardımcılar
 └── widgets/         # Paylaşılan widget'lar (ilerleme halkası, logo, kartlar)
 
 docs/                # Gizlilik Politikası / Kullanım Şartları / İletişim
@@ -199,6 +217,8 @@ test/                # Dart/widget testleri
 ## Veri ve gizlilik
 
 - Hesapsız kullanımda hiçbir veri cihazdan çıkmaz.
+- Namaz vakti şehri ve ayarları cihazda tutulur; buluta yalnızca kullanıcı
+  elle yedek alırsa, diğer ayarlarla birlikte gider.
 - Hesap açıldığında yalnızca e-posta, görünen ad, hedefler ve kazanılan
   rozet kimlikleri buluta senkronize edilir.
 - Liderlik tablosu/arkadaş özelliği yalnızca görünen ad + istatistikleri
@@ -218,6 +238,12 @@ test/                # Dart/widget testleri
   yakalar (tekrarlanan id, boş alan vb.).
 - `counter_state_test.dart` — sayaç ekranının ilerleme/tamamlanma mantığı.
 - `widget_test.dart` — temel widget render testi.
+- `prayer_time_calculator_test.dart` — Diyanet'in yayımladığı tablolardan 32
+  gün (17 şehir) ve 22 yöntemin yıl boyu sıralaması.
+- `hijri_calendar_test.dart`, `city_directory_test.dart` — Hicri tarihler,
+  şehir araması, saat dilimleri.
+- `prayer_times_card_test.dart` — namaz vakti kartı; 7 dilde dar ekran ve
+  büyük yazıyla taşma kontrolü.
 
 `flutter test` ile lokal çalıştırılabilir. `.github/workflows/ci.yml`,
 `main`'e her push/PR'da `flutter pub get` → `flutter analyze` →

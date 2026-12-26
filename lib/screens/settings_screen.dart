@@ -25,6 +25,7 @@ import 'badges_screen.dart';
 import 'bead_skin_screen.dart';
 import 'favorites_screen.dart';
 import 'goals_screen.dart';
+import 'prayer_settings_screen.dart';
 import 'profile_edit_screen.dart';
 import 'reminders_screen.dart';
 import 'social_screen.dart';
@@ -383,6 +384,15 @@ class SettingsScreen extends ConsumerWidget {
                 title: S.t(lang, 'reminders'),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const RemindersScreen()),
+                ),
+              ),
+              const _SettingsDivider(),
+              _SettingsTile(
+                icon: Icons.schedule_rounded,
+                color: Colors.teal,
+                title: S.t(lang, 'prayerTimesTitle'),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const PrayerSettingsScreen()),
                 ),
               ),
               const _SettingsDivider(),

@@ -7,6 +7,7 @@ import '../l10n/app_language.dart';
 import '../l10n/strings.dart';
 import '../models/dhikr.dart';
 import '../models/divine_name.dart';
+import '../models/prayer_settings.dart';
 import '../models/reminder.dart';
 import '../services/notification_service.dart';
 
@@ -612,6 +613,19 @@ class DhikrRepository {
 
   Future<void> saveReminders(List<Reminder> reminders) =>
       _metaBox.put('reminders', reminders.map((r) => r.toMap()).toList());
+
+  // ---- Namaz vakitleri (şehir, hesaplama yöntemi, düzeltmeler) ----
+
+  /// Varsayılan ayarlar (hepsi "otomatik") kullanıcı bir şey değiştirene
+  /// kadar geçerli; şehir de seçilene kadar null kalır ve cihazın saat
+  /// diliminden tahmin edilir (bkz. prayer_times_providers.dart).
+  PrayerSettings get prayerSettings {
+    final raw = _metaBox.get('prayerSettings');
+    return raw is Map ? PrayerSettings.fromMap(raw) : const PrayerSettings();
+  }
+
+  Future<void> savePrayerSettings(PrayerSettings settings) =>
+      _metaBox.put('prayerSettings', settings.toMap());
 
   // ---- Namaz takibi (vakit + nafile) ----
   //

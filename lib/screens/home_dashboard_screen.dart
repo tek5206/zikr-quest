@@ -18,13 +18,14 @@ import '../theme/app_theme.dart';
 import '../utils/fake_stats.dart';
 import '../widgets/ltr_app_bar.dart';
 import '../widgets/menu_button.dart';
+import '../widgets/prayer_times_card.dart';
 import '../widgets/premium_locked_snackbar.dart';
 import 'missed_prayers_screen.dart';
 
 /// The screen the raised center nav button ("Anasayfa") jumps to — a
 /// dashboard, not the dhikr-picking list (that already has its own
 /// "Zikirler" tab). Shows what the user actually wants to see at a glance:
-/// today's combined dhikr count, the most recently pulled dhikr, the
+/// the day's prayer times, today's combined dhikr count, the most recently pulled dhikr, the
 /// most-pulled dhikr of all time, a short list of the most-counted dhikrs,
 /// a missed-prayer (kaza) reminder when one exists, and a short set of
 /// verses on the virtue of dhikr.
@@ -97,6 +98,8 @@ class HomeDashboardScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, AppTheme.navBarClearance),
         children: [
+          const PrayerTimesCard(),
+          const SizedBox(height: 14),
           _AyahCard(lang: lang),
           const SizedBox(height: 14),
           // The four at-a-glance numbers people actually check this screen
