@@ -7,6 +7,7 @@ import '../l10n/app_language.dart';
 import '../l10n/strings.dart';
 import '../models/dhikr.dart';
 import '../models/divine_name.dart';
+import '../models/prayer_settings.dart';
 import '../models/reminder.dart';
 import '../services/notification_service.dart';
 
@@ -370,14 +371,32 @@ class DhikrRepository {
     return result;
   }
 
-  /// En çok çekilen ilk [topN] zikir, toplam sayısına göre azalan sırada
-  /// (hiç çekilmemiş olanlar listeye girmez).
-  List<MapEntry<String, int>> topDhikrTotals({int topN = 5}) {
-    final entries = [
-      for (final d in allDhikrs) MapEntry(d.id, totalFor(d.id)),
-    ].where((e) => e.value > 0).toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-    return entries.take(topN).toList();
+  /// En çok çekilen ilk [topN] zikir (null ise hepsi), toplam sayısına göre
+  /// azalan sırada (hiç çekilmemiş olanlar listeye girmez).
+  List<MapEntry<String, int>> topDhikrTotals({int? topN = 5}) {
+    final entries = _countedDescending(totalFor);
+    return topN == null ? entries : entries.take(topN).toList();
+  }
+
+  /// Bugün çekilen zikirler, sayısına göre azalan sırada.
+  List<MapEntry<String, int>> todayDhikrTotals() => _countedDescending(todayFor);
+
+  List<MapEntry<String, int>> _countedDescending(int Function(String id) countOf) => [
+        for (final d in allDhikrs) MapEntry(d.id, countOf(d.id)),
+      ].where((e) => e.value > 0).toList()
+        ..sort((a, b) => b.value.compareTo(a.value));
+
+  /// Tek bir zikrin son [days] gündeki (bugün dahil) sayıları, en eskiden en
+  /// yeniye sıralı.
+  List<int> dailySeriesFor(String dhikrId, {int days = 7}) {
+    final now = DateTime.now();
+    return [
+      for (var i = days - 1; i >= 0; i--)
+        dailyBox.get(
+          '${dhikrId}_${_dayFormat.format(DateTime(now.year, now.month, now.day - i))}',
+          defaultValue: 0,
+        )!,
+    ];
   }
 
   /// En az bir zikir çekilmiş olan farklı günlerin sayısı (tüm zaman).
@@ -612,6 +631,19 @@ class DhikrRepository {
 
   Future<void> saveReminders(List<Reminder> reminders) =>
       _metaBox.put('reminders', reminders.map((r) => r.toMap()).toList());
+
+  // ---- Namaz vakitleri (şehir, hesaplama yöntemi, düzeltmeler) ----
+
+  /// Varsayılan ayarlar (hepsi "otomatik") kullanıcı bir şey değiştirene
+  /// kadar geçerli; şehir de seçilene kadar null kalır ve cihazın saat
+  /// diliminden tahmin edilir (bkz. prayer_times_providers.dart).
+  PrayerSettings get prayerSettings {
+    final raw = _metaBox.get('prayerSettings');
+    return raw is Map ? PrayerSettings.fromMap(raw) : const PrayerSettings();
+  }
+
+  Future<void> savePrayerSettings(PrayerSettings settings) =>
+      _metaBox.put('prayerSettings', settings.toMap());
 
   // ---- Namaz takibi (vakit + nafile) ----
   //

@@ -75,6 +75,11 @@ class AboutScreen extends ConsumerWidget {
                 ),
                 const Divider(height: 1),
                 ListTile(
+                  leading: const Icon(Icons.schedule),
+                  title: Text(S.t(lang, 'aboutFeaturePrayerTimes')),
+                ),
+                const Divider(height: 1),
+                ListTile(
                   leading: const Icon(Icons.calendar_month_outlined),
                   title: Text(S.t(lang, 'aboutFeaturePrayer')),
                 ),

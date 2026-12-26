@@ -25,6 +25,10 @@ dependencies:
   timezone: ^0.9.4
   flutter_timezone: ^4.1.0
 
+  # Namaz vakitleri: güneş konumundan cihazda hesaplanır, internet gerekmez.
+  # 2.0.2 yüksek enlem ve yaz saati düzeltmelerini içeriyor, altına inme.
+  adhan_dart: ^2.0.2
+
   # Ses efektleri (dokunuş + tamamlanma sesi)
   audioplayers: ^6.1.0
 
@@ -103,4 +107,5 @@ flutter:
     - assets/sounds/
     - assets/icons/
     - assets/beads/
+    - assets/geo/
     - assets/fonts/pdf/

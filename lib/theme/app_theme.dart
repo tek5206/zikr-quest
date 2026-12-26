@@ -33,8 +33,7 @@ class AppTheme {
   static const nafileAccent = Color(0xFF2F80ED);
 
   /// A soft, light tint of [gold] — kept around for small warm highlight
-  /// chips (e.g. the Ayah-of-the-day card and stat tiles on the home
-  /// dashboard) where a gold-tinted accent still reads well sitting inside
+  /// chips (e.g. on the home dashboard's prayer times card) where a gold-tinted accent still reads well sitting inside
   /// a white card. No longer the overall page background — see [sageTint]
   /// for that.
   static const goldTint = Color(0xFFFBF3DC);

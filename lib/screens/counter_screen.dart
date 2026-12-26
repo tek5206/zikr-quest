@@ -200,6 +200,13 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
     });
   }
 
+  /// A manual correction changes the stored totals like a tap does, so the
+  /// home and statistics screens need to hear about it too.
+  Future<void> _correctCount(CounterNotifier notifier, int count) async {
+    await notifier.setCount(count);
+    ref.invalidate(dhikrStatsProvider);
+  }
+
   Future<void> _onTap(CounterNotifier notifier, CounterState state) async {
     if (state.isComplete) return;
     if (ref.read(hapticEnabledProvider)) HapticService.instance.tap();
@@ -536,7 +543,11 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
         ),
       ),
     );
-    if (selected != null) await notifier.changeTarget(selected);
+    if (selected != null) {
+      await notifier.changeTarget(selected);
+      // The home screen shows today's count against this target.
+      ref.invalidate(dhikrStatsProvider);
+    }
   }
 
   Future<void> _confirmReset(
@@ -992,7 +1003,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen>
                             icon: Icons.remove,
                             tooltip: S.t(lang, 'decreaseCount'),
                             onPressed: state.count > 0
-                                ? () => notifier.setCount(state.count - 1)
+                                ? () => _correctCount(notifier, state.count - 1)
                                 : null,
                           ),
                           const SizedBox(width: 6),
