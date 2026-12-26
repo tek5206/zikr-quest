@@ -88,9 +88,9 @@ void main() {
 
     final card = tester.getRect(find.byType(PrayerTimesCard));
     final qada = tester.getRect(find.text('Kazası kılınmamış 3 namazın var'));
-    final verses = tester.getRect(find.text(S.t(AppLanguage.tr, 'ayahCardHookTitle')));
+    final totals = tester.getRect(find.text(S.t(AppLanguage.tr, 'todayDhikrTotalLabel')));
     expect(qada.top, inInclusiveRange(card.bottom, card.bottom + 40));
-    expect(verses.top, greaterThan(qada.bottom));
+    expect(totals.top, greaterThan(qada.bottom));
     expect(find.byIcon(Icons.lock_outline), findsNothing);
   });
 
@@ -191,5 +191,31 @@ void main() {
       );
       expect(rows.map((r) => r.dhikrId), ['a', 'b']);
     });
+  });
+
+  group('shareBeads', () {
+    test('hands out every bead in proportion', () {
+      expect(shareBeads([99, 66, 0, 54], 33), [15, 10, 0, 8]);
+      expect(shareBeads([1, 1, 1], 33), [11, 11, 11]);
+      expect(shareBeads([5], 33), [33]);
+    });
+
+    test('keeps a bead for tiny counts', () {
+      expect(shareBeads([100000, 1, 1, 1], 33), [30, 1, 1, 1]);
+    });
+
+    test('nothing counted, no beads', () {
+      expect(shareBeads([0, 0], 33), [0, 0]);
+      expect(shareBeads([], 33), isEmpty);
+    });
+  });
+
+  test('litBeads shows a start early and completion only at the target', () {
+    expect(litBeads(0, 100, 33), 0);
+    expect(litBeads(1, 1000, 33), 1);
+    expect(litBeads(50, 100, 33), 16);
+    expect(litBeads(999, 1000, 33), 32);
+    expect(litBeads(100, 100, 33), 33);
+    expect(litBeads(66, 33, 33), 33);
   });
 }

@@ -42,6 +42,9 @@ class FakeRepository extends Fake implements DhikrRepository {
   Future<void> savePrayerSettings(PrayerSettings settings) async => prayerSettings = settings;
 
   @override
+  String? get beadSkinCode => null;
+
+  @override
   List<Dhikr> get customDhikrs => const [];
 
   @override

@@ -345,15 +345,6 @@ class S {
       'bn': 'এখনো কোনো জিকির গোনা হয়নি — শুরু করতে একটি জিকির বেছে নিন',
       'hi': 'अभी तक कोई ज़िक्र नहीं गिना गया — शुरू करने के लिए एक ज़िक्र चुनें',
     },
-    'ayahCardHookTitle': {
-      'en': 'Let your heart find peace',
-      'de': 'Lass dein Herz zur Ruhe kommen',
-      'tr': 'Kalbin huzur bulsun',
-      'ar': 'ليطمئن قلبك',
-      'es': 'Que tu corazón halle paz',
-      'bn': 'তোমার হৃদয় প্রশান্তি লাভ করুক',
-      'hi': 'तेरा दिल सुकून पाए',
-    },
     'menu': {
       'en': 'Menu',
       'de': 'Menü',

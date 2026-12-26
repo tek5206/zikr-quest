@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,6 +15,7 @@ import '../screens/stats_screen.dart';
 import '../state/locale_provider.dart';
 import '../state/providers.dart';
 import '../state/stats_providers.dart';
+import 'bead_painting.dart';
 
 /// Colors for the named dhikrs, in fixed order, plus one for "other". Each
 /// set was checked for color-blind separation and contrast on the card it
@@ -23,10 +25,22 @@ const _darkColors = [Color(0xFF2C9F86), Color(0xFFC98F10), Color(0xFF7C8FF0)];
 const _lightOther = Color(0xFF8B938F);
 const _darkOther = Color(0xFF8FA39A);
 
+/// Beads nothing has been counted on yet. Fainter than the counter's, whose
+/// green would pass for one of the dhikr colors above.
+const _lightEmptyBead = Color(0xFFD5DEDA);
+const _darkEmptyBead = Color(0xFF1C5344);
+
+/// The counter's tassel green, lightened to stand out on the dark card.
+const _darkTassel = Color(0xFF5FA694);
+
+/// Size of the charts in the two lower cards.
+const _focusChartWidth = 98.0;
+const _focusChartHeight = _focusChartWidth * tasbihHeightFactor;
+
 /// The home dashboard's dhikr overview, one visual family of three parts:
-///  - two rings, today and all time, showing which dhikrs the count is made
-///    of, with a shared legend that also lists the exact numbers;
-///  - the last dhikr, as a ring filling towards its target;
+///  - two tasbihs, today and all time, whose beads are colored by the dhikrs
+///    the count is made of, with a shared legend listing the exact numbers;
+///  - the last dhikr, as a tasbih filling towards its target;
 ///  - the most recited dhikr, as bars for the last 7 days.
 /// A dhikr keeps its color across all of them.
 class DhikrSummary extends ConsumerWidget {
@@ -88,7 +102,7 @@ class DhikrSummary extends ConsumerWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: _TotalRing(
+                      child: _TotalTasbih(
                         caption: S.t(lang, 'todayDhikrTotalLabel'),
                         total: stats.todayTotal,
                         segments: [for (final r in rows) (r.today, colorOf(r.dhikrId))],
@@ -96,7 +110,7 @@ class DhikrSummary extends ConsumerWidget {
                     ),
                     const SizedBox(width: 16),
                     Expanded(
-                      child: _TotalRing(
+                      child: _TotalTasbih(
                         caption: S.t(lang, 'allTimeDhikrTotalLabel'),
                         total: stats.totalAllTime,
                         segments: [for (final r in rows) (r.total, colorOf(r.dhikrId))],
@@ -131,7 +145,7 @@ class DhikrSummary extends ConsumerWidget {
                     name: nameOf(last.id),
                     footer: S.t(lang, 'continueDhikr'),
                     onTap: () => openCounter(last),
-                    chart: _TargetRing(
+                    chart: _TargetTasbih(
                       count: stats.lastDhikrToday,
                       target: repo.customTargetFor(last.id) ?? last.defaultTarget,
                       color: colorOf(last.id),
@@ -168,16 +182,17 @@ Color _mutedText(BuildContext context) => Theme.of(context).brightness == Bright
     ? Colors.white70
     : Theme.of(context).colorScheme.onSurfaceVariant;
 
-/// A ring split into colored parts, with the total in the middle.
-class _TotalRing extends StatelessWidget {
+/// A tasbih with its beads shared out between dhikrs, and the total inside.
+class _TotalTasbih extends StatelessWidget {
   final String caption;
   final int total;
   final List<(int, Color)> segments;
 
-  const _TotalRing({required this.caption, required this.total, required this.segments});
+  const _TotalTasbih({required this.caption, required this.total, required this.segments});
 
   @override
   Widget build(BuildContext context) {
+    final shares = shareBeads([for (final (value, _) in segments) value], tasbihBeadCount);
     return Semantics(
       container: true,
       label: '$caption: $total',
@@ -185,11 +200,11 @@ class _TotalRing extends StatelessWidget {
       child: Column(
         children: [
           ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 124),
-            child: _Ring(
-              segments: [
-                for (final (value, color) in segments)
-                  if (value > 0) (value / total, color),
+            constraints: const BoxConstraints(maxWidth: 148),
+            child: _Tasbih(
+              beads: [
+                for (var i = 0; i < segments.length; i++)
+                  for (var n = 0; n < shares[i]; n++) segments[i].$2,
               ],
               child: Text(
                 '$total',
@@ -213,13 +228,13 @@ class _TotalRing extends StatelessWidget {
 }
 
 /// How far today's count of one dhikr is towards its target.
-class _TargetRing extends StatelessWidget {
+class _TargetTasbih extends StatelessWidget {
   final int count;
   final int target;
   final Color color;
   final String semanticsLabel;
 
-  const _TargetRing({
+  const _TargetTasbih({
     required this.count,
     required this.target,
     required this.color,
@@ -228,17 +243,16 @@ class _TargetRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final progress = target <= 0 ? 0.0 : math.min(1.0, count / target);
     return Semantics(
       container: true,
       label: '$semanticsLabel: $count / $target',
       excludeSemantics: true,
       child: Center(
         child: SizedBox(
-          width: 84,
-          height: 84,
-          child: _Ring(
-            segments: [if (progress > 0) (progress, color)],
+          width: _focusChartWidth,
+          height: _focusChartHeight,
+          child: _Tasbih(
+            beads: List.filled(litBeads(count, target, tasbihBeadCount), color),
             child: Text.rich(
               TextSpan(
                 text: '$count',
@@ -266,70 +280,87 @@ class _TargetRing extends StatelessWidget {
   }
 }
 
-/// The shared ring shape: a faint full track with the parts drawn over it,
-/// clockwise from the top. Shares are fractions of the full circle.
-class _Ring extends StatelessWidget {
-  final List<(double, Color)> segments;
+/// The counter screen's tasbih as a chart: [beads] are the colors of the lit
+/// beads, clockwise from the top, and any beads left over stay empty.
+class _Tasbih extends StatelessWidget {
+  final List<Color> beads;
   final Widget child;
 
-  const _Ring({required this.segments, required this.child});
+  const _Tasbih({required this.beads, required this.child});
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return AspectRatio(
-      aspectRatio: 1,
+      aspectRatio: 1 / tasbihHeightFactor,
       child: CustomPaint(
-        painter: _RingPainter(
-          segments: segments,
-          track: isDark ? Colors.white12 : Colors.black.withAlpha(16),
+        painter: _TasbihPainter(
+          beads: beads,
+          empty: isDark ? _darkEmptyBead : _lightEmptyBead,
+          frame: isDark ? Colors.white : Colors.black,
+          tassel: isDark ? _darkTassel : beadBaseColor,
         ),
-        // The number stays inside the hole, however long it gets.
-        child: FractionallySizedBox(
-          widthFactor: 0.6,
-          heightFactor: 0.6,
-          child: FittedBox(fit: BoxFit.scaleDown, child: child),
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: AspectRatio(
+            aspectRatio: 1,
+            // The number stays inside the beads, however long it gets.
+            child: FractionallySizedBox(
+              widthFactor: 0.6,
+              heightFactor: 0.6,
+              child: FittedBox(fit: BoxFit.scaleDown, child: child),
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-class _RingPainter extends CustomPainter {
-  final List<(double, Color)> segments;
-  final Color track;
+class _TasbihPainter extends CustomPainter {
+  final List<Color> beads;
+  final Color empty;
+  final Color frame;
+  final Color tassel;
 
-  const _RingPainter({required this.segments, required this.track});
+  const _TasbihPainter({
+    required this.beads,
+    required this.empty,
+    required this.frame,
+    required this.tassel,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
-    final stroke = size.width * 0.12;
-    final radius = (size.width - stroke) / 2;
-    final rect = Rect.fromCircle(center: size.center(Offset.zero), radius: radius);
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke;
-    canvas.drawCircle(rect.center, radius, paint..color = track);
-
-    // A 2px gap keeps neighbouring parts apart without relying on color. A
-    // part too small to survive the gap still gets a visible sliver.
-    final gap = segments.length > 1 ? 2 / radius : 0.0;
-    var start = -math.pi / 2;
-    for (final (share, color) in segments) {
-      final sweep = share * 2 * math.pi;
-      canvas.drawArc(
-        rect,
-        start + gap / 2,
-        math.max(sweep - gap, 0.02),
-        false,
-        paint..color = color,
-      );
-      start += sweep;
-    }
+    paintTasbih(
+      canvas,
+      size.width,
+      frameColor: frame,
+      tasselColor: tassel,
+      paintBead: (i, center, radius) =>
+          paintGlassBead(canvas, center, radius, i < beads.length ? beads[i] : empty),
+    );
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) => old.segments != segments || old.track != track;
+  bool shouldRepaint(_TasbihPainter old) =>
+      !listEquals(old.beads, beads) ||
+      old.empty != empty ||
+      old.frame != frame ||
+      old.tassel != tassel;
+}
+
+/// A single bead, marking a dhikr's color in the legend.
+class _BeadPainter extends CustomPainter {
+  final Color color;
+  const _BeadPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      paintGlassBead(canvas, size.center(Offset.zero), size.width / 2, color);
+
+  @override
+  bool shouldRepaint(_BeadPainter old) => old.color != color;
 }
 
 /// Seven bars, oldest first; today's is solid and earlier days are lighter.
@@ -342,7 +373,7 @@ class _WeekBars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const height = 84.0;
+    const height = _focusChartHeight;
     final highest = values.fold(0, math.max);
     return Semantics(
       container: true,
@@ -432,11 +463,7 @@ class _LegendRow extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 44),
           child: Row(
             children: [
-              Container(
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
+              CustomPaint(size: const Size.square(13), painter: _BeadPainter(color)),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: style),

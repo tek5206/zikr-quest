@@ -75,8 +75,8 @@ senkron için isteğe bağlı bir yükseltmedir.
 - **Hedefler** — günlük/haftalık/aylık zikir hedefleri, buluta senkron.
 - **Rozetler** — 9 rozet (toplam sayım eşikleri, 7/30 günlük seri, hedef
   tamamlama, 99 Esma'nın tamamını bitirme).
-- **Ana ekran özeti** — bugünkü ve toplam zikrin dağılımı iki halkada, son
-  çekilen zikir hedef halkasıyla, en çok çekilen son 7 günün çubuklarıyla;
+- **Ana ekran özeti** — bugünkü ve toplam zikrin dağılımı iki 33'lük tesbihte,
+  son çekilen zikir hedefe göre dolan tesbihle, en çok çekilen son 7 günün çubuklarıyla;
   her zikir hepsinde aynı renkte (`lib/widgets/dhikr_summary.dart`).
 - **İstatistikler** — günlük/haftalık/aylık çubuk grafikler, güncel/en uzun
   seri, en çok çekilen zikirlerin sıralaması.
