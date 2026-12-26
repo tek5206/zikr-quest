@@ -13,6 +13,7 @@ import 'package:zikr_quest/data/city_directory.dart';
 import 'package:zikr_quest/data/dhikr_repository.dart';
 import 'package:zikr_quest/l10n/app_language.dart';
 import 'package:zikr_quest/l10n/strings.dart';
+import 'package:zikr_quest/models/dhikr.dart';
 import 'package:zikr_quest/models/prayer_settings.dart';
 import 'package:zikr_quest/screens/prayer_settings_screen.dart';
 import 'package:zikr_quest/state/prayer_times_providers.dart';
@@ -41,6 +42,9 @@ class FakeRepository extends Fake implements DhikrRepository {
   Future<void> savePrayerSettings(PrayerSettings settings) async => prayerSettings = settings;
 
   @override
+  List<Dhikr> get customDhikrs => const [];
+
+  @override
   int todayFor(String dhikrId) => 0;
 
   @override
@@ -57,11 +61,14 @@ Widget app({
   double textScale = 1,
   bool dark = false,
   String? deviceZone = 'Europe/London',
+  List<Override> overrides = const [],
+  DateTime Function()? clock,
 }) {
   return ProviderScope(
     overrides: [
+      ...overrides,
       dhikrRepositoryProvider.overrideWithValue(repository),
-      clockProvider.overrideWithValue(() => DateTime.utc(2026, 12, 26, 13, 23)),
+      clockProvider.overrideWithValue(clock ?? () => DateTime.utc(2026, 12, 26, 13, 23)),
       deviceTimeZoneProvider.overrideWith((ref) async => deviceZone),
       cityDirectoryProvider.overrideWith((ref) async => CityDirectory.parse(
             'Europe/London\nLondon\tGB\t51.507\t-0.128\t0\tlondra\n',
@@ -107,6 +114,13 @@ Future<void> loadRoboto() async {
     await loader.load();
   }
 }
+
+Widget _longDates(AppLanguage lang, FakeRepository repository, double scale) => app(
+      lang: lang,
+      repository: repository,
+      textScale: scale,
+      clock: () => DateTime.utc(2026, 11, 8, 19, 30), // late Jumada I
+    );
 
 void main() {
   setUpAll(loadRoboto);
@@ -190,6 +204,10 @@ void main() {
         await tester.pumpWidget(app(lang: lang, repository: repository, textScale: scale));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: 'card at $scale');
+        // The longest Hijri month names, and hours left rather than minutes.
+        await tester.pumpWidget(_longDates(lang, repository, scale));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: 'long Hijri date at $scale');
         await tester.pumpWidget(app(
           lang: lang,
           repository: repository,

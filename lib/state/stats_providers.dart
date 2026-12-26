@@ -36,6 +36,18 @@ class DhikrStats {
   final int todayTotal;
   final String? lastActiveDhikrId;
 
+  /// Every dhikr counted today / ever, highest first — the Home dashboard's
+  /// two rings (see `DhikrSummary`).
+  final List<MapEntry<String, int>> todayByDhikr;
+  final List<MapEntry<String, int>> allTimeByDhikr;
+
+  /// Today's count of [lastActiveDhikrId], 0 if there is none.
+  final int lastDhikrToday;
+
+  /// Daily counts of the most-recited dhikr over the last 7 days, oldest
+  /// first; empty until something has been counted.
+  final List<int> mostPulledWeek;
+
   /// Percentage change between the last 7 days and the 7 days before that
   /// (e.g. 25.0 means a 25% increase); null when there is nothing to
   /// compare against (previous week had zero activity).
@@ -72,6 +84,10 @@ class DhikrStats {
     required this.weekChangePercent,
     required this.todayTotal,
     required this.lastActiveDhikrId,
+    required this.todayByDhikr,
+    required this.allTimeByDhikr,
+    required this.lastDhikrToday,
+    required this.mostPulledWeek,
     required this.nafileDaily,
     required this.nafileWeekly,
     required this.nafileMonthly,
@@ -79,23 +95,41 @@ class DhikrStats {
   });
 }
 
+/// The calendar day the stats were last computed for. The home screen's
+/// prayer card moves it on (it already checks the clock every minute and on
+/// resume), so "today" doesn't keep showing yesterday's count overnight.
+final statsDayProvider = StateProvider<DateTime>((ref) {
+  final now = DateTime.now();
+  return DateTime(now.year, now.month, now.day);
+});
+
 final dhikrStatsProvider = Provider<DhikrStats>((ref) {
   final repo = ref.watch(dhikrRepositoryProvider);
+  // Deleting a custom dhikr removes its counts too, so recompute then.
+  ref.watch(customDhikrsProvider);
+  ref.watch(statsDayProvider);
   final thisWeek = repo.weekTotalAll;
   final prevWeek = repo.previousWeekTotalAll;
   final change = prevWeek == 0 ? null : ((thisWeek - prevWeek) / prevWeek) * 100;
+  final allTime = repo.topDhikrTotals(topN: null);
+  final lastId = repo.lastActiveDhikrId;
   return DhikrStats(
     daily: repo.dailyTotalsSeries(days: 7),
     weekly: repo.weeklyTotalsSeries(weeks: 8),
     monthly: repo.monthlyTotalsSeries(months: 6),
-    topDhikrs: repo.topDhikrTotals(topN: 5),
+    topDhikrs: allTime.take(5).toList(),
     activeDaysCount: repo.activeDaysCount,
     totalAllTime: repo.totalAllTime,
     currentStreak: repo.currentStreak,
     longestStreak: repo.longestStreak,
     weekChangePercent: change,
     todayTotal: repo.todayTotalAll,
-    lastActiveDhikrId: repo.lastActiveDhikrId,
+    lastActiveDhikrId: lastId,
+    todayByDhikr: repo.todayDhikrTotals(),
+    allTimeByDhikr: allTime,
+    lastDhikrToday: lastId == null ? 0 : repo.todayFor(lastId),
+    mostPulledWeek:
+        allTime.isEmpty ? const [] : repo.dailySeriesFor(allTime.first.key, days: 7),
     nafileDaily: repo.nafileDailyTotalsSeries(days: 7),
     nafileWeekly: repo.nafileWeeklyTotalsSeries(weeks: 8),
     nafileMonthly: repo.nafileMonthlyTotalsSeries(months: 6),

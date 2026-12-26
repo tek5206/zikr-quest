@@ -75,6 +75,9 @@ senkron için isteğe bağlı bir yükseltmedir.
 - **Hedefler** — günlük/haftalık/aylık zikir hedefleri, buluta senkron.
 - **Rozetler** — 9 rozet (toplam sayım eşikleri, 7/30 günlük seri, hedef
   tamamlama, 99 Esma'nın tamamını bitirme).
+- **Ana ekran özeti** — bugünkü ve toplam zikrin dağılımı iki halkada, son
+  çekilen zikir hedef halkasıyla, en çok çekilen son 7 günün çubuklarıyla;
+  her zikir hepsinde aynı renkte (`lib/widgets/dhikr_summary.dart`).
 - **İstatistikler** — günlük/haftalık/aylık çubuk grafikler, güncel/en uzun
   seri, en çok çekilen zikirlerin sıralaması.
 - **Paylaşılabilir başarı kartı** — bir rozet veya hedef tamamlandığında,
@@ -242,6 +245,8 @@ test/                # Dart/widget testleri
   gün (17 şehir) ve 22 yöntemin yıl boyu sıralaması.
 - `hijri_calendar_test.dart`, `city_directory_test.dart` — Hicri tarihler,
   şehir araması, saat dilimleri.
+- `home_dashboard_test.dart` — ana ekranın sırası, zikir grafikleri, gün
+  değişimi.
 - `prayer_times_card_test.dart` — namaz vakti kartı; 7 dilde dar ekran ve
   büyük yazıyla taşma kontrolü.
 

@@ -15,6 +15,7 @@ import '../screens/prayer_tracker_screen.dart';
 import '../state/locale_provider.dart';
 import '../state/prayer_times_providers.dart';
 import '../state/providers.dart';
+import '../state/stats_providers.dart';
 import '../theme/app_theme.dart';
 
 /// "14:05", or "2:05" on devices set to a 12-hour clock ("2:05 PM" with
@@ -69,6 +70,7 @@ class _PrayerTimesCardState extends ConsumerState<PrayerTimesCard> with WidgetsB
     if (state != AppLifecycleState.resumed || !mounted) return;
     // Timers stall in the background, so catch up immediately.
     setState(() {});
+    _rollStatsDay();
     _scheduleTick();
   }
 
@@ -81,8 +83,16 @@ class _PrayerTimesCardState extends ConsumerState<PrayerTimesCard> with WidgetsB
     _tick = Timer(untilNextMinute, () {
       if (!mounted) return;
       setState(() {});
+      _rollStatsDay();
       _scheduleTick();
     });
+  }
+
+  /// Tells the dhikr stats below this card when a new day has begun.
+  void _rollStatsDay() {
+    final now = ref.read(clockProvider)().toLocal();
+    final day = DateTime(now.year, now.month, now.day);
+    if (ref.read(statsDayProvider) != day) ref.read(statsDayProvider.notifier).state = day;
   }
 
   void _push(Widget screen) =>
@@ -162,9 +172,15 @@ class _PrayerTimesCardState extends ConsumerState<PrayerTimesCard> with WidgetsB
               ),
             ),
             if (hijri != null)
-              Text(
-                '${hijri.day} ${S.t(lang, hijri.monthKey)} ${hijri.year}',
-                style: const TextStyle(color: _muted, fontSize: 13),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Text(
+                    '${hijri.day} ${S.t(lang, hijri.monthKey)} ${hijri.year}',
+                    style: const TextStyle(color: _muted, fontSize: 13),
+                  ),
+                ),
               ),
           ],
         ),
@@ -440,6 +456,6 @@ class _TasbihatSheetState extends ConsumerState<TasbihatSheet> {
 
   String _label(Dhikr d, AppLanguage lang) {
     final label = ContentTranslations.dhikrTransliteration(d, lang);
-    return label.isEmpty ? d.transliteration : label;
+    return label.isEmpty ? d.arabic : label;
   }
 }
